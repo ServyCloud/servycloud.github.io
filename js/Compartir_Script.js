@@ -377,9 +377,9 @@ DEPENDENCIAS:    Index.html (estructura .filtros-wrap, SISTEMA,
     function marcaApp() {
       try {
         var root = (window.SISTEMA && window.SISTEMA.root) || {};
-        return String((root.app && root.app.marca) || '') || 'ServyCloud';
+        return String((root.app && root.app.marca) || '') || 'INGeniusCloud | ServyCloud';
       } catch (_) {
-        return 'ServyCloud';
+        return 'INGeniusCloud | ServyCloud';
       }
     }
 

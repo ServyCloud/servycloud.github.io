@@ -2,7 +2,7 @@
 
 ARCHIVO:         Core_Script.html
 ESPEJO GITHUB:   github/js/Core_Script.js (subir a GitHub Pages; editar en GAS y pegar el contenido)
-PROYECTO:        INGeniousCloud | ServyCloud
+PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: El NÚCLEO de la página: coordinador y ciclo de
                  vida. Los empleados viven en sus propios módulos
                  (Core_Memoria la memoria, Core_Aviso el aviso,
@@ -73,7 +73,7 @@ DEPENDENCIAS:    Global_Script.html (postBackend, asegurarSesion,
 
 ARCHIVO:         Core_Script.html
 ESPEJO GITHUB:   github/js/Core_Script.js (subir a GitHub Pages; editar en GAS y pegar el contenido)
-PROYECTO:        INGeniousCloud | ServyCloud
+PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: El NÚCLEO de la página: coordinador y ciclo de
                  vida. Los empleados viven en sus propios módulos
                  (Core_Memoria la memoria, Core_Aviso el aviso,

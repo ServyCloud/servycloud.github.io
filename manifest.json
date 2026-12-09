@@ -1,8 +1,8 @@
 {
   "_version": "2.2",
-  "name": "ServyCloud",
+  "name": "INGeniusCloud | ServyCloud",
   "short_name": "ServyCloud",
-  "description": "ServyCloud en tu teléfono",
+  "description": "INGeniusCloud | ServyCloud en tu teléfono",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

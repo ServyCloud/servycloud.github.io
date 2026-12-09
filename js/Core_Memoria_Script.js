@@ -2,7 +2,7 @@
 
 ARCHIVO:         Core_Memoria_Script.html
 ESPEJO GITHUB:   github/js/Core_Memoria_Script.js (subir a GitHub Pages; editar en GAS y pegar el contenido)
-PROYECTO:        INGeniousCloud | ServyCloud
+PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: La memoria del teléfono. Guarda y devuelve el
                  catálogo y los detalles de posts sin pedirle nada
                  más al backend:

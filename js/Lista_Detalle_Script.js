@@ -2,7 +2,7 @@
 
 ARCHIVO:         Lista_Detalle_Script.html
 ESPEJO GITHUB:   github/js/Lista_Detalle_Script.js (subir a GitHub Pages; editar en GAS y pegar el contenido)
-PROYECTO:        INGeniousCloud | ServyCloud
+PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: window.ListaDetalle — la vida del DETALLE abierto
                  desde la lista: abrir y cerrar el post, el perfil
                  del vendedor y los modos de pantalla.

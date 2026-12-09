@@ -2,7 +2,7 @@
 
 ARCHIVO:         Core_Swipe_Script.html
 ESPEJO GITHUB:   github/js/Core_Swipe_Script.js (subir a GitHub Pages; editar en GAS y pegar el contenido)
-PROYECTO:        INGeniousCloud | ServyCloud
+PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: window.SwipeChips — el desplazamiento lateral del
                  área de items. EL MODELO: pantallas cargadas,
                  desplazamiento lateral simple, el chip manda y la

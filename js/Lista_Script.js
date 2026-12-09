@@ -2,7 +2,7 @@
 
 ARCHIVO:         Lista_Script.html
 ESPEJO GITHUB:   github/js/Lista_Script.js (subir a GitHub Pages; editar en GAS y pegar el contenido)
-PROYECTO:        INGeniousCloud | ServyCloud
+PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: window.Lista — la fábrica de la vidriera de items
                  (modos LISTA y GRILLA) y el pintado de las páginas
                  del carril:

@@ -1,13 +1,13 @@
 /*
 * ════════════════════════════════════════════════════════════════════
 * ARCHIVO:         sw.js (service worker del envoltorio GitHub Pages)
-* PROYECTO:        ServyCloud | Envoltorio de app única (GitHub Pages)
+* PROYECTO:        INGeniusCloud | ServyCloud
 * RESPONSABILIDAD: Service worker mínimo de PASO PURO: solo registra
 *                  los listeners que Chrome exige para considerar la
 *                  página INSTALABLE (botón "Instalar app" del
 *                  envoltorio). NO guarda nada en caché: todas las
 *                  peticiones siguen su curso normal, así la app de
-*                  GAS (ServyCloud) y sus actualizaciones nunca
+*                  GAS (INGeniusCloud | ServyCloud) y sus actualizaciones nunca
 *                  quedan viejas.
 * VERSIÓN:         1.1
 * CAMBIOS:         R131: sin cambios de código — solo simplificación del encabezado (el historial de rondas previas vive en la bitácora y en versiones/).

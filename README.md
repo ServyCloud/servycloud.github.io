@@ -1,7 +1,7 @@
 <!--
 ════════════════════════════════════════════════════════════════════
 ARCHIVO:         README.md (repositorio GitHub Pages)
-PROYECTO:        ServyCloud | App en GitHub Pages
+PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: Mapa del repositorio de producción y guía de
                  mantenimiento para el dueño.
 VERSIÓN:         3.0
@@ -13,9 +13,9 @@ DEPENDENCIAS:    Todos los archivos de esta carpeta.
 ════════════════════════════════════════════════════════════════════
 -->
 
-# ServyCloud 🚀
+# INGeniusCloud | ServyCloud
 
-> **La aplicación:** [Ir a la App](https://ingeniuscloud.github.io)
+> **La aplicación:** [Ir a la App](https://servycloud.github.io/)
 
 App **multi-archivo** en GitHub Pages (R29): la misma cocina de Apps
 Script, servida como archivos independientes. **Los nombres son espejo
@@ -30,7 +30,7 @@ de GAS**: lo que pruebas en GAS se paga en el archivo gemelo de GitHub.
 | Archivo         | Qué es |
 |-----------------|--------|
 | `index.html`    | Estructura de la página (espejo del `Index.html` de GAS) + GA4 + píldora instalar + `URL_EXEC` |
-| `manifest.json` | Identidad de instalación: **ServyCloud / Servy** |
+| `manifest.json` | Identidad de instalación: **INGeniusCloud | ServyCloud / Servy** |
 | `sw.js`         | Service worker de paso puro (instalabilidad; no guarda caché) |
 | `icon-192.png`  | Icono PWA 192×192 — **"Servy" en cursiva** + Cloud + logo S sobre naranja |
 | `icon-512.png`  | Icono PWA 512×512 (mismo arte) |

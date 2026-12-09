@@ -2,7 +2,7 @@
 
 ARCHIVO:         Core_Post_Script.html
 ESPEJO GITHUB:   github/js/Core_Post_Script.js (subir a GitHub Pages; editar en GAS y pegar el contenido)
-PROYECTO:        INGeniousCloud | ServyCloud
+PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: window.CorePost — la vida del POST ABIERTO.
                  El post activo (último de 'post:change'), su estado
                  y TODO lo que vive en la pantalla con él:

@@ -2,7 +2,7 @@
 
 ARCHIVO:         Core_Aviso_Script.html
 ESPEJO GITHUB:   github/js/Core_Aviso_Script.js (subir a GitHub Pages; editar en GAS y pegar el contenido)
-PROYECTO:        INGeniousCloud | ServyCloud
+PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: window.AvisoRespuesta — el aviso «te respondió».
                  Despierta la clase centralizada .notificacionFlotante
                  (Core_CSS), dormida hasta que ESTE módulo la enciende

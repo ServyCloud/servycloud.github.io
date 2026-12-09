@@ -2,7 +2,7 @@
 ════════════════════════════════════════════════════════════════════
 ARCHIVO:         GitHub_Cromo.js
 ESPEJO GITHUB:   js/GitHub_Cromo.js (SOLO-GitHub: no existe en GAS)
-PROYECTO:        ServyCloud | App en GitHub Pages
+PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: Cromo de la página estática: preloader orbital,
                  puente local (mismas claves de storage del
                  envoltorio), sesión→ciudad (wrap de asegurarSesion),
