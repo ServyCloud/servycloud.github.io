@@ -9,7 +9,7 @@ RESPONSABILIDAD: El NÚCLEO de la página: coordinador y ciclo de
                  Core_Post el post abierto, Core_Swipe el
                  desplazamiento).
                  · window.Puente — persistencia de preferencias vía
-                 envoltorio: pedirEstado/aplicarEstado/guardar con
+                 puente: pedirEstado/aplicarEstado/guardar con
                  la ventana contenedora (postMessage), ciudad y
                  vista.
                  · window.Analitica — Capa 1 GA4: eventos blancos,
@@ -36,27 +36,6 @@ RESPONSABILIDAD: El NÚCLEO de la página: coordinador y ciclo de
                  compartidas (post abre su ad; lista aplica ciudad
                  y chip del enlace) / ciudad pendiente / lienzo.
 VERSIÓN:         1.45.3
-CAMBIOS:         R180: ORDEN DEL DUEÑO — EL VERDADERO FILTRO: el
-                 veredicto 'lista' llama Compartir.recibirLista()
-                 ANTES del chequeo de ciudad pendiente — ciudad y
-                 chip del enlace aplicados por la mecánica nativa
-                 de Puente.aplicarEstado (aplicarGuardada +
-                 app_vista): el lienzo NACE con la ciudad y el
-                 chip del enlace y la lista sale filtrada en la
-                 única pintada del ciclo de siempre. La palabra
-                 sigue dormida. Cero cuotas.
-                 R179: CARGA DE PRIMERA VEZ (orden del dueño): el
-                 enlace compartido NO precarga nada — el arranque
-                 pregunta el veredicto (puerta local de siempre,
-                 cero cuotas): 'post' → recibe el enlace (R171,
-                 intacto); 'lista'/null → arranque NORMAL completo
-                 (ciudad pendiente → elección obligatoria; si no,
-                 lienzo tras la carga).
-                 R173: el repintado de fondo del catálogo ya no
-                 consulta el campo buscar — el término es ESTADO
-                 de Lista y pintarTodo lo respeta en cada chip.
-ENCABEZADOS:     Solo describen lo que funciona HOY. El historial
-                 de rondas vive en la bitácora y en versiones/.
 DEPENDENCIAS:    Global_Script.html (postBackend, asegurarSesion,
                  _mostrarErrorRed),
                  Core_Memoria_Script.html (window.CacheL2,
@@ -80,7 +59,7 @@ RESPONSABILIDAD: El NÚCLEO de la página: coordinador y ciclo de
                  Core_Post el post abierto, Core_Swipe el
                  desplazamiento).
                  · window.Puente — persistencia de preferencias vía
-                 envoltorio: pedirEstado/aplicarEstado/guardar con
+                 puente: pedirEstado/aplicarEstado/guardar con
                  la ventana contenedora (postMessage), ciudad y
                  vista.
                  · window.Analitica — Capa 1 GA4: eventos blancos,
@@ -107,27 +86,6 @@ RESPONSABILIDAD: El NÚCLEO de la página: coordinador y ciclo de
                  compartidas (post abre su ad; lista aplica ciudad
                  y chip del enlace) / ciudad pendiente / lienzo.
 VERSIÓN:         1.45.3
-CAMBIOS:         R180: ORDEN DEL DUEÑO — EL VERDADERO FILTRO: el
-                 veredicto 'lista' llama Compartir.recibirLista()
-                 ANTES del chequeo de ciudad pendiente — ciudad y
-                 chip del enlace aplicados por la mecánica nativa
-                 de Puente.aplicarEstado (aplicarGuardada +
-                 app_vista): el lienzo NACE con la ciudad y el
-                 chip del enlace y la lista sale filtrada en la
-                 única pintada del ciclo de siempre. La palabra
-                 sigue dormida. Cero cuotas.
-                 R179: CARGA DE PRIMERA VEZ (orden del dueño): el
-                 enlace compartido NO precarga nada — el arranque
-                 pregunta el veredicto (puerta local de siempre,
-                 cero cuotas): 'post' → recibe el enlace (R171,
-                 intacto); 'lista'/null → arranque NORMAL completo
-                 (ciudad pendiente → elección obligatoria; si no,
-                 lienzo tras la carga).
-                 R173: el repintado de fondo del catálogo ya no
-                 consulta el campo buscar — el término es ESTADO
-                 de Lista y pintarTodo lo respeta en cada chip.
-ENCABEZADOS:     Solo describen lo que funciona HOY. El historial
-                 de rondas vive en la bitácora y en versiones/.
 DEPENDENCIAS:    Global_Script.html (postBackend, asegurarSesion,
                  _mostrarErrorRed),
                  Core_Memoria_Script.html (window.CacheL2,
@@ -142,7 +100,7 @@ DEPENDENCIAS:    Global_Script.html (postBackend, asegurarSesion,
 ════════════════════════════════════════════════════════════════════*/
 
   /* ============================================================
-     PUENTE · persistencia de preferencias vía envoltorio
+     PUENTE · persistencia de preferencias
      ============================================================ */
   window.Puente = (function () {
     var ORIGEN_PADRE  = null;

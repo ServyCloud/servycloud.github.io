@@ -10,7 +10,6 @@ RESPONSABILIDAD: Estilos del lienzo del post: hero con carrusel,
                  sheets .mk-sheet-* (leída por el sheet de
                  descripción y por Pregunta).
 VERSIÓN:         2.10
-CAMBIOS:         R190: estado del badge en el LIENZO (píldora a la derecha del precio, R190 de Seccion_Script): .lv-badge entra a la fila del precio como inline-block alineado al medio con 10px de aire, y el compuesto .lv-badge.badgeNuevo repinta el VERDE #16a34a de la grilla (R148 de Lista_CSS) sobre esta superficie — la maestra .badgeNuevo del Core sigue naranja para Ciudad y Ordenar; .badgeUsado queda tal cual la maestra. Historial: bitácora/versiones.
 DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
                  Pregunta_CSS.html (reutiliza .mk-sheet-*)
 ════════════════════════════════════════════════════════════════════*/
@@ -104,10 +103,7 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
   /* INFO */
   .mk-info { padding: 0 5% 20px; }
   .mk-desc-wrap { position: relative; margin-top: 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
-  /* R134/R135 · .mk-desc-clamp MURIÓ en R134: el post ya no muestra
-     excerpt (ni su fade de máscara) — solo el disparador «Ver
-     descripción completa». En R135 se limpian los selectores que
-     aún lo citaban: las reglas de abajo viven SOLO para el sheet
+  /* Las reglas de abajo viven SOLO para el sheet
      de descripción (#postDescSheetContent). */
 
   /* ============================================================

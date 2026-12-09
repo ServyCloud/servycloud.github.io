@@ -5,7 +5,6 @@ ESPEJO GITHUB:   github/js/Orden_Sheet_Script.js (subir a GitHub Pages; editar e
 PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: Módulo window.Ordenar: opciones de orden (recomendado, nombre, categoría, precio), marca la activa con la píldora .badgeNuevo y reordena la vidriera.
 VERSIÓN:         1.4
-CAMBIOS:         R147: la píldora «Activo» viste la maestra .badgeNuevo (la ex .badgeActivo renombrada en el Core: misma píldora naranja, cero cambios visuales). Historial: bitácora/versiones.
 DEPENDENCIAS:    Index.html (#btnOrdenar, .area-contenido),
                  Iconos.html (window.pintarGlifos), Lista_CSS.html
                  (consumidor del evento: Lista_Script),

@@ -48,8 +48,6 @@ RESPONSABILIDAD: window.AvisoRespuesta — el aviso «te respondió».
                  · TODO SILENCIOSO: si algo falla, la app ni se
                  entera.
 VERSIÓN:         1.0
-ENCABEZADOS:     Solo describen lo que funciona HOY. El historial
-                 de rondas vive en la bitácora y en versiones/.
 DEPENDENCIAS:    Global_Script.html (postBackend),
                  Core_CSS.html (.notificacionFlotante),
                  Iconos.html (pintarGlifos), Lista_Script.html

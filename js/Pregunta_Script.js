@@ -15,7 +15,6 @@ RESPONSABILIDAD: Módulo window.Pregunta. Q&A del post completo en el
                  respuestas del post en UNA llamada (acción
                  `preguntas`). Sin borrado y sin nombre.
 VERSIÓN:         1.3.0
-CAMBIOS:         R149: el eco local de la pregunta recién publicada usa fechaVenezuela() (Core_Script R149) — hora Venezuela real yyyy-mm-ddThh:mm:ss, el MISMO formato que escribe el backend en TIMESTAMPINI: eco y recarga de la BD se ven idénticos. formatoFecha (R86) intacto: pinta bien el formato nuevo y el legacy. Historial: bitácora/versiones.
 DEPENDENCIAS:    Global_Script.html (postBackend, getDeviceId),
                  Iconos.html (pintarGlifos), Seccion_Script.html
                  (monta buildHTML/enganchar/cargar), Seccion_CSS.html

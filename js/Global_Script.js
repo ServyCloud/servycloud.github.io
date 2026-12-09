@@ -19,7 +19,6 @@ RESPONSABILIDAD: Helpers globales. postBackend usa window.URL_EXEC.
                  Helpers de WhatsApp (limpiarTelefono, abrirWhatsapp),
                  aplicarPlaceholders y ventanaVigente
 VERSIÓN:         1.19.0
-CAMBIOS:         R189: el cuerpo de la llamada nace EN CADA INTENTO — el token se lee de window.TOKEN_SESION al disparar la llamada, no al invocar postBackend. El auto-saneo R26 (sesión nueva por datos) viaja así con el token FRESCO y se cura a la primera: antes el cuerpo quedaba congelado con el token del arranque y los 3 intentos del guardia morían con el MISMO token inválido — la pantalla «Algo salió mal» era segura ante la primera sesión vencida del día, aunque el servidor estuviera sano. Y la PRIMERA sesión de cada carga de página abre el guardia anti-loop en cero (el contador de sessionStorage sobrevive al cierre de la app y quedaba pegado de episodios pasados); las sesiones del auto-saneo no lo tocan. R146: puntero touch simulado para PC — el círculo que viste Global_CSS nace SOLO donde hay puntero fino real, sigue al mouse 1:1 con translate3d y se oculta al salir de la ventana. El teléfono jamás ejecuta nada de esto. Historial: bitácora/versiones.
 DEPENDENCIAS:    Index.html (SISTEMA, TOKEN_SESION, URL_EXEC)
 ════════════════════════════════════════════════════════════════════*/
 
@@ -368,7 +367,7 @@ DEPENDENCIAS:    Index.html (SISTEMA, TOKEN_SESION, URL_EXEC)
       }, params || {});
 
       /* GA4 (R12): identidad estable del contenedor (solo para
-         analítica). Si no hay envoltorio, undefined no viaja. */
+         analítica). Si no hay página contenedora, undefined no viaja. */
       try {
         if (window.Puente && typeof window.Puente.getDispositivo === 'function') {
           body.idPuente = window.Puente.getDispositivo() || undefined;

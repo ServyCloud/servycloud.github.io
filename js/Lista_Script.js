@@ -56,19 +56,6 @@ RESPONSABILIDAD: window.Lista — la fábrica de la vidriera de items
                  partner, seleccionar, getModo, getPostActivo)
                  delegan ahí.
 VERSIÓN:         2.35
-CAMBIOS:         R173: la búsqueda es POR CHIP — el término vive
-                 como ESTADO de Lista y postsDeChip lo aplica en
-                 cada página: cada chip muestra solo SUS items que
-                 concuerdan, y el filtro sobrevive al cambio de
-                 chip y a todo repintado de fondo (asentado,
-                 catálogo, ciudad, orden). Mueren
-                 postsDeBusqueda/pintarBusqueda (cruzaba todos los
-                 chips y se anulaba al cambiar) y el fijo del
-                 carril. R171: los filtros de posts comparan contra
-                 la MATRIZ DE ESTADOS (SISTEMA.estadosPost —
-                 Constantes.gs), nunca contra estados a mano.
-ENCABEZADOS:     Solo describen lo que funciona HOY. El historial
-                 de rondas vive en la bitácora y en versiones/.
 DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
                  Global_Script.html (postBackend),
                  Core_Swipe_Script.html (window.SwipeChips · carril),

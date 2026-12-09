@@ -5,7 +5,6 @@ ESPEJO GITHUB:   github/js/Global_Sheet_Script.js (subir a GitHub Pages; editar 
 PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: Módulo window.Global: menú bottom sheet con jerarquía (marca arriba, crédito abajo), subvistas «Acerca de», «Términos y condiciones», «Privacidad» y «Cookies» interpolando ROOTJSON, guía de instalación PWA (pestañas Android/iPhone, pasos, botón instalar) y drag de cierre.
 VERSIÓN:         1.16.0
-CAMBIOS:         R131: el texto bajo el título de instalar app viste .textoPrimario (antes .subtitulo).
 DEPENDENCIAS:    Global_Script.html (limpiarTelefono), Index.html
                  (SISTEMA), Iconos.html (window.pintarGlifos),
                  Global_CSS.html (base del sheet)
@@ -46,7 +45,7 @@ DEPENDENCIAS:    Global_Script.html (limpiarTelefono), Index.html
        El boleto de instalación (beforeinstallprompt) lo captura
        GitHub_Cromo.js en la página estática y lo deja compartido
        en window.__servyBoleto. Aquí NO se captura de nuevo: se
-       consume el compartido. Dentro del envoltorio (iframe) el
+       consume el compartido. Bajo una página contenedora (iframe), el
        boleto vive en la página de arriba y se pide por el puente
        pwa-instalar / pwa-respuesta. El aviso "ya instalada"
        dentro de la guía es un banner (Global_CSS) y los avisos
@@ -325,7 +324,7 @@ DEPENDENCIAS:    Global_Script.html (limpiarTelefono), Index.html
       } catch (err) { return false; }
     }
 
-    /* Dentro del envoltorio: el boleto vive en la página de arriba.
+    /* Bajo una página contenedora: el boleto vive en la página de arriba.
        Se le pide por postMessage; si contesta que NO hay boleto (o
        no contesta en 1.2 seg), se avisa el camino manual — R64: la
        guía ya está en pantalla, navegar de nuevo no aporta nada. */
@@ -343,7 +342,7 @@ DEPENDENCIAS:    Global_Script.html (limpiarTelefono), Index.html
         if (e.source !== window.parent) return;
         if (!e.data || e.data.tipo !== 'pwa-respuesta') return;
         if (e.data.boleto) {
-          /* El envoltorio abre el diálogo nativo: aquí no hay nada
+          /* La página contenedora abre el diálogo nativo: aquí no hay nada
              más que hacer. */
           resuelto = true;
           window.removeEventListener('message', receptor);
@@ -365,7 +364,7 @@ DEPENDENCIAS:    Global_Script.html (limpiarTelefono), Index.html
     /* ============================================================
        INTENTAR INSTALAR (R64) · handler del botón manual de la
        guía (Android). Con boleto real lanza el diálogo nativo;
-       si no, se lo pide al envoltorio; y sin ninguno, avisa el
+       si no, se lo pide a la página contenedora; y sin ninguno, avisa el
        camino manual (los pasos de arriba ya lo detallan).
        ============================================================ */
     function intentarInstalar() {
@@ -388,13 +387,13 @@ DEPENDENCIAS:    Global_Script.html (limpiarTelefono), Index.html
         } catch (err) { /* boleto vencido: sigue abajo */ }
       }
 
-      /* Envoltorio (iframe): pedir el boleto a la página de arriba. */
+      /* Página contenedora (iframe): pedir el boleto a la página de arriba. */
       if (hayPadreParaPwa()) {
         pedirBoletoAlPadre();
         return;
       }
 
-      /* Sin boleto y sin envoltorio: aviso (la guía de arriba
+      /* Sin boleto y sin página contenedora: aviso (la guía de arriba
          ya muestra los pasos manuales). */
       avisoPwa('Abre el menú de tu navegador y elige "Añadir a pantalla de inicio"');
     }
@@ -449,7 +448,7 @@ DEPENDENCIAS:    Global_Script.html (limpiarTelefono), Index.html
       /* R64 · botón manual de instalación: SIEMPRE visible en
          Android (el dueño pidió un botón que invite al click, no
          un texto del título). Con boleto real abre el diálogo
-         nativo; sin boleto lo pide al envoltorio o avisa el
+         nativo; sin boleto lo pide a la página contenedora o avisa el
          camino manual. En iPhone no existe el boleto: la guía ES
          el camino. */
       if (plataforma === 'android') {

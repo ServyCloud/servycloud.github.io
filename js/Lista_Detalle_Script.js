@@ -30,8 +30,6 @@ RESPONSABILIDAD: window.ListaDetalle — la vida del DETALLE abierto
                  chips:change, ciudad:change, orden:change,
                  post:solicitar, #btnVolver y popstate.
 VERSIÓN:         1.1
-ENCABEZADOS:     Solo describen lo que funciona HOY. El historial
-                 de rondas vive en la bitácora y en versiones/.
 DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
                  Global_Script.html (postBackend via PostFull),
                  Lista_Script.html (window.Lista · fábrica de items),

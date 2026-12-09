@@ -5,8 +5,6 @@ ESPEJO GITHUB:   github/css/Reserva_CSS.css (subir a GitHub Pages; editar en GAS
 PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: Estilos del flujo de reserva: formularios flotantes, teléfono, OTP, turnos, errores por campo (.errorForm), botones y zona revelable post-validación.
 VERSIÓN:         1.7
-CAMBIOS:         R145: barrido de efectos de click que no aplican en teléfono (app 100% teléfono, orden del dueño) — fuera el :active con scale del botón de envío (.form-submit). El tenue del :disabled (estado, no efecto) y el resto del formulario intactos. Historial: bitácora/versiones.
-════════════════════════════════════════════════════════════════════*/
 
   /* ============================================================
      ROOT · capa superior al sheet de Global (400/600)

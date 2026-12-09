@@ -5,8 +5,6 @@ ESPEJO GITHUB:   github/css/Reserva_Exito_CSS.css (subir a GitHub Pages; editar 
 PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: Estilos de la pantalla de éxito de la reserva: título, resumen clave/valor, Plan de Estudios, avisos y botones secundarios estilo posts.
 VERSIÓN:         1.7
-CAMBIOS:         R131: «Plan de Estudios» viste la letra .textoPrimario del Core (14px · 300, antes .cita); color y espaciado intactos.
-════════════════════════════════════════════════════════════════════*/
 
   /* ============================================================
      VISTA DE ÉXITO · confirmación tras enviar

@@ -18,10 +18,6 @@ RESPONSABILIDAD: Lógica del menú de chips. Genera los chips desde
                  espectáculo. La ciudad vive fuera de los
                  chips, en Ciudad_Sheet_Script.
 VERSIÓN:         1.8
-CAMBIOS:         R168: sin veto al chip encendido — el tap re-emite
-                 el cambio y Core_Swipe regresa a su página (con el
-                 deslizamiento sin voz, ese tap es el único camino
-                 de confirmación/retorno). Historial: bitácora.
 DEPENDENCIAS:    Index.html (inyección window.SISTEMA vía 00 DoGet.gs)
 ════════════════════════════════════════════════════════════════════*/
 

@@ -5,9 +5,6 @@ ESPEJO GITHUB:   github/js/Ciudad_Sheet_Script.js (subir a GitHub Pages; editar 
 PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: Módulo window.CiudadSheet: lista de ciudades desde SISTEMA, tarjeta de la ciudad activa con badge «Activo» y métricas; selecciona ciudad y cierra.
 VERSIÓN:         1.13
-CAMBIOS:         R171: metricasDe compara contra la MATRIZ DE
-                 ESTADOS (SISTEMA.estadosPost — Constantes.gs) en
-                 vez del estado a mano. Historial: bitácora/versiones.
 DEPENDENCIAS:    Index.html (SISTEMA, .area-contenido), Iconos.html
                  (pintarGlifos), Ciudad_Sheet_CSS.html
 ════════════════════════════════════════════════════════════════════*/

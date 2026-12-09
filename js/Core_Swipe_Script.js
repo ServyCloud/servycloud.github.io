@@ -92,18 +92,6 @@ RESPONSABILIDAD: window.SwipeChips — el desplazamiento lateral del
                    todas las páginas nacen filtradas y cambiar de
                    chip muestra el filtro de ESE chip.
 VERSIÓN:         3.8
-CAMBIOS:         R182: el NACIMIENTO no adopta una página corta —
-                 el estacionamiento de nacer puede no pegar (el
-                 lienzo acaba de inyectarse y el layout aún vuela)
-                 y el primer asentamiento leía la página física
-                 equivocada y la ADOPTABA (Chips.seleccionar +
-                 app_vista): el chip del enlace compartido moría al
-                 nacer y aterrizaba el del local. Ahora el chip
-                 DECIDIDO al nacer (_chipAvisado) manda: si la
-                 página física no es la suya, el asentamiento se
-                 re-estaciona en él sin animación antes de encender
-                 luz o avisar. Pulso y mano intactos. Historial:
-                 bitácora/versiones.
 DEPENDENCIAS:    Core_CSS.html (.carril, .carril-pagina, .carril-items),
                  Chips_Script.html (window.Chips),
                  Seccion_Imagen_Script.html (window.SeccionImagen.poblarConL2),

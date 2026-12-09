@@ -12,7 +12,6 @@ RESPONSABILIDAD: Estilos del Q&A del post. Campo de pregunta en el
                  fecha y firma del partner) y el sheet al 90%
                  para ver todas con SKELETON de carga.
 VERSIÓN:         1.2.0
-CAMBIOS:         R145: barrido de efectos de click que no aplican en teléfono (app 100% teléfono, orden del dueño) — fuera el :active con scale del botón enviar (.preg-send). El feedback de toque sin movimiento (.preg-clear) y el resto intactos. Historial: bitácora/versiones.
 DEPENDENCIAS:    Core_CSS.html (clases maestras y variables),
                  Seccion_CSS.html (infra .mk-sheet-* del sheet),
                  Social_CSS.html (colores del post vía --post-color)

@@ -8,7 +8,6 @@ RESPONSABILIDAD: Infraestructura del bottom sheet. Apertura,
                  NO conoce el flujo de reserva: recibe HTML y
                  callbacks. Reutilizable para cualquier sheet.
 VERSIÓN:         1.2
-CAMBIOS:         R131: sin cambios de código — solo simplificación del encabezado (el historial de rondas previas vive en la bitácora y en versiones/).
 DEPENDENCIAS:    Index.html (.area-contenido), Global_CSS.html y
                  Reserva_CSS.html (clases .sheet-*, .reserva-root)
 ════════════════════════════════════════════════════════════════════*/

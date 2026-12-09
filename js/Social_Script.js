@@ -14,20 +14,6 @@ RESPONSABILIDAD: Módulo window.Social. Pinta los botones sociales
                  corto ?s= codificado, R124). Key localStorage:
                  post_likes.
 VERSIÓN:         2.7
-CAMBIOS:         R188: el mensaje de WhatsApp sale con los
-                 placeholders de la meta resueltos
-                 (_placeholdersMeta_, gemelo del mecanismo R187):
-                 [precioVenta], [monedaVenta] y cualquier campo
-                 plano de la MISMA meta → su valor, AL COMPARTIR.
-                 El texto sigue saliendo COMPLETO de la BD (R109
-                 intacto): el dueño escribe "Usado:
-                 [precioVenta][monedaVenta]" en
-                 compartir.mensajeWhatsapp y el post viaja con su
-                 precio real — un cambio de precio en la BD se
-                 ve sin tocar código. Campo vacío = el
-                 placeholder desaparece (nunca texto crudo) y un
-                 corchete que no es campo queda intacto.
-                 Historial: bitácora/versiones.
 DEPENDENCIAS:    Global_Script.html (postBackend, getDeviceId),
                  Index.html (SISTEMA, TABLAS), Iconos.html
                  (pintarGlifos), Lista_Script.html (window.Lista:

@@ -5,8 +5,6 @@ ESPEJO GITHUB:   github/css/Orden_Sheet_CSS.css (subir a GitHub Pages; editar en
 PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: Estilos del bottom sheet de orden: stack vertical de opciones (icono, título, descripción, píldora .badgeNuevo), estado activo y responsive.
 VERSIÓN:         1.6
-CAMBIOS:         R147: la píldora «Activo» viste la maestra .badgeNuevo (la ex .badgeActivo renombrada en el Core: misma píldora naranja, cero cambios visuales). Historial: bitácora/versiones.
-════════════════════════════════════════════════════════════════════*/
 
   /* ============================================================
      ROOT DEL SHEET

@@ -5,8 +5,6 @@ ESPEJO GITHUB:   github/css/Ciudad_Sheet_CSS.css (subir a GitHub Pages; editar e
 PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: Estilos del bottom sheet de ciudad: tarjetas apiladas (nombre, badge «Activo», métricas), estado activo naranja, responsive.
 VERSIÓN:         1.14
-CAMBIOS:         R147: la píldora «Activo» viste la maestra .badgeNuevo (la ex .badgeActivo renombrada en el Core: misma píldora naranja, cero cambios visuales). Historial: bitácora/versiones.
-════════════════════════════════════════════════════════════════════*/
 
 
   /* ============================================================

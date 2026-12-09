@@ -5,10 +5,6 @@ ESPEJO GITHUB:   github/js/Partner_Script.js (subir a GitHub Pages; editar en GA
 PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: Módulo window.Partner. LIENZO propio del partner
 VERSIÓN:         1.4
-CAMBIOS:         R171: postsDelPartner compara contra la MATRIZ DE
-                 ESTADOS (SISTEMA.estadosPost — Constantes.gs) en
-                 vez de estados a mano. Gemelo GAS sincronizado.
-                 Historial: bitácora/versiones.
 DEPENDENCIAS:    Index.html (SISTEMA, TABLAS, .secciones-wrap),
                  Lista_Script.html (abrirPartner/cerrarPartner/
                  getModo), Iconos.html (pintarGlifos),

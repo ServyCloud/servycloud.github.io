@@ -17,8 +17,7 @@ RESPONSABILIDAD: Todo lo relacionado con imágenes:
 VERSIÓN:         1.5
 NOTA:            La memoria L2 de fotos guarda hasta 240 imágenes
                  (tope alto para que grillas grandes no desalojen
-                 fotos guardadas). Encabezados: solo lo que funciona
-                 HOY; historial en bitácora y versiones/.
+                 fotos guardadas).
 DEPENDENCIAS:    Seccion_CSS.html (clases carrusel-*),
                  Seccion_Imagen_CSS.html (clases lightbox-*)
 ════════════════════════════════════════════════════════════════════*/

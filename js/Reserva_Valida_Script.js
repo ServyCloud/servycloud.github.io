@@ -7,7 +7,6 @@ RESPONSABILIDAD: Validadores y limpiadores puros del módulo
                  Reserva. Sin DOM, sin state, sin dependencias.
                  Espejo conceptual de Seguridad.gs en el frontend.
 VERSIÓN:         1.1
-CAMBIOS:         R131: sin cambios de código — solo simplificación del encabezado (el historial de rondas previas vive en la bitácora y en versiones/).
 DEPENDENCIAS:    Ninguna (módulo puro; espejo conceptual de
                  Seguridad.gs)
 ════════════════════════════════════════════════════════════════════*/

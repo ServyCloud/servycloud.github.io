@@ -11,7 +11,6 @@ RESPONSABILIDAD: Repositorio único de glifos SVG (data URI) y del
                  HOY (reserva: el dueño decide si se borran o se
                  guardan para el futuro).
 VERSIÓN:         2.7.0
-CAMBIOS:         R131: sin cambios de código — solo simplificación del encabezado (el historial de rondas previas vive en la bitácora y en versiones/).
 DEPENDENCIAS:    Ninguna (consumido por Index.html y los módulos que
                  pintan con data-glifo)
 ════════════════════════════════════════════════════════════════════*/

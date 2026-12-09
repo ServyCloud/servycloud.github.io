@@ -27,10 +27,6 @@ RESPONSABILIDAD: window.CorePost — la vida del POST ABIERTO.
                  · El pintado inicial (área neutra + CTA) corre con
                  el evento 'app-lista', al inyectarse el lienzo.
 VERSIÓN:         1.2
-ENCABEZADOS:     Solo describen lo que funciona HOY. El historial
-                 de rondas vive en la bitácora y en versiones/.
-                 R171: actualizarTextoCTA compara contra la MATRIZ
-                 DE ESTADOS (SISTEMA.estadosPost — Constantes.gs).
 DEPENDENCIAS:    Global_Script.html (postBackend, abrirWhatsapp),
                  Index.html (TABLAS), Core_CSS.html,
                  Iconos.html (pintarGlifos no se usa aquí)

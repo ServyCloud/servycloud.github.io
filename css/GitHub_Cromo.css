@@ -4,11 +4,10 @@ ARCHIVO:         GitHub_Cromo.css
 ESPEJO GITHUB:   css/GitHub_Cromo.css (SOLO-GitHub: no existe en GAS)
 PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: Estilos del cromo de la página estática: preloader
-                 orbital y píldora "Instalar app". Nació con el
-                 envoltorio (R26) y desde R29 vive como archivo
+                 orbital y píldora "Instalar app". El dueño
+                 no necesita tocarlo.
                  propio. El dueño no necesita tocarlo.
 VERSIÓN:         1.6
-CAMBIOS:         R131: sin cambios de código — solo simplificación del encabezado (el historial de rondas previas vive en la bitácora y en versiones/).
 DEPENDENCIAS:    index.html (clases .preloader-overlay, .carga-*,
                  #zona-instalar) · js/GitHub_Cromo.js
 ════════════════════════════════════════════════════════════════════

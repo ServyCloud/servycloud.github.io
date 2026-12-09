@@ -55,10 +55,6 @@ RESPONSABILIDAD: Marquesina de titulares destacados. Vive fuera
                  El encabezado "Promos cerca de ti" + "Toca para
                  conocer más" se muestra/oculta junto con el slot.
 VERSIÓN:         2.5.1
-CAMBIOS:         R171: construir compara el estado del post contra
-                 la MATRIZ DE ESTADOS (SISTEMA.estadosPost —
-                 Constantes.gs) en vez del estado a mano. Historial:
-                 bitácora/versiones.
 DEPENDENCIAS:    Index.html (SISTEMA.promo, SISTEMA.badges, #promoSlot,
                  #promoEncabezado), Global_Script.html
                  (ventanaVigente), Ciudad_Sheet_Script.html

@@ -5,7 +5,6 @@ ESPEJO GITHUB:   github/js/Reserva_Dato_Script.js (subir a GitHub Pages; editar 
 PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: Vista del formulario de reserva: bloque 1 = horario; bloque 2 = nombre, teléfono, correo, OTP y post-validación (¿cómo te enteraste? + privacidad), con slots de error bajo cada campo. OTP delegado a window.ReservaOTP; validaciones a window.ReservaValida.
 VERSIÓN:         1.8.0
-CAMBIOS:         R146: código muerto fuera — textoCupos pierde la rama «Sin cupos» (el filtro de getPlanes ya solo deja vivir filas con cupo > 0) y el chequeo de cupo del horario elegido en la validación (imposible llegar a uno agotado). Filas, textos y procesos intactos. Historial: bitácora/versiones.
 DEPENDENCIAS:    Reserva_Valida_Script.html (hard: window.ReservaValida),
                  Reserva_OTP_Script.html (hard: window.ReservaOTP),
                  Reserva_Sheet_Script.html (window.Sheet),

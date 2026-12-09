@@ -4,23 +4,21 @@ ARCHIVO:         GitHub_Cromo.js
 ESPEJO GITHUB:   js/GitHub_Cromo.js (SOLO-GitHub: no existe en GAS)
 PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: Cromo de la página estática: preloader orbital,
-                 puente local (mismas claves de storage del
-                 envoltorio), sesión→ciudad (wrap de asegurarSesion),
+                 puente local (mismas claves de storage de la
+                 PWA), sesión→ciudad (wrap de asegurarSesion),
                  píldora "Instalar app" (Android) y registro del
-                 service worker. Nació con el envoltorio (R26); el
-                 dueño no necesita tocarlo.
+                 service worker. El dueño no necesita tocarlo.
 VERSIÓN:         1.3
-CAMBIOS:         R131: sin cambios de código — solo simplificación del encabezado (el historial de rondas previas vive en la bitácora y en versiones/).
 DEPENDENCIAS:    Global_Script.js (asegurarSesion) · Ciudad_Sheet_
                  Script.js (reinicializar) · css/GitHub_Cromo.css ·
                  sw.js · manifest.json. Debe cargarse ÚLTIMO.
 ════════════════════════════════════════════════════════════════════
 */
       // ═══════════════════════════════════════════════════════════
-      // R26 · CHROME DEL ENVOLTORIO (página estática de GitHub
+      // R26 · CHROME DE LA PWA (página estática de GitHub
       // Pages). La app vive en ESTA página; la sesión llega POR
-      // DATOS (abrirSesion). Aquí vive lo que antes era la página
-      // envoltorio con iframe: preloader orbital, GA4 Capa 1,
+      // DATOS (abrirSesion). Aquí viven: preloader orbital,
+      // GA4 Capa 1,
       // puente local (mismas claves de storage) y píldora de
       // instalación. Sin iframe, sin escapatorias.
       // ═══════════════════════════════════════════════════════════
@@ -101,7 +99,7 @@ DEPENDENCIAS:    Global_Script.js (asegurarSesion) · Ciudad_Sheet_
           // La app conserva su módulo Puente intacto; en página
           // estática no hay padre, así que aquí se le conectan los
           // caminos locales. Mismo protocolo y MISMAS claves de
-          // storage que el envoltorio iframe (ingc_estado_v1):
+          // storage de la PWA (ingc_estado_v1):
           // ciudad, vista y deviceid de cada usuario sobreviven.
           var CLAVE_ESTADO = 'ingc_estado_v1';
 
@@ -161,7 +159,7 @@ DEPENDENCIAS:    Global_Script.js (asegurarSesion) · Ciudad_Sheet_
           }
 
           function guardarEstado() {
-              // Réplica del estado-guardar del envoltorio: mismo
+              // Réplica del estado-guardar de la PWA: mismo
               // contenido, misma fusión, misma clave.
               var actualCiudad = null;
               if (window.Ciudad && typeof window.Ciudad.getActual === 'function') {
@@ -203,7 +201,7 @@ DEPENDENCIAS:    Global_Script.js (asegurarSesion) · Ciudad_Sheet_
           // datos. En cuanto llega (asegurarSesion), Ciudad
           // reconstruye su lista y restaura la ciudad guardada por
           // el MISMO camino de siempre. En la página de GAS este
-          // envoltorio no existe y nada de esto corre.
+          // cromo no existe y nada de esto corre.
           (function () {
               var original = window.asegurarSesion;
               if (typeof original !== 'function') return;

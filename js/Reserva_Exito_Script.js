@@ -9,7 +9,6 @@ RESPONSABILIDAD: Vista de confirmación. Tres modos: cargando / error / éxito.
                  Título del post leído de seccionPresentacion.titulo
                  (con fallback a post.titulo del índice liviano).
 VERSIÓN:         1.8
-CAMBIOS:         R187: el Plan de Estudios sale del markdown con los placeholders de la meta ya resueltos (_placeholdersMeta_ ANTES de la extracción: [precioVenta], [monedaVenta] y cualquier campo plano de la misma meta → su valor; campo vacío = el placeholder desaparece; el escapado sigue en el pintor, R114 intacto). Historial: bitácora/versiones.
 DEPENDENCIAS:    Reserva_Sheet_Script.html (window.Sheet),
                  Global_Script.html (window.limpiarTelefono),
                  Index.html (TABLAS), Reserva_CSS.html (clases

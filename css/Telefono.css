@@ -9,7 +9,6 @@ RESPONSABILIDAD: Shell visual del iPhone 11 con reloj dinámico en la
                  #ffffff (igual que el menú tabs). NO define colores
                  del área de trabajo.
 VERSIÓN:         1.3
-CAMBIOS:         R131: sin cambios de código — solo simplificación del encabezado (el historial de rondas previas vive en la bitácora y en versiones/).
 DEPENDENCIAS:    Ninguna (shell visual; #lienzo es consumido por
                  Core_Script.html y estilizado en modo móvil por
                  Core_CSS.html). El reloj solo escribe en

@@ -9,7 +9,6 @@ RESPONSABILIDAD: Estilos del Open Ad de apertura (estilo App Open
                  (velo oscuro suave que deja ver la app atenuada),
                  sin sombra en la imagen.
 VERSIÓN:         1.7.0
-CAMBIOS:         R145: barrido de efectos de click que no aplican en teléfono (app 100% teléfono, orden del dueño) — fuera los :active con movimiento de la imagen del open-ad (.openad-img) y de su X de cierre (.openad-cerrar). El resto del open-ad intacto. Historial: bitácora/versiones.
 DEPENDENCIAS:    Opend_Ad_Script.html (crea el nodo), Telefono.css
                  (.glass anfitrión), Index.html
 ════════════════════════════════════════════════════════════════════*/
@@ -88,7 +87,7 @@ DEPENDENCIAS:    Opend_Ad_Script.html (crea el nodo), Telefono.css
     background: rgba(255, 255, 255, 0.06);
   }
 
-  /* CTA = LA MISMA IMAGEN (R122): el botón naranja murió. La
+  /* CTA = LA MISMA IMAGEN (R122): La
      imagen clicable lleva role="button" (lo pone el script solo
      cuando hay destino): cursor pointer y feedback táctil. Sin
      destino, la imagen no es clic y queda como pieza pura. */

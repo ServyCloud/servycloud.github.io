@@ -22,8 +22,6 @@ RESPONSABILIDAD: La memoria del teléfono. Guarda y devuelve el
                  'post:actualizado' y anotarPregunta cosecha las
                  preguntas recién publicadas.
 VERSIÓN:         1.1
-ENCABEZADOS:     Solo describen lo que funciona HOY. El historial
-                 de rondas vive en la bitácora y en versiones/.
 DEPENDENCIAS:    Global_Script.html (postBackend),
                  Index.html (SISTEMA, TOKEN, URL_EXEC)
 ════════════════════════════════════════════════════════════════════*/

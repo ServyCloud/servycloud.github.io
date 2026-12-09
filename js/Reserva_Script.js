@@ -5,7 +5,6 @@ ESPEJO GITHUB:   github/js/Reserva_Script.js (subir a GitHub Pages; editar en GA
 PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: Orquestador de la reserva: abre el sheet, envía la reserva, pinta cada mensaje DEBAJO de su campo (errorCampo/errorFlujo/limpiarErrores) y maneja el reintento.
 VERSIÓN:         1.5.0
-CAMBIOS:         R146: getPlanes lista SOLO los horarios con cupo > 0 — el de cupo cero no aparece en la hoja de reserva (menos datos, sin badges; orden del dueño). El backend sigue revalidando por su cuenta (SIN_CUPOS intacto). Historial: bitácora/versiones.
 DEPENDENCIAS:    Reserva_Sheet_Script.html (window.Sheet),
                  Reserva_Dato_Script.html (window.ReservaDatos),
                  Reserva_Valida_Script.html (window.ReservaValida),

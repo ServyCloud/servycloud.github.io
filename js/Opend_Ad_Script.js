@@ -18,15 +18,6 @@ RESPONSABILIDAD: Open Ad de apertura (estilo App Open Ad de Mercado
                  imagenOpenAd del post → openAdDefault del ROOT →
                  sin internet se retira.
 VERSIÓN:         1.9
-CAMBIOS:         R171: nace el AD DEL POST COMPARTIDO — veredicto de
-                 entrada (Compartir.veredictoEntrante): carga de post
-                 → promo apagado y OpenAd.adDePost monta el ad del
-                 post (propio o de emergencia, sin X, click
-                 obligado, telemetría «post:<idPost>» sin Telegram);
-                 lista o normal → promo de siempre. El filtro de
-                 post vigente lee la MATRIZ DE ESTADOS
-                 (SISTEMA.estadosPost — Constantes.gs). Historial:
-                 bitácora/versiones.
 DEPENDENCIAS:    Index.html (SISTEMA), Global_Script.js
                  (ventanaVigente, abrirWhatsapp, postBackend,
                  asegurarSesion), Seccion_Imagen_Script.js
@@ -239,7 +230,7 @@ DEPENDENCIAS:    Index.html (SISTEMA), Global_Script.js
        a lo que verá el teléfono; en un teléfono real el vidrio es
        pantalla completa (mismo camino de código). Sin vidrio,
        respaldo en el body con .openad-fijo (capa fija).
-       EL CTA ES LA IMAGEN (R122): el botón naranja murió. Tocar la
+       EL CTA ES LA IMAGEN (R122): Tocar la
        imagen abre el destino y cierra el anuncio con fade-out. Sin
        destino (sin idPost y sin teléfono) la imagen no es clic: la
        pieza queda con su X. La X nace OCULTA y aparece con fade-in

@@ -5,10 +5,6 @@ PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: Mapa del repositorio de producción y guía de
                  mantenimiento para el dueño.
 VERSIÓN:         3.0
-CAMBIOS:         R29: el repositorio pasa de 1 archivo (monolito)
-                 a APP MULTI-ARCHIVO con nombres espejo de GAS
-                 (css/ + js/). Iconos nuevos: "Servy" en cursiva.
-                 v2.0/v1.x: envoltorio y app única (historia).
 DEPENDENCIAS:    Todos los archivos de esta carpeta.
 ════════════════════════════════════════════════════════════════════
 -->

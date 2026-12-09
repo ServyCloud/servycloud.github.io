@@ -11,20 +11,6 @@ RESPONSABILIDAD: CSS de la pantalla principal: fila de cabecera
                  estén activos en la BD), fila de promos y
                  envoltorios de filtros.
 VERSIÓN:         2.14
-CAMBIOS:         R174: los CHIPS vuelven a verse y responder en el
-                 modo compartido (orden del dueño: mientras la
-                 palabra siga en el campo, cada chip muestra SUS
-                 items que concuerdan — muere la regla que escondía
-                 .filtros-fila-dos en body.modo-compartido; la
-                 ciudad y el ordenar siguen fuera y la X de salida
-                 queda fija). Pareja con Compartir 2.9.1.
-                 R171: MUEREN las reglas del modo compartido-post
-                 (cápsula del detalle sustituyendo al par
-                 volver/título) — el modo murió con el Open Ad del
-                 post compartido; la cápsula .compartida queda
-                 EXCLUSIVA de la lista compartida (menú global
-                 siempre visible, decisión R108 intacta). Historial:
-                 bitácora/versiones.
 DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
                  Index.html (estructura de filtros),
                  Lista_CSS.html (lista y buscar-vacio),

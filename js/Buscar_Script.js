@@ -17,7 +17,6 @@ RESPONSABILIDAD: Campo de búsqueda (R64): vive EXPANDIDO de una
                  (el trabajo que hacía CANCELAR — libera la
                  vista). Límite: 40 chars.
 VERSIÓN:         2.2
-CAMBIOS:         R131: sin cambios de código — solo simplificación del encabezado (el historial de rondas previas vive en la bitácora y en versiones/).
 DEPENDENCIAS:    Index.html (estructura .filtros-fila),
                  Chips_Script.html (window.Chips), Lista_Script.html
                  (window.Lista.getPostActivo),

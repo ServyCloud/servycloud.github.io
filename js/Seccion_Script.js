@@ -11,7 +11,6 @@ RESPONSABILIDAD: Módulo window.Secciones. Pinta el lienzo del post:
                  (sección pintada), In Company y bloque asesor.
                  La sección Q&A la aporta window.Pregunta.
 VERSIÓN:         2.17
-CAMBIOS:         R190: el badge Nuevo/Usado de la grilla entra al LIENZO: buildVentaLienzo pinta la píldora (BADGEJSON vía promo.idBadge) a la derecha del precio con el MISMO contrato de la card — apagado o sin idBadge → sin píldora; título «Usado» → blanca .badgeUsado; cualquier otro → .badgeNuevo (el verde de esta superficie lo pinta Seccion_CSS). Vive en la fila del precio: solo nace CON precio, así que solo Venta lo muestra. Helper autocontenido (Seccion no depende de Lista). Sin backend: la fila del catálogo ya trae promo.idBadge en post:change. Historial: bitácora/versiones.
 DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
                  (SISTEMA, TABLAS), Iconos.html (pintarGlifos),
                  Seccion_Imagen_Script.html, Pregunta_Script.html
