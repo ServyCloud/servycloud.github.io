@@ -1,0 +1,510 @@
+/*════════════════════════════════════════════════════════════════════
+
+ARCHIVO:         Chips_CSS.html
+ESPEJO GITHUB:   github/css/Chips_CSS.css (subir a GitHub Pages; editar en GAS y pegar el contenido)
+PROYECTO:        INGeniusCloud | ServyCloud
+RESPONSABILIDAD: CSS de la pantalla principal: fila de cabecera
+                 (volver, título del header, categoría y menú
+                 global), FILA 1 con ciudad + buscador con X de
+                 limpiar + botón ordenar, FILA 2 SOLO con los
+                 chips (reparten TODO el ancho según cuántos
+                 estén activos en la BD), fila de promos y
+                 envoltorios de filtros.
+VERSIÓN:         2.14
+CAMBIOS:         R174: los CHIPS vuelven a verse y responder en el
+                 modo compartido (orden del dueño: mientras la
+                 palabra siga en el campo, cada chip muestra SUS
+                 items que concuerdan — muere la regla que escondía
+                 .filtros-fila-dos en body.modo-compartido; la
+                 ciudad y el ordenar siguen fuera y la X de salida
+                 queda fija). Pareja con Compartir 2.9.1.
+                 R171: MUEREN las reglas del modo compartido-post
+                 (cápsula del detalle sustituyendo al par
+                 volver/título) — el modo murió con el Open Ad del
+                 post compartido; la cápsula .compartida queda
+                 EXCLUSIVA de la lista compartida (menú global
+                 siempre visible, decisión R108 intacta). Historial:
+                 bitácora/versiones.
+DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
+                 Index.html (estructura de filtros),
+                 Lista_CSS.html (lista y buscar-vacio),
+                 Ciudad_Sheet_CSS.html (botón ciudad)
+════════════════════════════════════════════════════════════════════*/
+
+
+  /* ============================================================
+     WRAP · FILA DE CABECERA (R63)
+     Título del header a la izquierda + menú global a la derecha,
+     en UNA fila. En detalle muestra volver + título de
+     categoría. Sin border-top: es la primera fila del lienzo.
+     ============================================================ */
+  .filtros-wrap {
+    flex-shrink: 0;
+    width: 100%;
+    padding: 8px 6px 2px 8px;
+
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* ============================================================
+     BOTÓN MENÚ GLOBAL · derecha de la cabecera
+     R65 · SU BORDE VOLVIÓ: 1.2px #475569. Este botón es
+     ESPECIAL (el dueño): no entra en el barrido de bordes
+     suaves de la sección filtro — es el contraste de la fila.
+     ============================================================ */
+  .menu-global {
+    flex: 0 0 auto;
+
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    margin-left: auto;
+    margin-right: 10px;
+
+    border: 1.2px solid #475569;
+    border-radius: 50%;
+    background: transparent;
+
+    color: #475569;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    transition: opacity 0.15s ease;
+  }
+
+  .menu-global:active { opacity: 0.5; }
+
+  .menu-global svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+  }
+
+  /* ============================================================
+     SECCIÓN FILTROS · FILA 1 (R127) · CIUDAD + buscar + ordenar
+     La ciudad ABRE la fila (izquierda del campo, orden del
+     dueño) y el botón ordenar la cierra por la derecha; el
+     campo vive EXPANDIDO de una vez (sin estados de apertura)
+     y domina el reparto (flex 1). Aire arriba (bajo las promos)
+     y abajo (antes de la fila 2).
+     ============================================================ */
+  .filtros-fila {
+    flex-shrink: 0;
+    width: auto;
+    margin: 14px 14px 0;
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ============================================================
+     FILA 2 (R127) · SOLO CHIPS
+     La ciudad vive en la FILA 1 (Index.html la muda); esta fila
+     es de LOS CHIPS: los que estén activos en la BD (2, 3, 4 o
+     los que el dueño encienda temporalmente) conviven en UNA
+     sola fila y se reparten TODO el ancho en partes iguales.
+     El respiro ABAJO (16px) es el espacio que Compartir lista
+     liberó al mudarse al bloque de items: la sección filtro
+     respira arriba y abajo sin quedar pegada.
+     ============================================================ */
+  .filtros-fila-dos {
+    flex-shrink: 0;
+    width: auto;
+    margin: 8px 14px 16px;
+
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  /* ============================================================
+     FILTROS · contenedor de los chips (fila 2)
+     R127 · LA FILA COMPLETA: la ciudad salió de aquí, así que
+     el contenedor ya no reparte tercios con nadie — toma TODO
+     el ancho (flex 1 1 auto) y cada chip crece por igual
+     (flex 1 1 0). overflow-x sigue de seguro: si el dueño
+     encendiera más chips de los que caben, la fila no se rompe.
+     ============================================================ */
+  .filtros {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 0;
+    background: transparent;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .filtros::-webkit-scrollbar { display: none; }
+
+  /* ============================================================
+     CHIP · botón independiente (R64)
+     Borde delgado y SUAVE PERO VISIBLE (R65: #cbd5e1 — en
+     #e2e8f0 no se veía nada sobre el tinte del lienzo),
+     laterales redondos, fondo transparente. El SELECCIONADO
+     viste NARANJA oficial con letra blanca. Sin números.
+     ============================================================ */
+  .chip {
+    position: relative;
+
+    flex: 1 1 0;
+    min-width: 0;
+    /* R127 · con 4 chips en la fila, el aire lateral y el
+       hueco icono-texto se afinan para que TODOS los títulos
+       quepan sin recorte en un teléfono de 360-390px. */
+    padding: 9px 6px 10px;
+
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    background: transparent;
+
+    font-family: inherit;
+    /* R130 · letra = clase maestra .chipsFiltros del Core (14px ·
+       300, variables propias). El DOM lleva la clase (Chips_Script);
+       aquí solo queda el aire y el color propio del chip. */
+    font-size: var(--size-chipsFiltros);
+    font-weight: var(--weight-chipsFiltros);
+    line-height: 1.1;
+    white-space: nowrap;
+
+    color: #475569;
+    text-align: center;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    transition: color 0.18s ease, background 0.18s ease,
+                border-color 0.18s ease;
+  }
+
+  .chip:active { opacity: 0.7; }
+
+  /* R127 · el texto del chip se recorta (…) si sobra: con más
+     chips activos la fila queda SIEMPRE en una línea. */
+  .chip .chip-texto {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Icono del chip (glifo de Iconos): hereda el color del
+     texto; el tamaño acompaña a la letra. */
+  .chip .chip-icono {
+    flex-shrink: 0;
+    width: 13px;
+    height: 13px;
+    display: inline-flex;
+  }
+  .chip .chip-icono svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* ============================================================
+     CHIP SELECCIONADO · fondo naranja oficial + letra blanca
+     Los demás chips quedan SIN fondo (transparente).
+     ============================================================ */
+  .chip.activo {
+    background: #f97316;
+    border-color: #f97316;
+    color: #ffffff;
+  }
+
+  /* ============================================================
+     BOTÓN ORDENAR (R66) · derecha del campo buscar
+     Círculo con el glifo ordenar (3 líneas que se acortan,
+     SVG del dueño). ABRE el sheet de ordenamiento
+     (Orden_Sheet_Script). Cuando el orden activo NO es el
+     original, el PUNTO naranja (.con-orden, lo enciende
+     Ordenar) avisa como en las apps populares. En modo
+     compartido se retira junto con la fila 2.
+     ============================================================ */
+  .btn-ordenar {
+    flex: 0 0 auto;
+
+    position: relative;
+
+    /* R134 · al ALTO DEL CHIP: 36.4px = 9 + 10 (aire del chip)
+       + 15.4 (letra 14px × línea 1.1) + 2 (borde). El círculo
+       baja proporcional — diámetro = alto del chip, jamás ovala. */
+    width: 36.4px;
+    height: 36.4px;
+    padding: 0;
+
+    border: 1px solid #cbd5e1;
+    border-radius: 50%;
+    background: transparent;
+
+    color: #475569;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    transition: opacity 0.15s ease;
+  }
+
+  .btn-ordenar:active { opacity: 0.5; }
+
+  /* Punto indicador · hay un orden distinto del original */
+  .btn-ordenar::after {
+    content: '';
+    position: absolute;
+    top: 4px;
+    right: 4px;
+
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+
+    background: #f97316;
+    border: 2px solid #ffffff;
+
+    opacity: 0;
+    transform: scale(0.4);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .btn-ordenar.con-orden::after {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  /* El glifo ordenar vive en Iconos y se autoviste (trae
+     stroke propio en el data URL) — aquí SOLO se mide. */
+  .btn-ordenar svg {
+    width: 17px;
+    height: 17px;
+    display: block;
+  }
+
+  /* ============================================================
+     CAMPO DE BÚSQUEDA (R64) · EXPANDIDO de una vez
+     R65 · FONDO TRANSPARENTE (el tinte del lienzo se ve a
+     través); al ENFOCARSE se viste BLANCO (:focus-within —
+     el click del dueño). Borde visible #cbd5e1. En modo
+     compartido vuelve al blanco (es el header de la vista).
+     ============================================================ */
+  .buscar-capsula {
+    flex: 1 1 auto;
+    min-width: 0;
+
+    /* R134 · mismo alto que los chips (36.4px — la cuenta vive
+       en .btn-ordenar). El campo respira igual que la fila 2. */
+    height: 36.4px;
+
+    background: transparent;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+
+    transition: background 0.18s ease;
+  }
+
+  .buscar-capsula:focus-within { background: #ffffff; }
+
+  .buscar-input-wrap {
+    flex: 1 1 auto;
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    height: 100%;
+    padding: 0 8px 0 14px;
+  }
+
+  .buscar-lupa {
+    flex-shrink: 0;
+    width: 17px;
+    height: 17px;
+    color: #64748b;
+  }
+
+  .buscar-lupa svg {
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .buscar-input {
+    flex: 1 1 auto;
+    min-width: 0;
+
+    border: none;
+    outline: none;
+    background: transparent;
+    padding: 2px 0;
+
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: #1f2937;
+    line-height: 1.1;
+  }
+
+  /* Placeholder con la voz única de la app (R77): textoSecundario
+     vía variables; la regla maestra ::placeholder del Core manda. */
+  .buscar-input::placeholder {
+    color: var(--color-textoSecundario);
+    font-weight: var(--weight-textoSecundario);
+    font-size: var(--size-textoSecundario);
+  }
+
+  /* ============================================================
+     X DE LIMPIAR (R64) · DENTRO del campo, a la derecha
+     Botón CIRCULAR con fondo naranja oficial y X blanca: solo
+     se ve cuando el campo tiene texto (Buscar_Script enciende
+     .con-texto en la cápsula). En modo compartido queda FIJA
+     (libera la vista vía Compartir.limpiar). R65 · GRANDE:
+     28px de círculo y glifo de 16px — a 22px se veía como un
+     punto (orden del dueño).
+     ============================================================ */
+  .buscar-limpiar {
+    flex-shrink: 0;
+
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    margin: 0 1px 0 0;
+
+    border: none;
+    border-radius: 50%;
+    background: #f97316;
+
+    display: none;
+    align-items: center;
+    justify-content: center;
+
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    transition: opacity 0.15s ease;
+  }
+
+  .buscar-capsula.con-texto .buscar-limpiar { display: flex; }
+  .filtros-fila.compartida .buscar-limpiar  { display: flex !important; }
+
+  .buscar-limpiar:active { opacity: 0.75; }
+
+  .buscar-limpiar svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+
+  /* ============================================================
+     (R65) .btn-compartir y .buscar-vacio SALIERON de aquí: ya
+     no son sección filtro — son BLOQUE DE ITEMS (viven dentro
+     de .secciones-wrap, encima de la lista) y sus estilos
+     viajaron a Lista_CSS con ellos. La sección filtro se queda
+     TODO el respiro que quedó libre.
+     ============================================================ */
+
+  /* ============================================================
+     ESTADO · compartida (recepción de una LISTA compartida)
+     R171 · SOLO LISTA: el modo compartido-post murió con el Open
+     Ad del post compartido. Campo desplegado y BLOQUEADO
+     (readOnly + pointer-events none): ciudad y ordenar fuera; la
+     X queda FIJA y libera la vista (Compartir.limpiar). R174 ·
+     orden del dueño: los CHIPS vuelven a VERSE y a responder —
+     mientras la palabra siga en el campo, cada chip muestra SUS
+     items que concuerdan y el filtro solo se quita cuando el
+     campo queda vacío. Dentro del post el header vuelve al par
+     volver/título (reglas de abajo). R65 · en compartida el
+     campo recobra el BLANCO (es el header de esa vista). El MENÚ
+     GLOBAL siempre visible (decisión R108 del dueño): sin regla
+     de apagón — nunca existió para la lista.
+     ============================================================ */
+
+  .filtros-fila.compartida .btn-ordenar { display: none; }
+
+  /* R127 · la ciudad vive en la FILA 1: en modo compartido esa
+     fila es el header del campo bloqueado → ciudad FUERA, igual
+     que el ordenar. */
+  .filtros-fila.compartida .city-bar { display: none; }
+
+  .filtros-fila.compartida .buscar-capsula {
+    border-color: #cbd5e1;
+    background: #ffffff;
+  }
+
+  .filtros-fila.compartida .buscar-input {
+    pointer-events: none;
+  }
+
+  .filtros-wrap.compartida .menu-global {
+    display: flex;
+  }
+
+  /* LISTA compartida: dentro del post el header vuelve al par
+     volver/título — el receptor navega cada post de la lista con
+     "Volver" y regresa a la lista, donde el campo sigue con la
+     X de salida. (La parte del .btn-compartir vive en
+     Lista_CSS desde R65: el botón es bloque de items.) */
+  body.modo-detalle.compartido-lista .filtros-fila {
+    display: none !important;
+  }
+
+  body.modo-detalle.compartido-lista .filtros-wrap.compartida .btn-volver:not([hidden]) {
+    display: flex !important;
+  }
+
+  body.modo-detalle.compartido-lista .filtros-wrap.compartida .titulo-categoria:not([hidden]) {
+    display: block !important;
+  }
+
+  /* ============================================================
+     RESPONSIVE
+     ============================================================ */
+  @media (max-width: 360px) {
+    .filtros-fila     { gap: 6px; margin: 10px 12px 0; }
+    .filtros-fila-dos { gap: 6px; margin: 7px 12px 13px; }
+    .filtros { gap: 6px; flex: 1 1 auto; }
+    .chip    { font-size: 12.5px; padding: 8px 4px 9px; gap: 3px; }
+    .chip .chip-icono { width: 12px; height: 12px; }
+    .menu-global { width: 32px; height: 32px; margin-right: 8px; }
+    .menu-global svg { width: 18px; height: 18px; }
+    .btn-ordenar { width: 38px; height: 38px; }
+    .btn-ordenar svg { width: 15px; height: 15px; }
+    .btn-ordenar::after { width: 8px; height: 8px; top: 3px; right: 3px; }
+    .buscar-capsula { height: 38px; }
+    .buscar-input { font-size: var(--size-textoPrimario); }
+    .buscar-input-wrap { padding: 0 6px 0 12px; }
+    .buscar-limpiar { width: 25px; height: 25px; }
+    .buscar-limpiar svg { width: 16px; height: 16px; }
+  }

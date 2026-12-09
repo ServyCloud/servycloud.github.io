@@ -1,0 +1,296 @@
+/*════════════════════════════════════════════════════════════════════
+
+ARCHIVO:         Orden_Sheet_CSS.html
+ESPEJO GITHUB:   github/css/Orden_Sheet_CSS.css (subir a GitHub Pages; editar en GAS y pegar el contenido)
+PROYECTO:        INGeniusCloud | ServyCloud
+RESPONSABILIDAD: Estilos del bottom sheet de orden: stack vertical de opciones (icono, título, descripción, píldora .badgeNuevo), estado activo y responsive.
+VERSIÓN:         1.6
+CAMBIOS:         R147: la píldora «Activo» viste la maestra .badgeNuevo (la ex .badgeActivo renombrada en el Core: misma píldora naranja, cero cambios visuales). Historial: bitácora/versiones.
+════════════════════════════════════════════════════════════════════*/
+
+  /* ============================================================
+     ROOT DEL SHEET
+     ============================================================ */
+  .ordenar-root {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 630;
+  }
+  .ordenar-root.abierto { pointer-events: auto; }
+
+  /* ============================================================
+     BACKDROP
+     ============================================================ */
+  .ordenar-backdrop {
+    position: absolute;
+    inset: 0;
+    background: #0f172a;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .ordenar-backdrop.visible {
+    opacity: 0.45;
+    pointer-events: auto;
+  }
+
+  /* ============================================================
+     SHEET · ALTURA FIJA 90% (R68 · igual que Reserva y Ciudad)
+     ============================================================ */
+  .ordenar-sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 90%;
+    background-color: #ffffff;
+    border-radius: 22px 22px 0 0;
+    display: flex;
+    flex-direction: column;
+    transform: translateY(100%);
+    visibility: hidden;
+    transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+                visibility 0s linear 0.42s;
+    will-change: transform;
+    overflow: hidden;
+    touch-action: pan-y;
+    box-shadow: 0 -8px 24px rgba(15,23,42,.12);
+  }
+  .ordenar-sheet.abierto {
+    visibility: visible;
+    transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+                visibility 0s;
+  }
+  .ordenar-sheet.sin-transicion { transition: none; }
+
+  /* ============================================================
+     HANDLE
+     ============================================================ */
+  .ordenar-handle-area {
+    flex-shrink: 0;
+    padding: 10px 0 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    touch-action: none;
+    min-height: 40px;
+    background-color: #ffffff;
+  }
+
+  .ordenar-handle {
+    width: 36px;
+    height: 5px;
+    background-color: #dee2e6;
+    border-radius: 3px;
+    transition: background-color 0.2s ease, width 0.2s ease;
+  }
+  .ordenar-handle-area:active .ordenar-handle {
+    background-color: #94a3b8;
+    width: 46px;
+  }
+
+  /* ============================================================
+     CERRAR
+     ============================================================ */
+  .ordenar-close {
+    position: absolute;
+    top: 4px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    padding: 0;
+    transition: color 0.2s ease, background-color 0.2s ease;
+    touch-action: manipulation;
+    z-index: 7;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ordenar-close:active {
+    color: #475569;
+    background-color: #f1f5f9;
+  }
+  .ordenar-close svg { width: 18px; height: 18px; display: block; }
+
+  /* ============================================================
+     CONTENIDO
+     ============================================================ */
+  .ordenar-content {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 4px 22px 26px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  .ordenar-content::-webkit-scrollbar { display: none; }
+
+  .ordenar-titulo {
+    /* R130 · IZQUIERDA (orden del dueño): muere el centrado local
+       del R129 — la alineación la trae .titulo del Core. Aquí solo
+       quedan los márgenes. */
+    margin: 2px 0 22px;
+  }
+
+  /* ============================================================
+     OPCIONES · STACK NATIVO (hermana de .ciudad-tarjetas)
+     Tarjetas apiladas verticalmente (flex column, gap 12):
+     blanca, borde fino #eef0f2, esquinas 18px. Fila: icono en
+     pastilla suave + título con descripción + píldora .badgeNuevo
+     (SOLO la activa la muestra). ACTIVA: degradado tinte
+     naranja→blanco + borde #f97316 + icono y título naranjas
+     (NARANJA OFICIAL, jamás azul). Táctil: la tarjeta se
+     encoge 3% al presionar (rebote nativo) y cada opción
+     ENTRA escalonada con --i (puntos con vida, R63).
+     ============================================================ */
+  .ordenar-opciones {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ordenar-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+
+    padding: 13px 14px;
+
+    background: #ffffff;
+    border: 1px solid #eef0f2;
+    border-radius: 18px;
+
+    font-family: inherit;
+    text-align: left;
+
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+
+    opacity: 0;
+    animation: ordenarOpcionIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation-delay: calc(var(--i, 0) * 55ms);
+
+    transition: transform 0.1s ease, background 0.2s ease,
+                border-color 0.2s ease;
+  }
+
+  @keyframes ordenarOpcionIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* FEEDBACK TÁCTIL NATIVO (modelo del dueño): se encoge un
+     3% al poner el pulgar encima. */
+
+  /* Tarjeta ACTIVA · degradado tinte→blanco + borde naranja */
+  .ordenar-card.activa {
+    background: linear-gradient(145deg, rgba(249, 115, 22, 0.05) 0%, #ffffff 100%);
+    border-color: #f97316;
+  }
+
+  /* Pastilla del icono · 38px con esquinas suaves; en la
+     activa viste la familia naranja. */
+  .ordenar-icono {
+    flex-shrink: 0;
+
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: #f8f9fa;
+    color: #475569;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .ordenar-icono svg {
+    width: 19px;
+    height: 19px;
+    display: block;
+  }
+
+  .ordenar-card.activa .ordenar-icono {
+    background: rgba(249, 115, 22, 0.10);
+    color: #f97316;
+  }
+
+  .ordenar-texto {
+    flex: 1;
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .ordenar-opt-titulo {
+    /* R129 · tipografía = .subtitulo del Core. Queda solo el
+       recorte de la fila y la transición del estado activo. */
+    display: block;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    transition: color 0.2s ease;
+  }
+  .ordenar-card.activa .ordenar-opt-titulo { color: #f97316 !important; }
+
+  .ordenar-opt-desc {
+    /* R129 · tipografía = .textoPrimario del Core (antes 12.5px
+       gris local: código muerto eliminado). */
+    display: block;
+  }
+
+  /* Píldora «Activo» de la tarjeta activa · R147: MUERE el check
+     naranja (verificado + su animación) y entra la MISMA píldora
+     del sheet Ciudad. La PÍLDORA COMPLETA vive en la clase
+     maestra .badgeNuevo del Core (la ex .badgeActivo de R131
+     renombrada — idéntica); aquí queda SOLO el estado:
+     oculta en reposo, visible en la activa, con una aparición
+     suave para que la elección se SIENTA. */
+  .ordenar-card .badgeNuevo { display: none; }
+  .ordenar-card.activa .badgeNuevo {
+    display: inline-block;
+    animation: ordenarBadgeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @keyframes ordenarBadgeIn {
+    from { opacity: 0; transform: scale(0.5); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ordenar-card {
+      animation: none;
+      opacity: 1;
+    }
+    .ordenar-card .badgeNuevo { animation: none; }
+  }
+
+  /* ============================================================
+     RESPONSIVE
+     ============================================================ */
+  @media (max-width: 360px) {
+    .ordenar-content { padding: 4px 18px 22px; }
+    .ordenar-opciones { gap: 10px; }
+    .ordenar-card { padding: 12px; gap: 10px; }
+    .ordenar-icono { width: 34px; height: 34px; border-radius: 10px; }
+    .ordenar-icono svg { width: 17px; height: 17px; }
+  }

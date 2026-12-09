@@ -1,0 +1,484 @@
+/*════════════════════════════════════════════════════════════════════
+
+ARCHIVO:         Seccion_CSS.html
+ESPEJO GITHUB:   github/css/Seccion_CSS.css (subir a GitHub Pages; editar en GAS y pegar el contenido)
+PROYECTO:        INGeniusCloud | ServyCloud
+RESPONSABILIDAD: Estilos del lienzo del post: hero con carrusel,
+                 info y descripción, fila del partner, CTA,
+                 ubicación, cross-sell, In Company, bloque asesor,
+                 los puntos del carrusel y la infraestructura de
+                 sheets .mk-sheet-* (leída por el sheet de
+                 descripción y por Pregunta).
+VERSIÓN:         2.10
+CAMBIOS:         R190: estado del badge en el LIENZO (píldora a la derecha del precio, R190 de Seccion_Script): .lv-badge entra a la fila del precio como inline-block alineado al medio con 10px de aire, y el compuesto .lv-badge.badgeNuevo repinta el VERDE #16a34a de la grilla (R148 de Lista_CSS) sobre esta superficie — la maestra .badgeNuevo del Core sigue naranja para Ciudad y Ordenar; .badgeUsado queda tal cual la maestra. Historial: bitácora/versiones.
+DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
+                 Pregunta_CSS.html (reutiliza .mk-sheet-*)
+════════════════════════════════════════════════════════════════════*/
+
+  /* [Todo el CSS de Seccion_CSS se mantiene igual] */
+
+  /* ============================================================
+     CONTENEDOR DE SECCIONES
+     ============================================================ */
+  .secciones-wrap {
+    flex: 1 1 auto; min-height: 0; position: relative;
+    overflow-y: auto; overflow-x: hidden;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none; background: transparent;
+  }
+  .secciones-wrap::-webkit-scrollbar { display: none; }
+  .secciones-track { display: block; user-select: text; padding-bottom: 56px; }
+  .secciones-track > * { position: relative; }
+
+  body.modo-detalle > .lienzo-wrap > .area-contenido > .cta-fila,
+  body.modo-detalle > .lienzo-wrap > .area-contenido > #userFila { display: none !important; }
+
+  /* HERO · R84: el fondo fuerte que se veía debajo de la imagen
+     (y antes de cargar) competía y rayía: ahora es VIDRIO —
+     blanco translúcido con blur — que además rellena el marco
+     1:1 donde la imagen no cubre. La imagen entra AJUSTADA,
+     proporcional y sin deformarse (object-fit: contain): si es
+     1:1 llena el marco; si no, el glass completa arriba/abajo.
+     R86 · FIX IPHONE: en iOS (Safari y PWA) la imagen salía
+     CORTADA — Safari resuelve distinto el height:100% de un
+     hijo dentro de un marco con aspect-ratio (y con el track
+     flex de por medio lo trata como auto): la img crecía a su
+     altura natural y overflow:hidden la recortaba. Ahora la
+     imagen y el carrusel viven ABSOLUTOS con inset:0: el marco
+     1:1 les da el tamaño exacto y contain ajusta proporcional.
+     Igual en PC, Android e iPhone (GAS y GitHub). */
+  .app-hero-wrap { padding: 10px 5% 14px; }
+  .app-hero {
+    position: relative; width: 100%; aspect-ratio: 1/1;
+    border-radius: 16px; overflow: hidden;
+    background: rgba(255, 255, 255, 0.55);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.05);
+  }
+  /* Seguro para iOS que no conozca aspect-ratio: el ::before
+     le da al marco su alto 1:1 (la imagen vive absoluta). */
+  @supports not (aspect-ratio: 1/1) {
+    .app-hero::before { content: ''; display: block; padding-top: 100%; }
+  }
+  /* R94: la img del hero vuelve a pintarse DIRECTA (sin
+     esqueleto individual: en la pantalla real nunca llegaba a
+     verse). SeccionImagen.poblarConL2 la alimenta: la repetida
+     sale del cache propio de la app sin tocar la red. La espera
+     del post la cubre el esqueleto GENERAL del detalle. */
+  .post-hero-img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: contain; display: block;
+  }
+  /* R90 intacto: la POR DEFECTO del Setup se queda en 0.32
+     para no competir con el CTA del lienzo. */
+  .post-hero-img.post-hero-img-default { opacity: 0.32; }
+  .post-hero-track { position: absolute; inset: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; touch-action: pan-x; scrollbar-width: none; }
+  .post-hero-track::-webkit-scrollbar { display: none; }
+  .post-hero-slide { position: relative; flex: 0 0 100%; width: 100%; height: 100%; scroll-snap-align: start; overflow: hidden; }
+  
+  .app-hero-dots { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; z-index: 2; }
+  /* Mismo tratamiento de los botones sociales del hero:
+     fondo blanco + borde suave + sombra, visibles sobre
+     cualquier imagen, también sobre fondos claros. */
+  /* Dots del carrusel (R96): núcleo oscuro translúcido con halo
+     blanco — se ven sobre foto clara Y oscura. R119 (dueño):
+     el activo viste EXACTAMENTE lo mismo que los inactivos;
+     su única diferencia es el tamaño (píldora 14px). */
+  .app-hero-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(15, 23, 42, 0.30); box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85), 0 1px 2px rgba(0, 0, 0, 0.18); transition: width 0.2s, background 0.2s, border-radius 0.2s; }
+  .app-hero-dot.activo { width: 14px; border-radius: 3px; }
+
+  /* ============================================================
+     (R84) El bloque de "post sin foto" (.post-hero-vacio) salió
+     del sistema: el backend entrega la imagen por defecto del
+     Setup para todo post sin foto.
+     ============================================================ */
+
+  .mk-hero-location {
+    position: absolute; top: 12px; right: 12px; z-index: 2;
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 6px 12px; background: #ffffff; border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 999px; color: #1f2937; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22); pointer-events: none;
+  }
+  .mk-hero-location-icon { width: 14px; height: 14px; color: #f97316; display: flex; align-items: center; justify-content: center; }
+  .mk-hero-location-icon svg { width: 100%; height: 100%; display: block; }
+
+  /* INFO */
+  .mk-info { padding: 0 5% 20px; }
+  .mk-desc-wrap { position: relative; margin-top: 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+  /* R134/R135 · .mk-desc-clamp MURIÓ en R134: el post ya no muestra
+     excerpt (ni su fade de máscara) — solo el disparador «Ver
+     descripción completa». En R135 se limpian los selectores que
+     aún lo citaban: las reglas de abajo viven SOLO para el sheet
+     de descripción (#postDescSheetContent). */
+
+  /* ============================================================
+     R92 · TABLA MARKDOWN (plan de inversión) — líneas sutiles,
+     encabezado sobre el pastel del post y precios a la derecha.
+     El decorador de Seccion_Script marca .mk-plan-tabla cuando
+     la tabla tiene 3 columnas y viste th/td con las clases del
+     Core (textoPrimario / textoSecundario / subtitulo).
+     ============================================================ */
+  #postDescSheetContent table {
+    width: 100%; border-collapse: separate; border-spacing: 0;
+    margin: 10px 0 12px; border: 1px solid rgba(15, 23, 42, 0.10);
+    border-radius: 12px; overflow: hidden; font-variant-numeric: tabular-nums;
+  }
+  #postDescSheetContent thead th {
+    background: var(--post-pastel, #f1f5f9);
+    text-align: left; padding: 9px 12px;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.10);
+  }
+  #postDescSheetContent tbody td {
+    padding: 9px 12px; background: #ffffff;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+  }
+  #postDescSheetContent tbody tr:last-child td { border-bottom: none; }
+  /* !important: .subtitulo del Core trae text-align:left
+     !important y pisaría la alineación de los precios. */
+  .mk-plan-tabla th:last-child, .mk-plan-tabla td:last-child { text-align: right !important; }
+
+  /* ============================================================
+     R93 · PLAN DE INVERSIÓN EN UNA SOLA FILA — el dueño pidió la
+     columna de inversión ANCHA para que su valor se lea completo
+     en una fila, acortando la segunda. table-layout fixed con
+     anchos fijos: col1 32% (reparto), col2 28% (acortada), col3
+     40% (ancha) y la celda de precios con nowrap — con el ancho
+     de .subtitulo (18px) “Bs. 1.480,00” cabe de sobra y ya no
+     se parte en dos filas.
+     ============================================================ */
+  .mk-plan-tabla { table-layout: fixed; }
+  .mk-plan-tabla th:nth-child(2), .mk-plan-tabla td:nth-child(2) { width: 28%; }
+  .mk-plan-tabla th:nth-child(3), .mk-plan-tabla td:nth-child(3) { width: 40%; white-space: nowrap; }
+
+  /* ============================================================
+     R93 · CITAS DEL MARKDOWN — configuración tipográfica del
+     dueño: las citas (“>”) llevan su línea a la IZQUIERDA (3px
+     sobre el pastel del post) y la tipografía .cita del Core.
+     Especificidad alta a propósito: el Core pinta los <p> de la
+     descripción con .textoPrimario p (14px !important) y aquí el
+     blockquote y sus párrafos deben quedar en .cita (11px).
+     La variante ^ (cita con llamado, marcada .mk-cita-llamado
+     por el decorador) NO lleva línea ni padding: solo tipografía.
+     ============================================================ */
+  #postDescSheetContent blockquote.cita {
+    margin: 10px 0 12px; padding: 2px 0 2px 12px;
+    border-left: 3px solid var(--post-pastel, #e2e8f0);
+  }
+  #postDescSheetContent blockquote.cita p {
+    margin: 0;
+    font-size: var(--size-cita, 11px) !important;
+    font-weight: var(--weight-cita, 400) !important;
+    color: var(--color-cita, #1f2937) !important;
+    line-height: 1.4 !important;
+    letter-spacing: 0 !important;
+  }
+  #postDescSheetContent blockquote.cita.mk-cita-llamado {
+    border-left: none; padding-left: 0;
+  }
+
+  /* R92/R93 · FILA [VALOR BCV] — ahora es una cita completa: una
+     sola fila (nowrap + separador fijo de 7 espacios duros que
+     pinta Seccion_Script), tipografía .cita en todo el texto y
+     NARANJA de la app #f97316 (R96: el color del post daba
+     fricción de lectura en varios posts; el naranja es legible
+     siempre). Viaja inline con !important desde _htmlTasaBCV. */
+  .mk-bcv {
+    display: block; white-space: nowrap;
+    margin: 10px 0 12px;
+  }
+
+  /* ============================================================
+     PROMO DEL POST (R82/R83) · debajo del título
+     R96 · el texto nuevo del PROMOJSON va en DOS filas con
+     entrada suave: titulo en .subtitulo (color del post) y
+     descripcion en .textoPrimario debajo; el badge a la derecha
+     (píldora blanca con borde punteado del color del post) y
+     los precios sobre blanco. Nada satura: el naranja del CTA
+     sigue siendo el único acento fuerte.
+     ============================================================ */
+  .mk-promo-block {
+    margin: 2px 0 14px; border-radius: 10px; overflow: hidden;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    border: 1px solid rgba(0, 0, 0, 0.06); width: 100%;
+  }
+  .mk-promo-banner {
+    background: var(--post-claro, #f1f5f9);
+    background: color-mix(in srgb, var(--post-color) 12%, #ffffff);
+    color: var(--post-color, #f97316);
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px; text-align: left;
+  }
+  /* R96 · dos filas de texto con entrada suave: titulo en
+     tipografía .subtitulo y descripcion en tipografía
+     .textoPrimario — las clases del Core mandan tamaño, peso y
+     color (llevan !important). El banner solo aporta la
+     animación de entrada y el orden. */
+  .mk-promo-banner-textos {
+    flex: 1 1 auto; min-width: 0;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .mk-promo-banner .mk-promo-titulo {
+    animation: mkPromoEntra 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .mk-promo-banner .mk-promo-descripcion {
+    animation: mkPromoEntra 0.45s 0.08s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  @keyframes mkPromoEntra {
+    from { opacity: 0; transform: translateY(5px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  /* Badge de la promo (el de la BD, el mismo de la marquesina):
+     píldora blanca con borde punteado del color del post. */
+  .mk-promo-badge {
+    flex: 0 0 auto; font-size: 11px; font-weight: 700; font-style: normal;
+    padding: 4px 9px; border-radius: 999px; line-height: 1;
+    letter-spacing: 0.01em; white-space: nowrap;
+    background: #ffffff; border: 1.3px dashed var(--post-color, #f97316);
+    color: var(--post-color, #f97316);
+  }
+  .mk-promo-prices {
+    background: #ffffff;
+    padding: 12px 14px; display: flex; flex-direction: column; gap: 2px;
+  }
+  .mk-promo-old-price { text-decoration: line-through; }
+  .mk-promo-current-row { display: flex; align-items: center; gap: 8px; }
+  .mk-promo-current-price { font-size: 22px; font-weight: 700; color: #1f2937; letter-spacing: -0.5px; }
+  .mk-promo-discount {
+    font-size: 12px; font-weight: 700; color: var(--post-color, #f97316);
+    background: color-mix(in srgb, var(--post-color) 12%, transparent);
+    padding: 2px 6px; border-radius: 4px;
+  }
+
+  /* Divisoras de sección (R83): tenían que VERSE — el gris
+     anterior se perdía contra el fondo. */
+  .mk-hairline { height: 1px; background: rgba(15, 23, 42, 0.12); border: none; margin: 0; }
+
+  /* PARTNER */
+  .mk-partner-row { display: flex; align-items: center; gap: 12px; padding: 16px 5%; text-align: left; cursor: pointer; transition: background 0.15s; }
+  .mk-partner-row:active { background: #fafbfc; }
+  .mk-partner-avatar {
+    position: relative; width: 56px; height: 56px; border-radius: 50%;
+    background: var(--post-pastel, #f1f5f9); color: var(--post-color, #475569);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 700; font-size: 22px;
+  }
+  .mk-partner-initial { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+  /* La imagen del avatar llena el círculo (regla del avatar: con
+     datos en AVATAR, foto; sin datos, la inicial). */
+  .mk-partner-avatar .mk-partner-img {
+    width: 100%; height: 100%; border-radius: 50%;
+    object-fit: cover; display: block;
+  }
+  .mk-partner-verified-badge { position: absolute; bottom: -4px; right: -4px; width: 24px; height: 24px; background: #ffffff; border-radius: 50%; box-shadow: 0 1px 3px rgba(15,23,42,0.15); z-index: 2; display: flex; align-items: center; justify-content: center; color: #f97316; }
+  .mk-partner-verified-badge svg { width: 19px; height: 19px; display: block; }
+  .mk-partner-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .mk-partner-chevron { font-size: 24px; font-weight: 400; color: #94a3b8; line-height: 1; flex-shrink: 0; }
+
+  /* CTA */
+  .mk-cta-section { padding: 4px 5% 20px !important; width: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; }
+  /* R134 · la duda es CHIP del formulario DEBAJO del CTA (antes:
+     enlace encima). Caja = .chip-form de Reserva_CSS (8px 12px ·
+     borde 1.5px #e2e8f0 · fondo #f8fafc · radio 999); letra =
+     clase maestra .chipsFormulario del Core (12px · 300).
+     R136 · AZUL FORMAL del TEXTO, SOLO este botón (#1d4ed8, el
+     azul que el sistema ya usa de respaldo en Reserva_CSS):
+     antes lo pintaba el UA del navegador sin que nadie lo
+     declarara; ahora es determinista en todas las plataformas.
+     La clase maestra .chipsFormulario NO se toca — los demás
+     chips del formulario siguen en su gris. La ACCIÓN no cambió:
+     el click lo sigue delegando Core_Script por la clase
+     .cta-duda. */
+  .secciones-track .cta-duda.chipsFormulario {
+    text-align: center !important; align-self: center !important;
+    margin: 12px 0 0 0 !important;
+    padding: 8px 12px !important;
+    border: 1.5px solid #e2e8f0 !important;
+    border-radius: 999px !important;
+    background-color: #f8fafc !important;
+    color: #1d4ed8 !important;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .secciones-track .cta-duda.chipsFormulario:active { opacity: 0.7; }
+  .secciones-track .cta-duda[hidden] { display: none !important; }
+  .secciones-track .cta-reservar.mk-cta-button {
+    width: 100% !important; margin: 0 !important; box-sizing: border-box !important;
+    display: flex !important; justify-content: center !important; align-items: center !important;
+    padding: 14px 22px !important; border-radius: 999px !important;
+    background: rgba(249, 115, 22, 0.87) !important; border: 1px solid rgba(234, 88, 12, 0.4) !important;
+    box-shadow: 0 8px 20px rgba(249, 115, 22, 0.24), 0 3px 8px rgba(15, 23, 42, 0.10) !important;
+    cursor: pointer; position: relative;
+  }
+  .secciones-track .cta-reservar-texto { text-align: center !important; flex: none !important; }
+  .mk-cta-arrow-icon { position: absolute; right: 22px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; }
+  .mk-cta-arrow-icon svg { width: 100%; height: 100%; display: block; }
+
+  /* UBICACIÓN */
+  .mk-location-section { padding: 16px 5%; }
+  .mk-location { display: flex; gap: 8px; align-items: flex-start; }
+  .mk-location-icon { flex-shrink: 0; width: 18px; height: 18px; color: #64748b; display: flex; align-items: center; justify-content: center; margin-top: 2px; }
+  .mk-location-icon svg { width: 100%; height: 100%; display: block; }
+  .mk-location-content { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; align-items:flex-start; }
+
+  /* ============================================================
+     PUBLICACIONES RELACIONADAS (R82/R83) · sección pintada
+     R83: fondo GRIS TENUE (#f3f4f6) — el pastel cálido no
+     convenció — y dentro de la sección viven también In Company
+     y Servy publicidad (sobre blanco, para que respiren en el
+     gris). Sin caja ni divisora: el fondo hace el corte. Cada
+     tarjeta: banner CLARITO (tinte 15%) + avatar del color con
+     inicial blanca + nombre sobre blanco.
+     ============================================================ */
+  .mk-rel-section { background: #f3f4f6; padding: 18px 0 20px; }
+  .mk-rel-section .mk-rel-cabeza { padding: 0 5% 12px; }
+  .mk-rel-section .mk-section { padding-top: 14px; }
+  .mk-section { padding: 20px 5% 8px 5%; }
+  .mk-cross-row { display: flex; gap: 8px; padding: 0 5% 4px; overflow-x: auto; scrollbar-width: none; }
+  .mk-cross-row::-webkit-scrollbar { display: none; }
+  .mk-cross-card {
+    flex: 0 0 calc((100% - 16px) / 3); min-width: 0; padding: 0;
+    background: #ffffff; border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 10px; overflow: hidden;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    font-family: inherit; text-align: left; cursor: pointer;
+    transition: transform 0.15s ease; display: flex; flex-direction: column;
+  }
+  .mk-cross-top {
+    background: var(--post-claro, #f1f5f9);
+    background: color-mix(in srgb, var(--post-color) 15%, #ffffff);
+    height: 60px; display: flex; align-items: center; justify-content: center;
+  }
+  .mk-cross-avatar {
+    /* R84: fondo BLANCO e inicial en el color PASTEL del post
+       (--post-pastel la manda la tarjeta desde el índice);
+       responde al clarito del banner sin saturar. */
+    width: 36px; height: 36px; border-radius: 50%; background: #ffffff;
+    color: var(--post-pastel, var(--post-color, #475569));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 16px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+  }
+  .mk-cross-name {
+    background: #ffffff;
+    padding: 8px 10px; display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden; margin: 0;
+    line-height: 1.3; min-height: 50px;
+  }
+
+  /* IN COMPANY Y SERVY PUBLICIDAD (R83): viven DENTRO de la
+     sección pintada, sobre blanco para respirar en el gris.
+     .ci-boton ya no depende de su tarjeta: la reutiliza el
+     bloque asesor (mismo botón blanco redondo). */
+  .cross-incompany {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; padding: 14px 16px;
+    border: 1.5px dashed rgba(15,23,42,0.18); border-radius: 14px; background: #ffffff;
+    font-family: inherit; cursor: pointer; text-align: left; transition: background-color 0.2s, border-color 0.2s, transform 0.15s;
+  }
+  .cross-incompany .ci-info { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+  /* R82: la tipografía la llevan .textoSecundario y .textoPrimario
+     del Core; aquí queda solo el layout de las dos líneas. */
+  .cross-incompany .ci-titulo { display: block; line-height: 1.2; }
+  .cross-incompany .ci-cta { display: block; line-height: 1.2; }
+  .ci-boton { flex-shrink: 0; width: 38px; height: 38px; border-radius: 50%; background: #ffffff; border: 1px solid rgba(0, 0, 0, 0.08); display: flex; align-items: center; justify-content: center; color: #f97316; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.10); }
+
+  .bloque-asesor {
+    display: flex; align-items: center; gap: 14px; margin-top: 0; padding: 16px;
+    border: 1.5px dashed #F97316; border-radius: 14px; background: #ffffff;
+    font-family: inherit; cursor: pointer; text-align: left; width: 100%;
+    transition: background-color 0.2s, border-color 0.2s, transform 0.15s;
+  }
+  .bloque-asesor-icono { flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; background-color: #FFF7ED; color: #F97316; display: flex; align-items: center; justify-content: center; }
+  .bloque-asesor-icono svg { width: 20px; height: 20px; display: block; }
+  .bloque-asesor-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  /* R82: tipografía al sistema (.textoPrimario / .textoSecundario) */
+  .bloque-asesor-titulo { display: block; }
+  .bloque-asesor-sub { display: block; }
+  /* R83: el bloque asesor usa el MISMO botón blanco redondo del
+     In Company (.ci-boton); ya no lleva la flecha suelta. */
+  .bloque-asesor .ci-boton svg { width: 18px; height: 18px; display: block; }
+
+  /* SHEET (descripción y ver-todas-las-preguntas) */
+  .mk-sheet-root { position: absolute; inset: 0; pointer-events: none; z-index: 700; overflow: hidden; }
+  .mk-sheet-root.abierto { pointer-events: auto; }
+  .mk-sheet-backdrop { position: absolute; inset: 0; background: #0f172a; opacity: 0; pointer-events: none; transition: opacity 0.32s ease; }
+  .mk-sheet-root.abierto .mk-sheet-backdrop { opacity: 0.45; pointer-events: auto; }
+  .mk-sheet {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 90%; background: #ffffff;
+    border-radius: 22px 22px 0 0; display: flex; flex-direction: column; transform: translateY(100%);
+    transition: transform 0.38s ease; will-change: transform; overflow: hidden;
+  }
+  /* La sombra solo vive con el sheet abierto: guardada no se asoma
+     en el borde inferior del post (R77) */
+  .mk-sheet-root.abierto .mk-sheet { transform: translateY(0); box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.12); }
+  /* R136 · drag de cierre: con sin-transicion el sheet OBEDECE
+     al dedo (el transform va inline frame a frame); al soltar la
+     clase devuelve la animación de 0.38s y las clases gobiernan
+     el settle (regreso o cierre) igual que en los sheets global
+     y de reserva. */
+  .mk-sheet.sin-transicion { transition: none; }
+  /* R136 · la franja superior es ZONA DE ARRASTRE (misma
+     gramática del .sheet-handle-area del menú global): cursor de
+     agarre y touch-action none para que el gesto sea SIEMPRE del
+     drag y el navegador no se lo robe para hacer scroll. */
+  .mk-sheet-handle-area { flex-shrink: 0; padding: 10px 0 6px; display: flex; align-items: center; justify-content: center; min-height: 40px; background: #fff; cursor: grab; touch-action: none; position: relative; z-index: 6; }
+  .mk-sheet-handle { width: 36px; height: 5px; background: #dee2e6; border-radius: 3px; }
+  .mk-sheet-close { position: absolute; top: 6px; right: 12px; width: 36px; height: 36px; border: none; background: transparent; color: #94a3b8; cursor: pointer; display: flex; align-items: center; justify-content: center; border-radius: 50%; z-index: 7; }
+  .mk-sheet-close svg { width: 18px; height: 18px; display: block; }
+  .mk-sheet-content { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 5% calc(26px + env(safe-area-inset-bottom, 0px)); scrollbar-width: none; touch-action: pan-y; }
+  .mk-sheet-content::-webkit-scrollbar { display: none; }
+
+  /* ============================================================
+     FADE DEL SHEET DE DESCRIPCIÓN (R77 · R95 OVERLAY)
+     R95: deja de ser el último hijo del content (sticky) y pasa
+     a OVERLAY absoluto del .mk-sheet (hermano del content, que
+     es el que scrollea): el gradiente cubre SIEMPRE el borde
+     inferior visible del sheet — cualquier texto que pase por
+     ahí queda debajo del degradado, nunca “más abajo del fade”.
+     Seccion_Script le pone .fin al llegar al final del scroll
+     (opacity 0) y se re-muestra al subir. No ocupa espacio del
+     contenido (pointer-events: none, altura propia).
+     ============================================================ */
+  .mk-sheet-fade {
+    position: absolute; left: 0; right: 0; bottom: 0; display: block; height: 56px;
+    margin: 0; pointer-events: none; z-index: 6;
+    background: linear-gradient(to top, #ffffff 24%, rgba(255, 255, 255, 0));
+    opacity: 1; transition: opacity 0.25s ease;
+  }
+  .mk-sheet-fade.fin { opacity: 0; }
+
+  /* ============================================================
+     R142 · VENTA EN EL LIENZO · debajo del título
+     La MISMA letra del slot de la grilla (maestra .subtitulo en
+     el HTML) y el MISMO color oficial centralizado: moneda y
+     centavos menores (centavos en superíndice, formato ML) y el
+     glifo calendario acompañando en el mismo color. Sin datos en
+     la BD el bloque ni nace (el «A consultar» es de la card).
+     ============================================================ */
+  .lienzo-venta { margin: 0 0 2px 0; }
+  .lienzo-venta .lv-precio { color: var(--color-primario, #EA580C) !important; }
+  .lienzo-venta .lv-precio .precio-moneda { font-size: 0.72em; margin-right: 2px; }
+  .lienzo-venta .lv-precio .precio-centavos { font-size: 0.6em; vertical-align: 0.45em; margin-left: 1px; }
+  .lienzo-venta .lv-fecha {
+    display: flex; align-items: center; gap: 5px;
+    color: var(--color-primario, #EA580C) !important;
+  }
+  .lienzo-venta .lv-fecha-glifo {
+    flex: 0 0 auto; width: 15px; height: 15px; display: block;
+    color: var(--color-primario, #EA580C);
+  }
+  .lienzo-venta .lv-fecha-glifo svg { width: 100%; height: 100%; display: block; }
+
+  /* ============================================================
+     R190 · BADGE DEL LIENZO · a la derecha del precio
+     La PÍLDORA COMPLETA vive en las maestras .badgeNuevo/
+     .badgeUsado del Core (igual que en la grilla); aquí queda
+     SOLO el estado de ESTA superficie: la píldora entra a la
+     fila del precio como inline-block alineada al medio (el
+     superíndice del centavo, que es vertical-align, no se
+     toca) con 10px de aire tras el precio, y el compuesto
+     .lv-badge.badgeNuevo repinta el VERDE #16a34a de la grilla
+     (R148 de Lista_CSS) — mismo trato que .grilla-badge.
+     badgeNuevo: el naranja de la maestra no sale del Core (las
+     píldoras «Activo» de Ciudad y Ordenar no se enteran).
+     «Usado» queda tal cual la maestra blanca.
+     ============================================================ */
+  .lienzo-venta .lv-badge { display: inline-block; vertical-align: middle; margin-left: 10px; }
+  .lienzo-venta .lv-badge.badgeNuevo { background: #16a34a !important; }

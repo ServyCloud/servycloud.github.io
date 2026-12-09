@@ -1,0 +1,345 @@
+/*════════════════════════════════════════════════════════════════════
+
+ARCHIVO:         Promo_CSS.html
+ESPEJO GITHUB:   github/css/Promo_CSS.css (subir a GitHub Pages; editar en GAS y pegar el contenido)
+PROYECTO:        INGeniusCloud | ServyCloud
+RESPONSABILIDAD: Estilos de la marquesina de promoción destacada.
+                 #promoSlot es TRANSPARENTE sobre el lienzo y cada
+                 promo es una TARJETA con degradado PROPIO del
+                 colorOficial del post (estilo inline 2026: claro →
+                 base → oscuro, diagonal 135°, y su sombra
+                 acompaña; sin color en la BD, el respaldo naranja
+                 queda abajo): radio, sombra y contenido en blanco
+                 — las tres líneas del texto en blanco con las
+                 tipografías del Core — fila del TÍTULO
+                 (promo.titulo del POSTJSON en .subtitulo) con el
+                 badge (promo.idBadge en BADGEJSON) a su derecha
+                 en la MISMA fila, DESCRIPCIÓN (promo.descripcion
+                 en .textoPrimario) y TÍTULO DEL POST (tituloPost
+                 del POSTJSON en .cita) — y la flecha circular
+                 ANCLADA A LA ESQUINA INFERIOR DERECHA (R62). La
+                 tarjeta es ANCHA (100% escritorio, 89% móvil) y
+                 el GRID de la marquesina queda TRANSPARENTE.
+                 Encabezado propio ("Promos cerca de ti" en peso
+                 normal, color de los títulos de sección) y FADE
+                 a los laterales de la marquesina hacia el color
+                 del lienzo. El avance continuo lo lleva
+                 Promo_Script (rAF sobre scrollLeft). El badge
+                 vive SOLO aquí y en el post. Vive fuera del
+                 scroll en modo lista. Se oculta en modo detalle.
+VERSIÓN:         3.0
+CAMBIOS:         R131: sin cambios de código — solo simplificación del encabezado (el historial de rondas previas vive en la bitácora y en versiones/).
+════════════════════════════════════════════════════════════════════*/
+
+  /* ============================================================
+     SLOT · contenedor de la marquesina
+     SIN fondo a propósito: transparente para que se vea el
+     lienzo detrás. R58: FADE a los laterales — las tarjetas se
+     disuelven hacia el color del lienzo (#fdf3ec) al llegar a
+     los bordes (dos velos con degradado, sin pointer-events:
+     el dedo sigue arrastrando). Necesita position:relative
+     para anclar los velos.
+     ============================================================ */
+  #promoSlot {
+    position: relative;
+    flex-shrink: 0;
+    background: transparent;
+    padding: 4px 0 12px;
+    overflow: hidden;
+  }
+  #promoSlot[hidden] { display: none !important; }
+
+  body.modo-detalle #promoSlot {
+    display: none !important;
+  }
+
+  #promoSlot::before,
+  #promoSlot::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 30px;
+    z-index: 3;
+    pointer-events: none;
+  }
+  #promoSlot::before {
+    left: 0;
+    background: linear-gradient(90deg, #fdf3ec 0%, rgba(253, 243, 236, 0) 100%);
+  }
+  #promoSlot::after {
+    right: 0;
+    background: linear-gradient(270deg, #fdf3ec 0%, rgba(253, 243, 236, 0) 100%);
+  }
+
+  /* ============================================================
+     ENCABEZADO DE PROMOS (R58) · "Promos cerca de ti" +
+     "Toca para conocer más", el par de la imagen del dueño.
+     Promo_Script lo muestra/oculta con el slot.
+     ============================================================ */
+  .promo-encabezado {
+    flex-shrink: 0;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 16px 0;
+  }
+  .promo-encabezado[hidden] { display: none; }
+
+  body.modo-detalle .promo-encabezado { display: none !important; }
+
+  .promo-encabezado-titulo {
+    /* R130 · letra = .subtitulo del Core (variables): 18px · 300.
+       El GRIS #64748B se queda (orden del dueño: sin fricción con
+       el título del post). Alineación intacta (izquierda). */
+    font-size: var(--size-subtitulo);
+    font-weight: var(--weight-subtitulo);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    /* R65 · COLOR DE TEXTO NORMAL (#64748B, el .t-body del
+       sistema de texto): ya no compite con el tituloHeader
+       (#1f2937) — el par título/subtítulo queda en su peso
+       real: subtítulo él, texto normal su compañero. */
+    color: #64748B;
+  }
+
+  .promo-encabezado-sub {
+    /* R130 · letra = .cita del Core (variables): 11px · 400, con
+       el MISMO gris #64748B del título (orden del dueño). */
+    font-size: var(--size-cita);
+    font-weight: var(--weight-cita);
+    line-height: 1.2;
+    color: #64748B;
+    white-space: nowrap;
+  }
+
+  /* ============================================================
+     TRACK · riel de la marquesina
+     El scroll vive en el hilo principal: las lecturas de
+     scrollLeft siempre están frescas y el avance de Promo_Script
+     (rAF) y el arrastre del dedo comparten el MISMO contenedor
+     sin pelearse. La señal de "hay más" la da el asomo de la
+     tarjeta siguiente.
+     R61 · background:transparent explícito en el GRID: la caja
+     donde viven las promos no pinta nada propio — el fondo del
+     lienzo (#fdf3ec) se ve a través, como pidió el dueño.
+     ============================================================ */
+  .promo-track {
+    display: flex;
+    background: transparent;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .promo-track::-webkit-scrollbar { display: none; }
+
+  /* R96 · +15% de ancho con las líneas largas del texto nuevo:
+     87% → 100% en el lienzo principal. Promo_Script lo ajusta
+     a 100% cuando hay una sola promo (lo hace con estilo
+     inline, así que gana a estas reglas). */
+  .promo-track > .promo-item {
+    flex: 0 0 100%;
+    margin-right: 10px;
+  }
+
+  /* En el teléfono, 89% (R96 · era 77%): el mismo +15%. Se usa
+     body.is-mobile y no una media query porque el marco de
+     escritorio mide ≈414px, casi igual que un teléfono: por
+     ancho de viewport no se distinguen. */
+  body.is-mobile .promo-track > .promo-item {
+    flex: 0 0 89%;
+  }
+
+  /* ============================================================
+     ITEM PROMO · TARJETA COMPACTA (R62)
+     Especificidad doble para ganar a .lista-item. El
+     DEGRADADO lo pinta Promo_Script EN LÍNEA con el
+     colorOficial del post (versión 2026: diagonal 135°,
+     claro → base → oscuro); esta base sin clase es el
+     RESPALDO naranja (cuando la BD no trae color). Contenido
+     blanco en columna: fila del título (texto de la promo +
+     badge a la derecha), subtítulo = título del post, partner
+     + check blanco, y la flecha circular anclada a la ESQUINA
+     INFERIOR DERECHA. Sin franja, sin estrella, sin "Ver
+     detalles" (la flecha circular es la invitación).
+     ============================================================ */
+  .lista-item.promo-item {
+    background: linear-gradient(135deg, #fb923c 0%, #f97316 52%, #ea580c 100%);
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 6px 16px rgba(249, 115, 22, 0.28);
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding: 11px 14px 12px;
+    margin-bottom: 0;
+    overflow: hidden;
+    text-align: left;
+  }
+
+  .lista-item.promo-item:active { filter: brightness(0.96); }
+
+  /* ============================================================
+     FILA DEL TÍTULO (R62) · TEXTO DE LA PROMO + badge a la
+     derecha, en la MISMA fila. El título manda (flex:1); el
+     badge no se encoge. Sustituye al badge suelto de R58
+     (arriba del título): la tarjeta gana la altura que el
+     dueño pidió recortar.
+     ============================================================ */
+  .lista-item.promo-item .promo-fila-titulo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* BADGE · etiqueta del post (vive SOLO en la promo y en el
+     post). Valores EXACTOS de la regla original; en la tarjeta
+     se pinta BLANCO (borde dashed y texto), como la imagen del
+     dueño — el color de la BD queda reservado al badge del
+     post. Vive en la fila del título (R62), a la derecha. */
+  .lista-item.promo-item .badge {
+    flex: 0 0 auto;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1.3px dashed currentColor;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    background: transparent;
+    white-space: nowrap;
+    color: #ffffff;
+  }
+
+  /* TÍTULO DE LA PROMO (R96) · item.titulo de PROMOJSON en
+     tipografía .subtitulo (--size-subtitulo), blanco, 2 líneas.
+     R62: flex:1 dentro de su fila para que el badge quede a
+     la derecha. */
+  .lista-item.promo-item .promo-titulo {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: var(--size-subtitulo);
+    font-weight: 400;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: #ffffff;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* DESCRIPCIÓN (R96) · item.descripcion en tipografía
+     .textoPrimario (--size-textoPrimario), blanco, hasta 2
+     líneas. */
+  .lista-item.promo-item .promo-sub {
+    max-width: 100%;
+    font-size: var(--size-textoPrimario);
+    font-weight: 400;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    color: rgba(255, 255, 255, 0.92);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* TERCERA LÍNEA (R96) · el tituloPost del post (POSTJSON) en
+     tipografía .cita (--size-cita), blanco. Cierra la tarjeta
+     (sustituye a la fila del partner de R61). */
+  .lista-item.promo-item .promo-cita {
+    max-width: 100%;
+    font-size: var(--size-cita, 11px);
+    font-weight: 400;
+    line-height: 1.3;
+    letter-spacing: 0.01em;
+    color: rgba(255, 255, 255, 0.92);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* Flecha circular (R58 · R62 a la ESQUINA INFERIOR DERECHA):
+     el botón-invitación de la tarjeta. Salió del centro
+     derecho para ganar altura, como pidió el dueño. */
+  .lista-item.promo-item .promo-flecha {
+    position: absolute;
+    right: 12px;
+    bottom: 10px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .lista-item.promo-item .promo-flecha svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* ============================================================
+     RESPONSIVE · ≤360px
+     ============================================================ */
+  @media (max-width: 360px) {
+    .promo-encabezado { padding: 8px 14px 0; }
+    /* R130 · muere el font-size 16px del título: la letra sale de
+       .subtitulo del Core (una sola voz). El resto del responsive
+       de la tarjeta de promo queda intacto. */
+    .lista-item.promo-item .promo-titulo { font-size: 17px; }
+    .lista-item.promo-item .promo-sub { font-size: 13px; }
+    .lista-item.promo-item .promo-flecha { width: 30px; height: 30px; right: 10px; bottom: 8px; }
+    .lista-item.promo-item .promo-flecha svg { width: 16px; height: 16px; }
+    #promoSlot::before, #promoSlot::after { width: 22px; }
+  }
+  /* ============================================================
+     R117 · FORMATO ESTILO WHATSAPP (efectos de los textos de
+     promo escritos en la BD). Los aplica waFormato, definida
+     DENTRO de Promo_Script.html y de Seccion_Script.html; aquí
+     solo el look, compartido por las DOS superficies: la
+     tarjeta de la marquesina (lienzo principal, texto blanco
+     sobre el degradado) y la tarjeta de promo del post
+     (lienzo del post, .mk-promo-* de Seccion_CSS). Caja del
+     código NEUTRA (gris translúcido) para leerse bien sobre
+     claro y sobre oscuro; la cita usa currentColor.
+     ============================================================ */
+  .promo-titulo .wa-cod, .promo-sub .wa-cod,
+  .mk-promo-titulo .wa-cod, .mk-promo-descripcion .wa-cod {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.92em;
+    background: rgba(127, 127, 127, 0.18);
+    border-radius: 6px;
+    padding: 1px 5px;
+  }
+  .promo-titulo .wa-cita, .promo-sub .wa-cita,
+  .mk-promo-titulo .wa-cita, .mk-promo-descripcion .wa-cita {
+    display: block;
+    border-left: 3px solid currentColor;
+    padding-left: 8px;
+    margin: 3px 0;
+    opacity: 0.85;
+  }
+  /* El strong del UA es "bolder" (relativo): con el peso 300 del
+     .subtitulo la negrita del título del post quedaba invisible
+     (400). La fijo al 600 del Core (mismo estándar de las
+     descripciones). La de la marquesina ya nace 700 (bolder del
+     peso de su fila) y la de descripción la manda
+     .textoPrimario strong (600) — no se tocan. */
+  .mk-promo-titulo strong { font-weight: 600 !important; }

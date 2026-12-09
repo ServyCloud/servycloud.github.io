@@ -1,0 +1,76 @@
+/*════════════════════════════════════════════════════════════════════
+
+ARCHIVO:         Social_CSS.html
+ESPEJO GITHUB:   github/css/Social_CSS.css (subir a GitHub Pages; editar en GAS y pegar el contenido)
+PROYECTO:        INGeniusCloud | ServyCloud
+RESPONSABILIDAD: Estilos de los botones sociales (corazón/like, compartir) del hero y de la sección social de los posts.
+VERSIÓN:         1.7.0
+CAMBIOS:         R131: sin cambios de código — solo simplificación del encabezado (el historial de rondas previas vive en la bitácora y en versiones/).
+════════════════════════════════════════════════════════════════════*/
+
+  /* ============================================================
+     BOTONES SOCIALES EN EL HERO
+     ============================================================ */
+  .app-hero-social {
+    position: absolute; bottom: 12px; right: 12px;
+    display: flex; gap: 8px; z-index: 2;
+  }
+  
+  .app-hero-social-btn {
+    position: relative; /* Necesario para el corazón volador */
+    width: 42px; height: 42px; border-radius: 50%;
+    border: 1px solid #94a3b8;
+    background: #ffffff;
+    color: #334155;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+    transition: color 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* R95: SIN efecto de tamaño al tocar (el scale lo veía el dueño
+     como el botón "pegado"). Queda el cambio de color; el like
+     responde con el corazón en vuelo (solo desplazamiento). */
+  
+  /* R90: Iconos más grandes para llenar mejor el círculo */
+  .app-hero-social-btn svg { 
+    width: 24px; height: 24px; 
+    fill: none; stroke: currentColor; 
+    stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; 
+  }
+
+  /* Estado activo del like (R96): la regla apunta al PATH del
+     glifo — el svg solo heredaba fill, pero el path del glifo
+     like trae fill="none" propio y lo pisaba: por eso el corazón
+     quedaba sin relleno. Con la regla directa el corazón queda
+     pintado en rojo (y el estado local lo repinta al reentrar). */
+  .app-hero-social-btn.activo { color: #ef4444; }
+  .app-hero-social-btn.activo svg path { fill: #ef4444; }
+
+  /* ============================================================
+     CORAZÓN VOLADOR
+     ============================================================ */
+  .heart-pop-wrap {
+    position: absolute; pointer-events: none;
+    width: 28px; height: 28px; margin: 0;
+    display: flex; align-items: center; justify-content: center;
+    will-change: transform, opacity;
+    animation: heartFly 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    z-index: 10;
+  }
+  
+  .heart-pop-svg { width: 28px; height: 28px; color: #ef4444; }
+  .heart-pop-svg svg, .heart-pop-svg path { 
+    width: 100%; height: 100%; 
+    display: block; fill: #ef4444; stroke: #ef4444; 
+  }
+
+  /* R95: SOLO DESPLAZAMIENTO — sin scale en ningún frame: el
+     corazón nace ya del tamaño del like y vuela directo hasta
+     -800% (≈210px) con fade de entrada/salida. Sin pop de
+     tamaño (eso era lo que lo veía pegado al botón). */
+  @keyframes heartFly {
+    0%   { transform: translate(-50%, -50%); opacity: 0; }
+    12%  { opacity: 1; }
+    100% { transform: translate(-50%, -800%); opacity: 0; }
+  }

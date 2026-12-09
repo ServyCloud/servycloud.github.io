@@ -1,0 +1,602 @@
+/*════════════════════════════════════════════════════════════════════
+
+ARCHIVO:         Core_CSS.html
+ESPEJO GITHUB:   github/css/Core_CSS.css (subir a GitHub Pages; editar en GAS y pegar el contenido)
+PROYECTO:        INGeniousCloud | ServyCloud
+RESPONSABILIDAD: CSS núcleo. Dueño de variables, tipografía maestra
+                 (clases .tituloPost…badgeNuevo/badgeUsado), voz
+                 única de los placeholders, del modo móvil del
+                 lienzo, de la notificación flotante centralizada
+                 (.notificacionFlotante, cristal 0.40) y del CARRIL
+                 de páginas del área de items (.carril).
+VERSIÓN:         2.27
+CAMBIOS:         R173: muere .carril.fijo — con búsqueda el carril
+                 viaja NORMAL (el filtro vive en cada chip, todas
+                 las páginas nacen filtradas).
+DEPENDENCIAS:    Ninguna (es la base de todos los CSS de la app)
+════════════════════════════════════════════════════════════════════*/
+
+
+  *{ box-sizing: border-box; }
+
+  /* ============================================================
+     VARIABLES GLOBALES DE TIPOGRAFÍA
+     ============================================================ */
+  :root {
+    --font-main: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    
+    --size-tituloPost: 24px;      --weight-tituloPost: 300;      --color-tituloPost: #1f2937;
+    --size-titulo: 22px;          --weight-titulo: 300;          --color-titulo: #1f2937;
+    --size-subtitulo: 18px;       --weight-subtitulo: 300;       --color-subtitulo: #1f2937;
+    --size-textoPrimario: 14px;   --weight-textoPrimario: 300;   --color-textoPrimario: #1f2937;
+    --size-textoSecundario: 14px; --weight-textoSecundario: 300; --color-textoSecundario: #64748B;
+    --size-cita: 11px;            --weight-cita: 400;            --color-cita: #1f2937;
+    --size-enlaces: 13px;         --weight-enlaces: 400;         --color-enlaces: #f97316;
+    --size-botonPrimario: 16px;   --weight-botonPrimario: 400;   --color-botonPrimario: #FFFFFF;
+    --size-botonSecundario: 16px; --weight-botonSecundario: 400; --color-botonSecundario: #7A828A;
+    --size-badge: 9px;            --weight-badge: 700;
+
+    /* COLOR PRIMARIO · el naranja oficial vive CENTRALIZADO
+       aquí (mismo trato que las variables de tipografía). El
+       fallback #EA580C (el más profundo de la familia sin dejar
+       de ser naranja: 3.54:1 sobre blanco, AA texto grande); si
+       ROOTJSON.app.colorPrimario trae otro valor, Global_Script
+       lo sobrescribe AL VUELO sobre <html>. Consumidores:
+       var(--color-primario) — nada de naranjas sueltos. */
+    --color-primario: #EA580C;
+
+    /* CHIPS · letras propias de los dos carriles de chips.
+       Color dinámico: cada chip conserva el suyo (gris reposo /
+       blanco sobre naranja el activo del lienzo; gris/naranja del
+       formulario). La clase solo manda tamaño y peso. */
+    --size-chipsFiltros: 14px;    --weight-chipsFiltros: 300;
+    --size-chipsFormulario: 12px; --weight-chipsFormulario: 300;
+
+    /* BADGE NUEVO/USADO · la píldora completa (letra +
+       forma + color) del overlay de la grilla y de las píldoras
+       «Activo» del sheet Ciudad y del sheet Ordenar. Un solo
+       sitio manda. */
+    --size-badgeNuevo: 11px;      --weight-badgeNuevo: 600;
+
+    /* ============================================================
+       FAMILIA UI · tamaños recurrentes de sheets y controles
+       (referencia única: cambiar aquí cambia todo el sistema)
+       ============================================================ */
+    --size-ui-1: 0.72rem;
+    --size-ui-2: 0.78rem;
+    --size-ui-3: 0.82rem;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    font-family: var(--font-main) !important;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background: radial-gradient(circle at 50% 0%, #2b2f42 0%, #14151c 45%, #0a0b0f 100%);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    min-height: 100vh;
+  }
+
+  /* ============================================================
+     CLASES MAESTRAS DE TIPOGRAFÍA
+     ============================================================ */
+  .tituloPost {
+    font-size: var(--size-tituloPost) !important;
+    font-weight: var(--weight-tituloPost) !important;
+    color: var(--color-tituloPost) !important;
+    line-height: 1.2 !important;
+    letter-spacing: -0.5px !important;
+    text-align: left !important;
+  }
+  .titulo {
+    font-size: var(--size-titulo) !important;
+    font-weight: var(--weight-titulo) !important;
+    color: var(--color-titulo) !important;
+    line-height: 1.2 !important;
+    letter-spacing: -0.5px !important;
+    text-align: left !important;
+  }
+  .subtitulo {
+    font-size: var(--size-subtitulo) !important;
+    font-weight: var(--weight-subtitulo) !important; 
+    color: var(--color-subtitulo) !important;
+    line-height: 1.3 !important;
+    letter-spacing: 0px !important;
+    text-align: left !important;
+  }
+  .textoPrimario, .textoPrimario p, .textoPrimario li, .textoPrimario div {
+    font-size: var(--size-textoPrimario) !important;
+    font-weight: var(--weight-textoPrimario) !important;
+    color: var(--color-textoPrimario) !important;
+    line-height: 1.6 !important;
+    letter-spacing: 0px !important;
+  }
+  .textoPrimario strong, .textoPrimario b { font-weight: 600 !important; }
+  .textoPrimario em, .textoPrimario i { font-style: italic !important; }
+  .textoPrimario h2 {
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    color: #1f2937 !important;
+    margin: 16px 0 8px 0 !important;
+  }
+  .textoSecundario, .textoSecundario * {
+    font-size: var(--size-textoSecundario) !important;
+    font-weight: var(--weight-textoSecundario) !important;
+    color: var(--color-textoSecundario) !important;
+    line-height: 1.6 !important;
+    letter-spacing: 0px !important;
+  }
+  .textoSecundario strong, .textoSecundario b { font-weight: 600 !important; }
+  .cita {
+    font-size: var(--size-cita) !important;
+    font-weight: var(--weight-cita) !important;
+    color: var(--color-cita) !important;
+    line-height: 1.4 !important;
+    letter-spacing: 0px !important;
+  }
+  .enlacesOpciones {
+    font-size: var(--size-enlaces) !important;
+    font-weight: var(--weight-enlaces) !important;
+    color: var(--color-enlaces) !important;
+    line-height: 1.2 !important;
+    letter-spacing: 0px !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    text-decoration: underline !important;
+    text-decoration-style: dotted !important;
+    text-decoration-thickness: 1.5px !important;
+    text-underline-offset: 4px !important;
+    cursor: pointer !important;
+    margin: 0 !important;
+    align-self: flex-start !important;
+  }
+  .botonPrimario {
+    font-size: var(--size-botonPrimario) !important;
+    font-weight: var(--weight-botonPrimario) !important;
+    color: var(--color-botonPrimario) !important;
+    line-height: 1.2 !important;
+    letter-spacing: -0.1px !important;
+  }
+  .botonSecundario {
+    font-size: var(--size-botonSecundario) !important;
+    font-weight: var(--weight-botonSecundario) !important;
+    color: var(--color-botonSecundario) !important;
+    line-height: 1.2 !important;
+    letter-spacing: -0.1px !important;
+  }
+  .badge {
+    font-size: var(--size-badge) !important;
+    font-weight: var(--weight-badge) !important;
+    line-height: 1.2 !important;
+    letter-spacing: 0.5px !important;
+  }
+
+  /* ============================================================
+     CHIPS MAESTROS · dos letras propias (como .badge:
+     SOLO tamaño y peso — el color lo viste cada elemento y sus
+     estados, que quedan intactos).
+     .chipsFiltros    → chips del LIENZO principal (14px · 300).
+     .chipsFormulario → chips del formulario y pestañas Android/
+                        iPhone de la guía PWA (12px · 300).
+     ============================================================ */
+  .chipsFiltros {
+    font-size: var(--size-chipsFiltros) !important;
+    font-weight: var(--weight-chipsFiltros) !important;
+  }
+  .chipsFormulario {
+    font-size: var(--size-chipsFormulario) !important;
+    font-weight: var(--weight-chipsFormulario) !important;
+  }
+
+  /* ============================================================
+     BADGE NUEVO / BADGE USADO · píldoras de la app
+     (la «Activo» de los sheets Ciudad y Ordenar y el overlay de
+     la imagen en la grilla). La clase lleva la PÍLDORA COMPLETA:
+     letra (11px · 600), fondo, texto, padding y radio. El
+     visible/invisible NO va aquí: es estado de cada superficie
+     (.ciudad-card.activa / .ordenar-card.activa encienden la
+     suya; en la grilla el overlay vive mientras haya badge).
+     · .badgeNuevo → naranja con blanco (también la usan
+       «Nuevo», «Popular», «Promoción», «Último» y
+       «Próximamente» en la grilla; en la grilla el VERDE
+       #16a34a lo pinta la Lista_CSS con el override
+       .grilla-badge .badgeNuevo, solo ahí).
+     · .badgeUsado → la MISMA píldora en blanco con texto gris
+       #475569 (el de los chips) y borde fino suave #cbd5e1
+       para no perderse sobre fotos claras. Solo la viste el
+       titulo «Usado» del BADGEJSON en la grilla.
+     · Altura idéntica: el borde de 1px del Usado suma
+       2px, así que su padding vertical baja a 4px (4 + 4 + 1 +
+       1 = 10px, los mismos 10px del 5 + 5 del Nuevo) — ambas
+       píldoras miden 21px y el texto queda a 5px del borde
+       exterior en las dos.
+     ============================================================ */
+  .badgeNuevo {
+    font-size: var(--size-badgeNuevo) !important;
+    font-weight: var(--weight-badgeNuevo) !important;
+    line-height: 1 !important;
+    letter-spacing: 0.01em !important;
+
+    background: #f97316 !important;
+    color: #ffffff !important;
+    padding: 5px 12px !important;
+    border-radius: 20px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .badgeUsado {
+    font-size: var(--size-badgeNuevo) !important;
+    font-weight: var(--weight-badgeNuevo) !important;
+    line-height: 1 !important;
+    letter-spacing: 0.01em !important;
+
+    background: #ffffff !important;
+    color: #475569 !important;
+    border: 1px solid #cbd5e1 !important;
+    /* padding vertical 4px (no 5px): los 2px que el borde
+       suma los devuelvo aquí para que .badgeNuevo y .badgeUsado
+       midan EXACTAMENTE lo mismo (21px). */
+    padding: 4px 12px !important;
+    border-radius: 20px !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* ============================================================
+     PLACEHOLDERS · voz única en toda la app
+     Todos los placeholder hablan como textoSecundario: una sola
+     regla aquí manda sobre Buscar, Reserva, Q&A y los que vengan.
+     ============================================================ */
+  ::placeholder {
+    color: var(--color-textoSecundario) !important;
+    font-weight: var(--weight-textoSecundario) !important;
+    font-size: var(--size-textoSecundario) !important;
+    opacity: 1 !important;
+  }
+  ::-webkit-input-placeholder {
+    color: var(--color-textoSecundario) !important;
+    font-weight: var(--weight-textoSecundario) !important;
+    font-size: var(--size-textoSecundario) !important;
+    opacity: 1 !important;
+  }
+
+  /* ============================================================
+     MODO MÓVIL Y LIENZO
+     ============================================================ */
+  body.is-mobile {
+    display: block !important;
+    padding: 0 !important;
+    /* degradado del documento: ámbar #fdf3ec arriba y blanco
+       desde el 30% — el mismo que viste el preloader y el
+       arranque. El degradado del LIENZO (.area-contenido) NO
+       se toca. */
+    background-color: #fdf3ec !important;
+    background-image: linear-gradient(180deg, #fdf3ec 0%, #fdf3ec 12%, #ffffff 30%, #ffffff 100%) !important;
+    background-repeat: no-repeat !important;
+    color: #000;
+  }
+  body.is-mobile .phone {
+    width: 100% !important; height: 100vh !important; min-height: 100vh !important;
+    border-radius: 0 !important; padding: 0 !important;
+    background: transparent !important; box-shadow: none !important;
+  }
+  body.is-mobile .glass { border-radius: 0 !important; background: transparent !important; }
+  body.is-mobile .safari { top: 0 !important; background: transparent !important; }
+  body.is-mobile .btn, body.is-mobile .notch, body.is-mobile .status,
+  body.is-mobile .safari-bottom, body.is-mobile .home-bar { display: none !important; }
+  body.is-mobile .lienzo { width: 100% !important; height: 100vh !important; max-height: 100vh !important; }
+
+  .lienzo-wrap { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+
+  .titulo-header {
+    flex: 1 1 auto; min-width: 0; margin: 0; padding: 2px 0 2px 8px;
+    font-size: 30.6px; font-weight: 300; line-height: 1.15; letter-spacing: -0.01em;
+    color: #1f2937; text-align: left;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .titulo-header[hidden] { display: none; }
+
+  .area-contenido {
+    flex: 1 1 auto; min-height: 0; background: #fdf3ec; color: #1f2937;
+    display: flex; flex-direction: column;
+    padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+    transition: background 0.35s ease;
+  }
+
+  /* ============================================================
+     CTA Y PARTNER
+     ============================================================ */
+  .cta-reservar {
+    flex-shrink: 0; width: calc(100% - 86px); margin: 4px 60px 16px 26px;
+    padding: 14px 22px; border: none; border-radius: 999px;
+    background: rgba(249, 115, 22, 0.87); color: #ffffff;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    box-shadow: 0 8px 20px rgba(249, 115, 22, 0.24), 0 3px 8px rgba(15, 23, 42, 0.10);
+    transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .cta-reservar-texto { flex: 1; text-align: left; }
+  .cta-reservar-icono { flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; }
+  .cta-reservar-icono svg { width: 100%; height: 100%; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+  .cta-fila {
+    flex-shrink: 0; display: flex; align-items: stretch; gap: 10px;
+    width: calc(100% - 86px); margin: 4px 60px 16px 26px;
+  }
+  .cta-fila .cta-reservar { flex: 1 1 auto; width: auto; min-width: 0; margin: 0; }
+
+  /* ============================================================
+     CTA INACTIVO — UN tenue general para los DOS casos
+     apagados: post PRONTO y suma de cupos en cero. Naranja
+     apagado con baja intensidad y sin sombra. Declarado
+     EXPLÍCITO porque antes el tenue era el lavado del navegador:
+     Safari (teléfono) lava los :disabled y el PC no — ahora el
+     look es el mismo en todos lados. El segundo selector existe
+     para ganarle el !important con que Seccion_CSS re-viste al
+     activo. Sin acción: no abre la hoja de reserva.
+     ============================================================ */
+  .cta-reservar:disabled,
+  .secciones-track .cta-reservar.mk-cta-button:disabled {
+    opacity: 0.45;
+    color: #ffffff;
+    -webkit-text-fill-color: #ffffff;
+    box-shadow: none !important;
+    cursor: default;
+  }
+  .cta-reservar:disabled .cta-reservar-texto,
+  .secciones-track .cta-reservar.mk-cta-button:disabled .cta-reservar-texto {
+    color: #ffffff;
+    -webkit-text-fill-color: #ffffff;
+  }
+
+  .user-fila {
+    display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 12px;
+    padding: 12px 60px 0 26px; background: transparent; border: none;
+    border-top: 1px solid rgba(15, 23, 42, 0.05); text-align: left; font-family: inherit;
+    cursor: pointer; -webkit-tap-highlight-color: transparent; transition: opacity 0.15s ease;
+  }
+  .user-fila:active { opacity: 0.6; }
+  .user-avatar {
+    flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%;
+    border: 1.6px solid var(--post-color, #475569); background: transparent;
+    color: var(--post-color, #475569); display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .user-avatar svg { width: 22px; height: 22px; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .user-punto { position: absolute; bottom: 4px; right: 4px; width: 9px; height: 9px; border-radius: 50%; background: var(--post-color, #475569); box-shadow: 0 0 0 2px #ffffff; }
+  .user-info { flex: 1; min-width: 0; text-align: left; }
+  .user-nombre { display: block; font-size: 14px; font-weight: 700; line-height: 1.25; color: var(--post-color, #1f2937); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .user-eslogan { display: block; font-size: 12px; line-height: 1.3; margin-top: 2px; color: #64748b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ============================================================
+     VOLVER ARRIBA DE LOS BOTTOM SHEETS (clase compartida)
+     Mismo botón circular del volver de la app (34px, borde
+     fino tenue) pero con la flecha hacia ARRIBA y — como manda
+     el uso normal de apps y web — en la ESQUINA INFERIOR
+     DERECHA del sheet. Aparece solo cuando hay scroll
+     (.visible la pone cada sheet al escuchar su propio scroll)
+     y desaparece al llegar arriba. Queda sobre la zona de la
+     raya nativa (safe-area) y sobre el fade. Botón 100% local:
+     0 llamadas a la BD, 0 temporizadores.
+     ============================================================ */
+  .mk-sheet-top {
+    position: absolute; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); right: 14px; width: 34px; height: 34px;
+    border: 1.2px solid #cbd5e1; background: #ffffff; color: #94a3b8; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%; z-index: 8; padding: 0;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    opacity: 0; pointer-events: none; transform: translateY(4px);
+    transition: opacity 0.2s ease, transform 0.22s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mk-sheet-top svg { width: 18px; height: 18px; display: block; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .mk-sheet-top.visible { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  .mk-sheet-top:active { opacity: 0.5; }
+
+  /* ============================================================
+     NOTIFICACIÓN FLOTANTE · .notificacionFlotante
+     Clase CENTRALIZADA y UNIVERSAL para los avisos flotantes de
+     la app (hoy: aviso «te respondió»; mañana: las funciones
+     que nazcan) — un solo sitio manda.
+     · POSICIÓN FIJA INFERIOR DERECHA incluida en la clase
+       (decisión del dueño: las futuras la heredan o la
+       sobrescriben). Respeta el safe-area del móvil (misma
+       gramática de .mk-sheet-top). El bottom 68px respeta la
+       barra de Safari (URL/círculos abajo).
+     · CRISTAL: fondo ámbar translúcido rgba(254,243,199,0.40)
+       + blur — backdrop-filter con su prefijo -webkit-, que es
+       el que Safari entiende — y borde 1px rgba(253,230,138,0.9):
+       se adivina lo que hay detrás. La MAYORÍA del cristal es
+       luz ajena: el vidrio se ve de verdad.
+     · ALTURA 44px: min-height border-box — el aire vertical lo
+       pone la caja (padding 0): menos alta, mismo aire lateral.
+     · TINTA ÚNICA #92400E: el texto (.textoPrimario dentro del
+       aviso, regla scoped de este bloque) y la ✕ visten el
+       mismo ámbar oscuro. Sin circulito en la X: el glifo
+       queda DIRECTO sobre el cristal.
+     · SOMBRA SUAVIZADA: 0.18 la principal y 0.10 su capa corta
+       — el cristal flota, no pesa.
+     · TIPOGRAFÍA CERO HARDCODEADA: la línea de texto viste
+       .textoPrimario — la voz del sistema manda dentro del
+       aviso. Solo su COLOR lo fija el cristal (regla scoped;
+       el tamaño y el peso siguen siendo del sistema).
+     · X DE CERRAR (.avisoCerrar, la monta el aviso): glifo
+       close del repositorio Iconos, fondo transparente, en la
+       MISMA tinta #92400E del texto.
+     · FORMA: PÍLDORA — border-radius 999px, la MISMA geometría
+       del CTA .cta-reservar de un post.
+     · ANIMACIÓN: entra subiendo suave desde abajo y sale igual
+       (misma gramática .visible de .mk-sheet-top). Con
+       prefers-reduced-motion el movimiento se apaga (solo
+       aparece/desaparece).
+     Va OCULTA por defecto: .visible la enciende. No pinta
+     NINGÚN elemento de la app hasta que una función la use
+     (0 colateral). Uso recomendado en el markup:
+     <div class="notificacionFlotante" role="status"
+          aria-live="polite">
+       <div class="textoPrimario">…texto…</div>
+       <button type="button" class="avisoCerrar"
+               data-glifo="close" aria-label="Cerrar"></button>
+     </div>
+     y para encenderla/apagarla: clase .visible on/off.
+     ============================================================ */
+  .notificacionFlotante {
+    position: fixed !important;
+    right: 16px;
+    /* 68px de aire sobre la barra de Safari (URL/círculos
+       abajo). */
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    box-sizing: border-box;
+    min-height: 44px;
+    max-width: min(320px, calc(100vw - 32px));
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 16px;
+    /* CRISTAL: ámbar translúcido + blur (el prefijo -webkit- es
+       el que Safari entiende) + borde ámbar. La MAYORÍA del
+       cristal es luz ajena. Blur, borde, tinta, sombra, alto y
+       bottom: intactos. */
+    background: rgba(254, 243, 199, 0.40) !important;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(253, 230, 138, 0.9);
+    text-align: left !important;
+    color: #92400E;   /* la tinta del cristal */
+    border-radius: 999px !important;
+    /* sombra suavizada: el cristal flota */
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18), 0 3px 10px rgba(15, 23, 42, 0.10);
+    z-index: 9999;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px);
+    pointer-events: none;
+    transition: opacity 0.28s ease, transform 0.28s ease, visibility 0s linear 0.28s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .notificacionFlotante.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    pointer-events: auto;
+    transition: opacity 0.28s ease, transform 0.28s ease, visibility 0s;
+  }
+
+  /* el texto viste .textoPrimario (la voz del sistema)
+     pero DENTRO del aviso su color es la tinta del cristal. */
+  .notificacionFlotante .textoPrimario {
+    color: #92400E;
+  }
+
+  /* la X: sin circulito — el glifo close queda directo sobre
+     el cristal, en la MISMA tinta #92400E del texto. */
+  .notificacionFlotante .avisoCerrar {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #92400E;
+    cursor: pointer;
+  }
+  .notificacionFlotante .avisoCerrar svg {
+    width: 12px;
+    height: 12px;
+    display: block;
+  }
+
+  /* movimiento reducido: sin desplazamiento, solo
+     aparece/desaparece (misma cortesía a11y de los sheets). */
+  @media (prefers-reduced-motion: reduce) {
+    .notificacionFlotante {
+      transform: none;
+      transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+    }
+    .notificacionFlotante.visible {
+      transform: none;
+      transition: opacity 0.2s ease, visibility 0s;
+    }
+  }
+
+  /* ============================================================
+     CARRIL DE PÁGINAS · el desplazamiento del área de items
+     EL MODELO: pantallas cargadas, desplazamiento lateral
+     simple, chip sincronizado. #listaWrap es una TIRA de páginas
+     una al lado de la otra, una por chip (las crea Core_Swipe).
+     La tira camina con la PLUMA (ratón, dedo y pen — UNA sola
+     mano del horizontal, la misma ley en PC y teléfono) y al
+     soltar la página más cercana se clava. Empujar el
+     listado a la IZQUIERDA muestra la lista de la DERECHA; a la
+     derecha, la de la IZQUIERDA. Los extremos no ciclan.
+     · EL IMÁN SOLO APUNTA A SITIOS ALCANZABLES: la página se
+       clava por su MARCO (start) — el punto de la primera página
+       es el propio inicio del carril y el de la última el final
+       exacto. Jamás existe un punto imposible: cero huecos
+       fantasma en los extremos, cero saltos.
+     · UN CHIP POR GESTO: scroll-snap-stop always — cada página
+       frena en su marco cualquier inercia que llegue del
+       navegador; el ritmo del gesto lo pone la pluma con su
+       aterrizaje a la página más cercana.
+     · EL GESTO NO SE PRESTA: overscroll-behavior contain — la
+       tirada horizontal del carril no encadena con el
+       navegador.
+     · UNA SOLA MANO DEL HORIZONTAL: la pluma es la única fuerza
+       que mueve el carril de lado a lado. Al carril se le clava
+       touch-action pan-y — el navegador solo puede panearlo en
+       VERTICAL, jamás en horizontal — y para equipos viejos que
+       lo ignoren, Core_Swipe añade un veto touchmove que solo
+       actúa con el eje ya horizontal. El vertical sigue siendo
+       del navegador: la lista sube y baja nativa.
+     · LA PÁGINA LLEVA overflow hidden: cada página recorta lo
+       suyo y nada de una página asoma sobre la vecina.
+     · LA PLUMA EN TODOS (GAS y GitHub): axis lock para ratón,
+       dedo y pen — el MISMO camino en PC y teléfono; el arrastre
+       decide eje con los primeros píxeles; mientras arrastra
+       (.arrastrando) el imán queda DORMIDO y al soltar UNA
+       animación lleva el carril a su página.
+     · CON BÚSQUEDA ACTIVA (R173) el carril viaja normal: el
+       filtro vive en cada chip (Lista) y las páginas nacen
+       filtradas.
+     · ASENTAMIENTO: al reposo el carril avisa 'carril:asentado'
+       y despierta el imán dormido; Lista repinta solo lo
+       VENCIDO (las páginas nacen pintadas).
+     ============================================================ */
+  .carril {
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .carril::-webkit-scrollbar { display: none; }
+  .carril:active { cursor: grabbing; }
+  .carril.arrastrando {
+    scroll-snap-type: none;
+    scroll-behavior: auto;
+    cursor: grabbing;
+  }
+  .carril-pagina {
+    flex: 0 0 100%;
+    min-width: 100%;
+    overflow: hidden;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }

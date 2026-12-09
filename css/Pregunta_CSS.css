@@ -1,0 +1,212 @@
+/*════════════════════════════════════════════════════════════════════
+
+ARCHIVO:         Pregunta_CSS.html
+ESPEJO GITHUB:   github/css/Pregunta_CSS.css (subir a GitHub Pages; editar en GAS y pegar el contenido)
+PROYECTO:        INGeniusCloud | ServyCloud
+RESPONSABILIDAD: Estilos del Q&A del post. Campo de pregunta en el
+                 lienzo (enviar blanco, X de limpiar con su círculo
+                 gris tenue, fila inferior fija con el aviso de
+                 siempre a la izquierda y el contador N/250 a la
+                 derecha), vista previa de las últimas preguntas
+                 (con su respuesta como cita: línea izquierda,
+                 fecha y firma del partner) y el sheet al 90%
+                 para ver todas con SKELETON de carga.
+VERSIÓN:         1.2.0
+CAMBIOS:         R145: barrido de efectos de click que no aplican en teléfono (app 100% teléfono, orden del dueño) — fuera el :active con scale del botón enviar (.preg-send). El feedback de toque sin movimiento (.preg-clear) y el resto intactos. Historial: bitácora/versiones.
+DEPENDENCIAS:    Core_CSS.html (clases maestras y variables),
+                 Seccion_CSS.html (infra .mk-sheet-* del sheet),
+                 Social_CSS.html (colores del post vía --post-color)
+════════════════════════════════════════════════════════════════════*/
+
+  /* ============================================================
+     SECCIÓN Q&A EN EL LIENZO
+     ============================================================ */
+  .mk-qa-section { padding: 20px 5%; }
+
+  .mk-qa-titulo { margin: 0 0 14px 0; }
+
+  /* ============================================================
+     CAMPO DE PREGUNTA · mismo lenguaje que el Buscar del lienzo
+     ============================================================ */
+  .preg-form {
+    display: flex; align-items: flex-start; gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .preg-input-wrap {
+    flex: 1; min-width: 0; position: relative; display: flex; align-items: center;
+    border: 1.5px solid #e2e8f0; border-radius: 999px;
+    background-color: #f8fafc; transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .preg-input-wrap.foco { background-color: #ffffff; border-color: #cbd5e1; }
+
+  .preg-input {
+    flex: 1; min-width: 0; height: 42px; padding: 0 14px;
+    border: none; background: transparent;
+    font-family: inherit; font-size: var(--size-textoPrimario); font-weight: 400;
+    color: #0f172a; outline: none;
+  }
+  .preg-input::-webkit-scrollbar { display: none; }
+
+  /* X de limpiar: solo con texto; limpia y quita el foco (como el
+     Buscar). R83: recupera su círculo ahora en GRIS TENUE — sin
+     él la X se confundía con el texto escrito. */
+  .preg-clear {
+    display: none; align-items: center; justify-content: center;
+    width: 28px; height: 28px; margin-right: 7px; flex-shrink: 0;
+    border: none; border-radius: 50%; background-color: #edf1f5; color: #475569;
+    cursor: pointer; padding: 0;
+    transition: opacity 0.15s ease, background-color 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .preg-clear:active { opacity: 0.6; background-color: #e2e8f0; }
+  .preg-clear svg { width: 15px; height: 15px; display: block; }
+  .preg-input-wrap.con-texto .preg-clear { display: flex; }
+
+  /* Enviar: círculo blanco con el glifo naranja (mismo tratamiento
+     de los botones sociales del hero); sin competir con el CTA.
+     Sin texto el glifo se apaga en gris. */
+  .preg-send {
+    width: 42px; height: 42px; padding: 0;
+    border: 1px solid rgba(0, 0, 0, 0.08); border-radius: 50%;
+    background-color: #ffffff; color: #f97316;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.10);
+    transition: transform 0.15s ease, color 0.2s ease, box-shadow 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .preg-send:disabled { color: #cbd5e1; box-shadow: none; cursor: not-allowed; }
+  .preg-send svg { width: 19px; height: 19px; display: block; margin-left: 1px; }
+  .preg-form > .preg-send { flex-shrink: 0; }
+
+  /* ============================================================
+     FILA INFERIOR (R83) · UNA SOLA FILA FIJA:
+     [icono info + aviso]  ·  [contador N/250]
+     El padding izquierdo (16px) alinea el icono con el inicio
+     del placeholder del campo (borde 1.5px + padding 14px).
+     El contador vive SIEMPRE aquí en tenue: al escribir no se
+     mueve nada de sitio. El error de envío toma el lugar del
+     aviso dentro de la misma fila (sin saltos de layout).
+     ============================================================ */
+  .preg-meta {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 0 8px 0 16px; margin-bottom: 4px;
+  }
+  .preg-aviso { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+  .preg-aviso[hidden] { display: none; }
+  .preg-aviso-icono {
+    flex-shrink: 0; width: 12px; height: 12px;
+    display: inline-flex; color: #64748b;
+  }
+  .preg-aviso-icono svg { width: 100%; height: 100%; display: block; }
+
+  .preg-error { margin: 0; color: #dc2626 !important; min-width: 0; }
+  .preg-error[hidden] { display: none; }
+
+  /* Contador N/250 · SIEMPRE visible en tenue, a la derecha.
+     R84: tipografía .cita PURA — la clase maestra manda tamaño,
+     peso y color; aquí solo el layout. Naranja al llegar al tope. */
+  .preg-counter {
+    flex-shrink: 0; text-align: right; line-height: 1;
+  }
+  .preg-counter.limite { color: #ea580c !important; }
+
+  /* ============================================================
+     VISTA PREVIA · última pregunta y penúltima con fade
+     ============================================================ */
+  .mk-qa-preview {
+    display: flex; flex-direction: column;
+    text-align: left;
+  }
+  .mk-qa-preview:empty { display: none; }
+
+  .mk-qa-item {
+    padding: 14px 0;
+    border-bottom: 1px solid #f1f5f9;
+    text-align: left;
+  }
+  .mk-qa-item:first-child { padding-top: 6px; }
+  .mk-qa-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+  .mk-qa-question { margin: 0; text-align: left; }
+
+  /* ============================================================
+     RESPUESTA (R86) · CITA bajo su pregunta
+     Línea vertical gris a la izquierda (la línea de cita del
+     test), texto maestro, fecha de la respuesta (TIMESTAMPFIN)
+     en .cita y la firma "Respuesta de <partner>" al final.
+     ============================================================ */
+  .preg-respuesta {
+    margin: 10px 0 0; padding: 4px 0 4px 12px;
+    border-left: 3px solid #e2e8f0;
+    text-align: left;
+  }
+  .preg-respuesta-texto { margin: 0; }
+  .preg-respuesta-fecha { display: block; margin-top: 4px; }
+  .preg-respuesta-firma { margin: 6px 0 0; line-height: 1.35; }
+
+  /* Fecha de la pregunta (R86) · .cita pura, solo layout */
+  .preg-fecha { display: block; margin-top: 3px; line-height: 1.4; }
+
+  /* Fade del penúltimo: indica que hay más en el sheet */
+  .mk-qa-item.preg-fade .mk-qa-question {
+    display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;
+    -webkit-line-clamp: 3;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 40%, transparent 92%);
+            mask-image: linear-gradient(to bottom, #000 0%, #000 40%, transparent 92%);
+  }
+
+  .mk-qa-vertodas-wrap { text-align: left; margin-top: 10px; }
+  .mk-qa-vertodas-wrap[hidden] { display: none; }
+
+  /* ============================================================
+     SHEET VER TODAS LAS PREGUNTAS · 90%, solo lectura
+     (infra .mk-sheet-* de Seccion_CSS; el root recorta para que
+     la sombra no se asome cuando está guardado)
+     ============================================================ */
+  .preg-root { overflow: hidden; }
+
+  /* R95: sin position relative — el fade ya no vive dentro del
+     content (se desplazaba con el scroll): es overlay del sheet. */
+  .preg-sheet-content { padding: 0 5% calc(26px + env(safe-area-inset-bottom, 0px)); }
+
+  .preg-sheet-lista { padding-top: 4px; }
+
+  .preg-sheet-item { padding: 14px 0; border-bottom: 1px solid #f1f5f9; text-align: left; }
+  .preg-sheet-item:first-child { padding-top: 2px; }
+  .preg-sheet-item:last-child { border-bottom: none; }
+
+  .preg-sheet-cargando { padding: 24px 0; }
+
+  /* ============================================================
+     SKELETON DEL SHEET (R84) · filas fantasma con brillo suave
+     mientras llega la lista completa. Mismo ritmo que las items
+     reales para que el cambio no salte.
+     ============================================================ */
+  .preg-skel { padding: 15px 0; border-bottom: 1px solid #f1f5f9; }
+  .preg-skel:first-child { padding-top: 4px; }
+  .preg-skel-linea {
+    height: 13px; border-radius: 6px; width: 86%;
+    background: linear-gradient(90deg, #eceff3 25%, #f7f9fb 45%, #eceff3 65%);
+    background-size: 200% 100%;
+    animation: pregSkel 1.2s ease infinite;
+  }
+  .preg-skel:nth-child(even) .preg-skel-linea { width: 62%; }
+  @keyframes pregSkel {
+    from { background-position: 200% 0; }
+    to   { background-position: -200% 0; }
+  }
+
+  /* R95 · FADE OVERLAY DEL SHEET: deja de ser hijo del content
+     (se desplazaba con el scroll y aparecía solo al acercarse al
+     final) y pasa a overlay absoluto del .mk-sheet: el degradado
+     vive SIEMPRE pegado al borde inferior visible del sheet y el
+     texto nunca se ve pasar por debajo. Pregunta_Script lo
+     retira (.fin) al llegar al final del scroll. */
+  .preg-sheet-fade {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 64px;
+    background: linear-gradient(to top, #ffffff 22%, rgba(255, 255, 255, 0));
+    pointer-events: none; opacity: 1; transition: opacity 0.25s ease;
+    z-index: 6;
+  }
+  .preg-sheet-fade.fin { opacity: 0; }

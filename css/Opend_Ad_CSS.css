@@ -1,0 +1,155 @@
+/*════════════════════════════════════════════════════════════════════
+
+ARCHIVO:         Opend_Ad_CSS.html
+ESPEJO GITHUB:   github/css/Opend_Ad_CSS.css (subir a GitHub Pages; editar en GAS y pegar el contenido)
+PROYECTO:        INGeniusCloud | ServyCloud
+RESPONSABILIDAD: Estilos del Open Ad de apertura (estilo App Open
+                 Ad). Capa sobre la app mientras carga. El creativo
+                 9:16 es EL PROTAGONISTA: fondo de la capa TENUE
+                 (velo oscuro suave que deja ver la app atenuada),
+                 sin sombra en la imagen.
+VERSIÓN:         1.7.0
+CAMBIOS:         R145: barrido de efectos de click que no aplican en teléfono (app 100% teléfono, orden del dueño) — fuera los :active con movimiento de la imagen del open-ad (.openad-img) y de su X de cierre (.openad-cerrar). El resto del open-ad intacto. Historial: bitácora/versiones.
+DEPENDENCIAS:    Opend_Ad_Script.html (crea el nodo), Telefono.css
+                 (.glass anfitrión), Index.html
+════════════════════════════════════════════════════════════════════*/
+
+  /* ============================================================
+     CAPA · DENTRO del vidrio del teléfono (R122): posición
+     absoluta en el anfitrión (.glass del simulador). En la PC el
+     marco la recorta — el dueño ve EXACTO lo que verá el teléfono
+     (su filtro visual) — y en un teléfono real el vidrio es
+     pantalla completa: mismo camino de código, cero divergencia.
+     Fondo TENUE: un velo oscuro suave deja VER el fondo atenuado —
+     la app se intuye detrás, sin taparla — y la pieza resalta sola.
+     El fade-out del cierre es la MISMA transición (0.3s fija del
+     sistema, R122): quitar .openad-visible desvanece la capa.
+     ============================================================ */
+  .openad {
+    position: absolute;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* R123 · SIN padding horizontal: el 87.2% del creativo
+       resuelve contra el vidrio COMPLETO y los laterales quedan
+       en los 6.4% exactos de la ley del dueño. El vertical se
+       conserva (16px + safe areas) para los colgantes. */
+    padding: 16px 0;
+    padding-top: calc(16px + env(safe-area-inset-top));
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    background: rgba(26, 22, 16, 0.55);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  /* Respaldo sin vidrio imprevisto: capa fija al viewport */
+  .openad.openad-fijo { position: fixed; }
+  .openad.openad-visible { opacity: 1; }
+  .openad[hidden] { display: none !important; }
+
+  /* Mientras la capa vive, la app de atrás no scrollea: ni el
+     documento (PC) ni el lienzo del marco (el scroll de la app
+     ocurre ahí dentro). R122. */
+  body.openad-abierto { overflow: hidden; }
+  body.openad-abierto .lienzo { overflow: hidden; }
+
+  /* ============================================================
+     CREATIVO · imagen 9:16 protagonista. R123 · LEY DE LOS
+     LATERALES del dueño: ancho 87.2% PLANO del vidrio — 6.4% de
+     aire POR LADO (la definición R119, ahora en % del vidrio en
+     lugar de vw). SIN min() ni calc(): el término de alto que
+     heredó R122 resolvía su 100% contra el ANCHO (en width, el
+     porcentaje es siempre del ancho) y el min() lo elegía en
+     pantallas angostas → pieza a ~33% en PC y teléfono. La capa
+     (arriba) va SIN padding horizontal: el 87.2% resuelve contra
+     el vidrio COMPLETO → laterales EXACTOS, igual en PC y telé-
+     fono por construcción (nada de vw/vh del monitor). La X cuelga
+     de esta figura por fuera (sin overflow hidden: nada se
+     recorta).
+     ============================================================ */
+  .openad-creativo {
+    position: relative;
+    margin: 0;
+    width: 87.2%;
+    animation: openad-entra 0.24s ease-out both;
+  }
+
+  @keyframes openad-entra {
+    from { opacity: 0; transform: scale(0.96); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  .openad-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  /* CTA = LA MISMA IMAGEN (R122): el botón naranja murió. La
+     imagen clicable lleva role="button" (lo pone el script solo
+     cuando hay destino): cursor pointer y feedback táctil. Sin
+     destino, la imagen no es clic y queda como pieza pura. */
+  .openad-img[role="button"] {
+    cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+
+  /* ============================================================
+     X DE CIERRE · FUERA de la imagen, arriba a la derecha (R122)
+     Cuelga del borde SUPERIOR DERECHO con ~95% de su alto por
+     fuera (translateY(-95%)): solo el 5% inferior roza la pieza.
+     R124 · ALINEADA (orden del dueño): right: 0 — el borde
+     derecho del círculo y el de la imagen son UNO (el botón
+     cuelga de .openad-creativo, que mide lo mismo que la foto).
+     Orden del dueño: FONDO TRANSPARENTE, X BLANCA y BORDE BLANCO.
+     Nace OCULTA (la Ley de la X: siempre termina apareciendo) y
+     entra con FADE-IN cuando el script pone .openad-x-visible al
+     vencer esperaX (cada anuncio es individual). Área táctil 44px
+     (norma de la app).
+     ============================================================ */
+  .openad-cerrar {
+    position: absolute;
+    top: 0;
+    right: 0;
+    transform: translateY(-95%);
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    z-index: 2;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+  }
+  .openad-cerrar.openad-x-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .openad-cerrar svg {
+    width: 20px;
+    height: 20px;
+    stroke: #ffffff;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    fill: none;
+  }
+
+  /* Menos movimiento: sin animaciones, la X aparece al instante y
+     el cierre es directo (los relojes mandan igual). */
+  @media (prefers-reduced-motion: reduce) {
+    .openad { transition: none; }
+    .openad-creativo { animation: none; }
+    .openad-cerrar { transition: none; }
+  }
