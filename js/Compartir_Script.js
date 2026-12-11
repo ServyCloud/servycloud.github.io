@@ -11,21 +11,21 @@ RESPONSABILIDAD: Compartir por enlace. Dos emisores:
                  visibilidad con los items) comparte el filtro
                  visible: término de búsqueda, chip activo o ambos
                  (R173), más la ciudad.
-                 RECEPTOR · R171: la carga por enlace de UN POST ya
-                 NO activa modo compartido — la app carga NORMAL y
-                 el ad de esa carga es EL DEL POST (OpenAd.adDePost,
-                 cross-sell directo: el post SOLO abre con el click
-                 del ad). El modo compartido es SOLO de LISTA.
-                 veredictoEntrante() le dice al OpenAd qué trae la
-                 carga ANTES de montar el promo.
-VERSIÓN:         2.9.7
+                 RECEPTOR · R198: la carga por enlace de UN POST no
+                 activa modo compartido — la app carga NORMAL y al
+                 terminar abre el post compartido DIRECTO (el ad
+                 intermedio murió: dos pantallas para ver lo
+                 compartido es fricción). El modo compartido es SOLO
+                 de LISTA. veredictoEntrante() le dice al OpenAd qué
+                 trae la carga ANTES de montar el promo (y a Core
+                 cómo enrutar el arranque).
+VERSIÓN:         2.9.8
 DEPENDENCIAS:    Index.html (estructura .filtros-wrap, SISTEMA,
                  TABLAS), Lista_Script.html (TABLAS.posts,
                  visibilidad de #btnCompartir),
                  Ciudad_Sheet_Script.html (getActual, getLista,
                  aplicarGuardada), Chips_Script.html (chips:change,
                  getChipActivo, seleccionar),
-                 Opend_Ad_Script.html (adDePost — R171),
                  Core_Script.html (llama pintar/recibir),
                  Social_Script.html (urlDePost), Chips_CSS.html
                  (.btn-compartir / .compartida)
@@ -444,12 +444,12 @@ DEPENDENCIAS:    Index.html (estructura .filtros-wrap, SISTEMA,
     }
 
     /* ============================================================
-       R171 · VEREDICTO DE ENTRADA · ¿qué trae esta carga?
+       R171/R198 · VEREDICTO DE ENTRADA · ¿qué trae esta carga?
        El OpenAd lo pregunta ANTES de montar el promo: si la carga
        viene por el enlace de UN POST (?s= token 'p' — o el ?d=
        legacy que descifre a un post), el promo queda APAGADO para
-       esa carga y el ad es EL DEL POST. Lista compartida y carga
-       normal → promo como siempre.
+       esa carga y el post compartido abre DIRECTO. Lista compartida
+       y carga normal → promo como siempre.
        · ?s=  → desempaquetar es LOCAL y SINCRÓNICO: resuelve al
                 instante.
        · ?d=  → descifrar (crypto local, legacy): resuelve al
@@ -534,25 +534,53 @@ DEPENDENCIAS:    Index.html (estructura .filtros-wrap, SISTEMA,
       return '';
     }
 
-    /* R171 · RECEPTOR DE POST · la app carga NORMAL detrás y el
-       post SOLO abre con el click del open ad del post (la puerta
-       de entrada convalidada: cross-sell directo). Aquí no se
-       activa modo, no se abre nada y no hay aviso amable: el
-       creativo propio del post, la fila de botones y los destinos
-       viven en OpenAd.adDePost — sin creativo propio el anuncio no
-       se monta y la carga sigue DIRECTO al post (orden del dueño). */
+    /* R198 · RECEPTOR DE POST (orden del dueño, 11-dic-2026: el ad
+       intermedio murió — dos pantallas para ver lo compartido es
+       fricción). La app carga NORMAL y al terminar la carga el post
+       compartido abre DIRECTO, como siempre se hizo: la MISMA vía
+       nativa de las titulares (bus 'post:solicitar', con el chip
+       del post si hace falta). Aquí no se activa modo ni hay aviso
+       amable. Post que no está en TABLAS (muerto o vencido, la
+       tabla ya viaja filtrada): la app queda normal, sin post
+       fantasma. */
     function recibirPost(datos) {
       var id = String(datos.id || '').trim();
       aplicando = false;
       if (!id) return;
 
-      try {
-        if (window.OpenAd && typeof window.OpenAd.adDePost === 'function') {
-          window.OpenAd.adDePost(id);
-          return;
-        }
-      } catch (err) {
-        console.warn('[Compartir] Ad del post falló:', err && err.message);
+      var post = null;
+      var posts = (window.TABLAS && window.TABLAS.posts) || [];
+      for (var i = 0; i < posts.length; i++) {
+        if (posts[i] && posts[i].id === id) { post = posts[i]; break; }
+      }
+      if (!post) return;
+
+      var chipActivo = (window.Chips && typeof window.Chips.getChipActivo === 'function')
+        ? window.Chips.getChipActivo()
+        : null;
+
+      var chips = post.idChips || [];
+      var enMismoChip = (chipActivo && chips.indexOf(chipActivo) !== -1);
+
+      if (enMismoChip || chips.length === 0) {
+        if (chips.length === 0) return;
+        document.dispatchEvent(new CustomEvent('post:solicitar', {
+          detail: { idPost: id }
+        }));
+        return;
+      }
+
+      if (window.Chips && typeof window.Chips.seleccionar === 'function') {
+        window.Chips.seleccionar(chips[0]);
+        setTimeout(function () {
+          document.dispatchEvent(new CustomEvent('post:solicitar', {
+            detail: { idPost: id }
+          }));
+        }, 80);
+      } else {
+        document.dispatchEvent(new CustomEvent('post:solicitar', {
+          detail: { idPost: id }
+        }));
       }
     }
 

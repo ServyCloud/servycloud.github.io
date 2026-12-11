@@ -4,8 +4,10 @@ ARCHIVO:         Opend_Ad_Script.html
 ESPEJO GITHUB:   github/js/Opend_Ad_Script.js (subir a GitHub Pages; editar en GAS y pegar el contenido)
 PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: Open Ad de apertura (estilo App Open Ad de Mercado
-                 Libre/Yummy/Cashea, casero). Dos vidas:
-                 (1) PROMO — al cargar la app —sin esperar el
+                 Libre/Yummy/Cashea, casero). UNA vida (R198: la del
+                 post compartido murió por orden del dueño — el
+                 enlace abre el post DIRECTO, sin pantalla intermedia):
+                 PROMO — al cargar la app —sin esperar el
                  catálogo— lee SISTEMA.promo.openAd (bloque { activo,
                  items[] }) y si HOY toca, monta la capa sobre la app
                  mientras termina de cargar: creativo 9:16
@@ -16,33 +18,25 @@ RESPONSABILIDAD: Open Ad de apertura (estilo App Open Ad de Mercado
                    CTA real del post (espejo de las reglas de
                    Core_Post: pronto apaga, modo whatsapp activa,
                    cupos en cero apagan). La imagen NO es clic y es
-                   LA DEL POST (R197): la imagenOpenAd que viaja en
-                   su detalle (PostFull) — el item de PROMOJSON
-                   decide QUÉ post y CUÁNDO, no el creativo.
+                   LA DEL ITEM (R198): PROMOJSON.imagen volvió a ser
+                   el creativo — el item decide QUÉ post, CUÁNDO y
+                   CON QUÉ imagen.
                  · idPost vacío → SIN botones: la imagen del item
                    ES el CTA y abre el WhatsApp del anuncio.
-                 (2) AD DEL POST COMPARTIDO (R171/R196) — si la carga
-                 llega por el enlace de UN post, el promo queda
-                 APAGADO y el ad de esa carga es EL DEL POST: sin X,
-                 con la MISMA fila de dos botones. El creativo viaja
-                 en el detalle (imagenOpenAd); si no llega o no carga,
-                 el anuncio no se monta y la carga sigue DIRECTO al
-                 post compartido. Sin imagen por defecto (orden del
-                 dueño).
                  R197 · EL ESTADO DEL CTA SALE DEL DETALLE
                  (PostFull.obtener): el catálogo TABLAS no lleva
                  postJson ni planJson — el cta, ctaInactivo,
                  mensajeCta y los cupos viven SOLO en el PostDetalle
                  del post. El texto del CTA es SIEMPRE el de la BD
                  (meta.cta / meta.ctaInactivo); si ninguno resuelve,
-                 la fila no se pinta.
-VERSIÓN:         2.1
+                 el anuncio NO se monta (nunca un CTA inventado).
+VERSIÓN:         2.2
 DEPENDENCIAS:    Index.html (SISTEMA), Global_Script.js
                  (ventanaVigente, abrirWhatsapp, postBackend,
                  asegurarSesion), Seccion_Imagen_Script.js
                  (urlImagenDirecta), Chips_Script.js (getChipActivo,
                  seleccionar), Ciudad_Sheet_Script.js (getActual),
-                 Compartir_Script.js (veredictoEntrante — R171),
+                 Compartir_Script.js (veredictoEntrante),
                  Core_Memoria_Script.js (PostFull.obtener — R171),
                  Core_CSS.html (variables .botonPrimario y
                  .botonSecundario del par de botones — R196),
@@ -95,11 +89,10 @@ DEPENDENCIAS:    Index.html (SISTEMA), Global_Script.js
     function _anuncioPasa(item) {
       if (!item || typeof item !== 'object') return false;
 
-      /* R197 · la imagen del ITEM solo es obligatoria cuando el
-         item es su propio creativo (sin idPost): con idPost el
-         creativo viaja en el detalle del post (imagenOpenAd). */
-      var idp = String(item.idPost || '').trim();
-      if (!idp && !String(item.imagen || '').trim()) return false;
+      /* R198 · LA IMAGEN ES OTRA VEZ DEL ITEM (PROMOJSON.imagen —
+         orden del dueño, 11-dic-2026): el creativo SIEMPRE viaja
+         en el item — sin imagen no hay anuncio, con o sin idPost. */
+      if (!String(item.imagen || '').trim()) return false;
 
       /* 1 · Ventana ESTRICTA (R108): sin ventanas o ninguna
          vigente en el reloj del teléfono → fuera. */
@@ -127,6 +120,7 @@ DEPENDENCIAS:    Index.html (SISTEMA), Global_Script.js
          vencidos ya salen filtrados al cargar, Core_Script). Sin
          TABLAS aún: se confía en el backend — el ad nunca frena
          el boot. */
+      var idp = String(item.idPost || '').trim();
       if (idp) {
         var post = _buscarPost(idp);
         if (post && _estadosPost().publicables.indexOf(post.estado) === -1) {
@@ -506,133 +500,6 @@ DEPENDENCIAS:    Index.html (SISTEMA), Global_Script.js
       });
     }
 
-    /* ============================================================
-       R196 · OPEN AD DEL POST COMPARTIDO (cross-sell directo)
-       La carga llega por el enlace de UN post: el receptor ve EL
-       AD DE ESE POST (el promo ya no montó en esta carga — el
-       veredicto lo decidió en iniciar), SIN botón X y sin cierre
-       automático: la FILA DE DOS BOTONES es la puerta («Ver
-       detalles» + el CTA del post, con las reglas del espejo).
-
-       IMAGEN (orden del dueño, 11-dic-2026): SOLO el creativo
-       propio del post (imagenOpenAd del POSTJSON.compartir, viaja
-       en el detalle que trae PostFull). Sin detalle, sin imagen o
-       imagen que no carga (error o lenta) → el anuncio NO SE MONTA
-       y la carga sigue DIRECTO al post compartido. Post muerto →
-       sin anuncio (la app queda normal). Sin imagen de emergencia:
-       creativo que no carga, anuncio que no existe. Sin reintentos:
-       el navegador ya reintenta por dentro.
-
-       Telemetría openad_view / openad_click con id «post:<idPost>».
-       SIN avisoOpenAd de Telegram (el ad del compartir no es una
-       campaña: decisión del dueño R171).
-       ============================================================ */
-
-    function _imagenOpenAdDeDetalle(det) {
-      try {
-        var pj = (det && det.postJson) || {};
-        var comp = pj.compartir || {};
-        return String(comp.imagenOpenAd || '').trim();
-      } catch (_) {
-        return '';
-      }
-    }
-
-    /* Drive → lh3 directo (misma conversión de la app) */
-    function _directa(url) {
-      try {
-        if (window.SeccionImagen &&
-            typeof window.SeccionImagen.urlImagenDirecta === 'function') {
-          return window.SeccionImagen.urlImagenDirecta(url);
-        }
-      } catch (_) {}
-      return url;
-    }
-
-    /* Capa del post: la MISMA piel del openAd (Opend_Ad_CSS) sin
-       X y sin relojes — la FILA de botones es la única salida. */
-    function _montarCapaPost(urlImagen, post, det, idTelemetria) {
-      var id = post ? String(post.id || '') : '';
-      var cta = _estadoCtaDe(post, det);   /* R197 · del detalle */
-
-      var capa = document.createElement('div');
-      capa.className = 'openad';
-      capa.id = 'openad';
-      capa.setAttribute('role', 'dialog');
-      capa.setAttribute('aria-modal', 'true');
-      capa.setAttribute('aria-label', 'Publicación compartida');
-      capa.hidden = true;
-
-      capa.innerHTML =
-        '<figure class="openad-creativo">' +
-          '<img class="openad-img" alt="" draggable="false">' +
-          _filaBotones(cta) +
-        '</figure>';
-
-      var img = capa.querySelector('.openad-img');
-      img.src = urlImagen;
-
-      function cerrar() {
-        capa.classList.remove('openad-visible');
-        document.body.classList.remove('openad-abierto');
-        setTimeout(function () {
-          if (capa.parentNode) capa.parentNode.removeChild(capa);
-        }, FADE_CIERRE_MS);
-      }
-
-      function alClick() {
-        try {
-          if (window.Analitica) {
-            window.Analitica.enviar('openad_click', { idOpenAd: idTelemetria });
-          }
-        } catch (_) {}
-      }
-
-      /* FILA · «Ver detalles» abre el post compartido; el CTA abre
-         el post y dispara su CTA real (apagado: sin acción, el
-         tenue del Core). R197: sin fila (texto que no resuelve) no
-         hay botones que amarrar. */
-      var btnDetalle = capa.querySelector('.openad-detalle');
-      if (btnDetalle) {
-        btnDetalle.addEventListener('click', function () {
-          alClick();
-          cerrar();
-          setTimeout(function () { _irAPost(id); }, 80);
-        });
-
-        var btnCta = capa.querySelector('.openad-cta');
-        btnCta.addEventListener('click', function () {
-          if (btnCta.disabled) return;
-          alClick();
-          cerrar();
-          _dispararCtaDelPost(id);
-          setTimeout(function () { _irAPost(id); }, 80);
-        });
-      }
-
-      /* ANFITRIÓN · mismo vidrio del promo (.glass); sin vidrio
-         imprevisto → body con .openad-fijo (capa fija). */
-      var vidrio = null;
-      try { vidrio = document.querySelector('.glass'); } catch (_) {}
-      var anfitrion = vidrio || document.body;
-      if (!vidrio) capa.classList.add('openad-fijo');
-      anfitrion.appendChild(capa);
-      document.body.classList.add('openad-abierto');
-
-      /* El fade necesita un frame para que la transición corra */
-      requestAnimationFrame(function () {
-        requestAnimationFrame(function () {
-          capa.hidden = false;
-          capa.classList.add('openad-visible');
-          try {
-            if (window.Analitica) {
-              window.Analitica.enviar('openad_view', { idOpenAd: idTelemetria });
-            }
-          } catch (_) {}
-        });
-      });
-    }
-
     /* Precarga con guardia (la misma ley del promo): la imagen
        manda; si no llega a tiempo o viene podrida → false y el
        anuncio NO se monta. */
@@ -659,60 +526,16 @@ DEPENDENCIAS:    Index.html (SISTEMA), Global_Script.js
       imagen.src = url;
     }
 
-    /* ENTRADA del ad del post (la llama Compartir.recibirPost
-       cuando la carga viene por el enlace de UN post). */
-    function adDePost(idPost) {
-      try {
-        var id = String(idPost || '').trim();
-        if (!id) return;
-
-        /* 1 · ¿post vivo en el catálogo? TABLAS ya viaja filtrada
-           (publicables + no vencidos): el que no está, está
-           muerto. Muerto → SIN anuncio (la app queda normal). */
-        var post = _buscarPost(id);
-        if (!post || _estadosPost().publicables.indexOf(post.estado) === -1) {
-          return;
-        }
-
-        /* 2 · el creativo PROPIO viaja en el detalle (PostFull lo
-           cachea y CacheL2 lo guarda: el click abre el post al
-           instante, sin segunda llamada). Sin detalle, sin imagen
-           o imagen que no carga → sin anuncio y DIRECTO al post
-           compartido (orden del dueño). */
-        try {
-          if (!(window.PostFull && typeof window.PostFull.obtener === 'function')) {
-            _irAPost(id);
-            return;
-          }
-          window.PostFull.obtener(id).then(function (det) {
-            var url = _directa(_imagenOpenAdDeDetalle(det));
-            if (!url) { _irAPost(id); return; }
-            /* R197 · el CTA sale del MISMO detalle. Sin texto que
-               pintar, la fila no existe y el ad sería una pantalla
-               sin salida (sin X): directo al post. */
-            var cta = _estadoCtaDe(post, det);
-            if (!cta || !String(cta.texto || '').trim()) { _irAPost(id); return; }
-            _precargar(url, function (ok) {
-              if (!ok) { _irAPost(id); return; }
-              _montarCapaPost(url, post, det, 'post:' + id);
-            });
-          }, function () { _irAPost(id); });
-        } catch (_) { _irAPost(id); }
-      } catch (err) {
-        /* El ad del post NUNCA tumba la app */
-        try { console.warn('[OpenAd] ' + (err && err.message)); } catch (_) {}
-      }
-    }
-
     /* ============================================================
-       ARRANQUE · R171 · VEREDICTO DE ENTRADA antes del promo: si
-       la carga viene por el enlace de UN POST (?s= token 'p' o
-       ?d= legacy de post), el promo NO monta — el ad de esa carga
-       es EL DEL POST (Compartir.recibirPost → adDePost). Lista
-       compartida y carga normal → promo de siempre.
+       ARRANQUE · R171/R198 · VEREDICTO DE ENTRADA antes del promo:
+       si la carga viene por el enlace de UN POST (?s= token 'p' o
+       ?d= legacy de post), el promo NO monta — esa carga abre el
+       post compartido DIRECTO (R198: sin ad intermedio; el enlace
+       es la promesa clicada). Lista compartida y carga normal →
+       promo de siempre.
        Precarga con guardia: la imagen manda, el boot de la app
-       NUNCA espera. R197: el promo con idPost pide el detalle del
-       post (PostFull) antes de montar — tampoco espera la app.
+       NUNCA espera. R197/R198: el promo con idPost pide el detalle
+       del post (PostFull) por el CTA — tampoco espera la app.
        ============================================================ */
     var esperaSesion = false;   /* reintento único (páginas GitHub) */
 
@@ -729,7 +552,7 @@ DEPENDENCIAS:    Index.html (SISTEMA), Global_Script.js
     function iniciar() {
       try {
         _veredicto().then(function (tipo) {
-          if (tipo === 'post') return;   /* R171 · manda el ad del post */
+          if (tipo === 'post') return;   /* R198 · post directo, sin ad */
           _montarPromo();
         }, function () {
           _montarPromo();
@@ -761,30 +584,12 @@ DEPENDENCIAS:    Index.html (SISTEMA), Global_Script.js
         var it = datos();
         if (!it) return;
 
-        /* R197 · LA IMAGEN SE CENTRALIZA EN EL POST (orden del
-           dueño, 11-dic-2026): idPost lleno → el creativo es la
-           imagenOpenAd del POST (viaja en el detalle que trae
-           PostFull) y el CTA sale del MISMO detalle — la URL no se
-           repite en dos tablas y el item solo decide QUÉ post y
-           CUÁNDO. Sin detalle o sin imagenOpenAd → el anuncio no se
-           muestra (la misma ley: sin creativo no hay ad; sin imagen
-           por defecto NUNCA). idPost vacío → la imagen vive en el
-           item (PROMOJSON). */
-        var idp = String(it.idPost || '').trim();
-
-        if (idp) {
-          if (!(window.PostFull &&
-                typeof window.PostFull.obtener === 'function')) return;
-          window.PostFull.obtener(idp).then(function (det) {
-            var url = _directa(_imagenOpenAdDeDetalle(det));
-            if (!url) return;
-            _precargar(url, function (ok) {
-              if (!ok) return;
-              montar(it, url, det);
-            });
-          }, function () {});
-          return;
-        }
+        /* R198 · LA IMAGEN VUELVE A PROMOJSON (orden del dueño,
+           11-dic-2026): el creativo es SIEMPRE item.imagen, con o
+           sin idPost. El CTA (texto y estado) sigue saliendo del
+           DETALLE (PostFull) — TABLAS no trae postJson. Sin detalle
+           o sin cta que resuelva texto, el anuncio NO se monta:
+           nunca un CTA inventado. */
 
         /* Drive → lh3 directo (misma conversión de la app) */
         var url = String(it.imagen || '').trim();
@@ -793,6 +598,21 @@ DEPENDENCIAS:    Index.html (SISTEMA), Global_Script.js
           url = window.SeccionImagen.urlImagenDirecta(url);
         }
         if (!url) return;
+
+        var idp = String(it.idPost || '').trim();
+        if (idp) {
+          if (!(window.PostFull &&
+                typeof window.PostFull.obtener === 'function')) return;
+          window.PostFull.obtener(idp).then(function (det) {
+            var cta = _estadoCtaDe(_buscarPost(idp), det);
+            if (!cta || !String(cta.texto || '').trim()) return;
+            _precargar(url, function (ok) {
+              if (!ok) return;
+              montar(it, url, det);
+            });
+          }, function () {});
+          return;
+        }
 
         _precargar(url, function (ok) {
           if (!ok) return;
@@ -810,6 +630,6 @@ DEPENDENCIAS:    Index.html (SISTEMA), Global_Script.js
       iniciar();
     }
 
-    return { iniciar: iniciar, datos: datos, tiemposDe: _tiemposDe, adDePost: adDePost };
+    return { iniciar: iniciar, datos: datos, tiemposDe: _tiemposDe };
 
   })();

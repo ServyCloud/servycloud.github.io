@@ -35,7 +35,7 @@ RESPONSABILIDAD: El NÚCLEO de la página: coordinador y ciclo de
                  · ARRANQUE: sesión → estado del puente → entradas
                  compartidas (post abre su ad; lista aplica ciudad
                  y chip del enlace) / ciudad pendiente / lienzo.
-VERSIÓN:         1.45.3
+VERSIÓN:         1.45.4
 DEPENDENCIAS:    Global_Script.html (postBackend, asegurarSesion,
                  _mostrarErrorRed),
                  Core_Memoria_Script.html (window.CacheL2,
@@ -85,7 +85,7 @@ RESPONSABILIDAD: El NÚCLEO de la página: coordinador y ciclo de
                  · ARRANQUE: sesión → estado del puente → entradas
                  compartidas (post abre su ad; lista aplica ciudad
                  y chip del enlace) / ciudad pendiente / lienzo.
-VERSIÓN:         1.45.3
+VERSIÓN:         1.45.4
 DEPENDENCIAS:    Global_Script.html (postBackend, asegurarSesion,
                  _mostrarErrorRed),
                  Core_Memoria_Script.html (window.CacheL2,
@@ -712,8 +712,9 @@ DEPENDENCIAS:    Global_Script.html (postBackend, asegurarSesion,
              palabra viajan DORMIDOS (su código de precarga fue
              eliminado). El veredicto (puerta LOCAL de siempre,
              cero cuotas) separa los dos únicos caminos:
-             'post' → el enlace de UN POST abre su ad (R171,
-             intacto); 'lista'/null → el arranque NORMAL completo
+             'post' → el enlace de UN POST abre el post compartido
+             DIRECTO (R198: sin ad intermedio); 'lista'/null → el
+             arranque NORMAL completo
              de primera vez: ciudad pendiente → elección
              obligatoria; si no, lienzo tras la carga. */
           var entrante = (window.Compartir &&
