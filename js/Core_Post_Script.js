@@ -26,7 +26,7 @@ RESPONSABILIDAD: window.CorePost — la vida del POST ABIERTO.
                  AMBOS modos, antes del corte de WhatsApp.
                  · El pintado inicial (área neutra + CTA) corre con
                  el evento 'app-lista', al inyectarse el lienzo.
-VERSIÓN:         1.2
+VERSIÓN:         1.3
 DEPENDENCIAS:    Global_Script.html (postBackend, abrirWhatsapp),
                  Index.html (TABLAS), Core_CSS.html,
                  Iconos.html (pintarGlifos no se usa aquí)
@@ -159,14 +159,20 @@ DEPENDENCIAS:    Global_Script.html (postBackend, abrirWhatsapp),
 
       if (btn && span) {
         if (!postActivoGlobal) {
+          /* R197 · sin post activo no hay texto de BD: el CTA no
+             inventa texto — el botón se retira (display directo:
+             el atributo hidden no aplica sobre display:flex). */
           btn.disabled = true;
-          span.textContent = 'Quiero reservar mi cupo';
+          btn.style.display = 'none';
         } else {
+          btn.style.display = '';
           /* DOS TEXTOS y un solo pintado inactivo. Vivo habla con
              meta.cta; pronto o cupos en cero hablan con
              meta.ctaInactivo (si el post no lo trae, cae al texto
              normal). El tenue lo pinta UNA regla general de
-             Core_CSS sobre :disabled — nada de looks por caso. */
+             Core_CSS sobre :disabled — nada de looks por caso.
+             R197 · SIN TEXTO INVENTADO: el texto es SIEMPRE el de
+             la BD (meta.cta / meta.ctaInactivo). */
           var pj = postActivoGlobal.postJson || {};
           var meta = pj.meta || {};
           var estado = postActivoGlobal.estado || _estadosPost().activo;
@@ -174,17 +180,17 @@ DEPENDENCIAS:    Global_Script.html (postBackend, abrirWhatsapp),
           if (estado === _estadosPost().pronto) {
             /* PRONTO: sin acción y con su texto de inactivo. */
             btn.disabled = true;
-            span.textContent = meta.ctaInactivo || meta.cta || 'Quiero reservar mi cupo';
+            span.textContent = meta.ctaInactivo || meta.cta || '';
           } else if (esModoWhatsapp(postActivoGlobal)) {
             btn.disabled = false;
-            span.textContent = meta.cta || 'Quiero reservar mi cupo';
+            span.textContent = meta.cta || '';
           } else {
             var totalCupos = calcularTotalCupos(postActivoGlobal);
             var inactivo = (totalCupos === 0);
             btn.disabled = inactivo;
             span.textContent = inactivo
-              ? (meta.ctaInactivo || meta.cta || 'Quiero reservar mi cupo')
-              : (meta.cta || 'Quiero reservar mi cupo');
+              ? (meta.ctaInactivo || meta.cta || '')
+              : (meta.cta || '');
           }
         }
       }

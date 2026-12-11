@@ -4,7 +4,7 @@ ARCHIVO:         Reserva_Dato_Script.html
 ESPEJO GITHUB:   github/js/Reserva_Dato_Script.js (subir a GitHub Pages; editar en GAS y pegar el contenido)
 PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: Vista del formulario de reserva: bloque 1 = horario; bloque 2 = nombre, teléfono, correo, OTP y post-validación (¿cómo te enteraste? + privacidad), con slots de error bajo cada campo. OTP delegado a window.ReservaOTP; validaciones a window.ReservaValida.
-VERSIÓN:         1.8.0
+VERSIÓN:         1.8.1
 DEPENDENCIAS:    Reserva_Valida_Script.html (hard: window.ReservaValida),
                  Reserva_OTP_Script.html (hard: window.ReservaOTP),
                  Reserva_Sheet_Script.html (window.Sheet),
@@ -55,7 +55,9 @@ DEPENDENCIAS:    Reserva_Valida_Script.html (hard: window.ReservaValida),
        CTA en la BD, el título cambia solo. Solo texto, sin CSS. */
     function ctaDelPost(post) {
       var meta = ((post && post.postJson) || {}).meta || {};
-      return String(meta.cta || 'Quiero reservar mi cupo').trim();
+      /* R197 · SIN TEXTO INVENTADO: el texto del CTA es SIEMPRE el
+         de la BD (meta.cta). */
+      return String(meta.cta || '').trim();
     }
 
     function getHeaderHTML(nombrePost, ctaTexto) {

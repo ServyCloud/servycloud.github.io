@@ -10,7 +10,7 @@ RESPONSABILIDAD: Módulo window.Secciones. Pinta el lienzo del post:
                  partner, ubicación, Q&A, publicaciones relacionadas
                  (sección pintada), In Company y bloque asesor.
                  La sección Q&A la aporta window.Pregunta.
-VERSIÓN:         2.17
+VERSIÓN:         2.18
 DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
                  (SISTEMA, TABLAS), Iconos.html (pintarGlifos),
                  Seccion_Imagen_Script.html, Pregunta_Script.html
@@ -761,7 +761,9 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
       var pj = post.postJson || {};
       var meta = pj.meta || {};
       
-      var ctaTexto = String(meta.cta || 'Quiero reservar mi cupo').trim();
+      /* R197 · SIN TEXTO INVENTADO: el texto del CTA es SIEMPRE el
+         de la BD (meta.cta). */
+      var ctaTexto = String(meta.cta || '').trim();
       var dudaTexto = String(meta.duda || '').trim();
       var hayDuda = dudaTexto.length > 0;
 
