@@ -18,7 +18,7 @@ RESPONSABILIDAD: Compartir por enlace. Dos emisores:
                  del ad). El modo compartido es SOLO de LISTA.
                  veredictoEntrante() le dice al OpenAd qué trae la
                  carga ANTES de montar el promo.
-VERSIÓN:         2.9.6
+VERSIÓN:         2.9.7
 DEPENDENCIAS:    Index.html (estructura .filtros-wrap, SISTEMA,
                  TABLAS), Lista_Script.html (TABLAS.posts,
                  visibilidad de #btnCompartir),
@@ -537,9 +537,10 @@ DEPENDENCIAS:    Index.html (estructura .filtros-wrap, SISTEMA,
     /* R171 · RECEPTOR DE POST · la app carga NORMAL detrás y el
        post SOLO abre con el click del open ad del post (la puerta
        de entrada convalidada: cross-sell directo). Aquí no se
-       activa modo, no se abre nada y no hay aviso amable: la
-       cadena de imagen y los destinos viven en OpenAd.adDePost
-       (propio o de emergencia — el ad nunca falta). */
+       activa modo, no se abre nada y no hay aviso amable: el
+       creativo propio del post, la fila de botones y los destinos
+       viven en OpenAd.adDePost — sin creativo propio el anuncio no
+       se monta y la carga sigue DIRECTO al post (orden del dueño). */
     function recibirPost(datos) {
       var id = String(datos.id || '').trim();
       aplicando = false;

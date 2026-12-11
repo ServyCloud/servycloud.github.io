@@ -10,7 +10,7 @@ RESPONSABILIDAD: Estilos del Open Ad de apertura (estilo App Open
                  sin sombra en la imagen. La franja inferior del
                  creativo lleva la FILA DE BOTONES del anuncio
                  (R196): el par primario/secundario de la app.
-VERSIÓN:         1.8.0
+VERSIÓN:         1.8.1
 DEPENDENCIAS:    Opend_Ad_Script.html (crea el nodo), Telefono.css
                  (.glass anfitrión), Core_CSS.html (variables
                  .botonPrimario/.botonSecundario — R196), Index.html
@@ -147,19 +147,20 @@ DEPENDENCIAS:    Opend_Ad_Script.html (crea el nodo), Telefono.css
     background: rgba(15, 23, 42, 0.04);
   }
 
-  /* PRIMARIO · el CTA del post: la pastilla naranja del Core
-     (.cta-reservar: fondo rgba(249,115,22,.87), letra
-     .botonPrimario blanca, sombras y transiciones) con su ÚNICO
-     ajuste B: borde blanco 2px — sobre la franja naranja del
-     creativo (#F96402) la pastilla se disuelve. Texto centrado,
+  /* PRIMARIO · el CTA del post: R197 · NEGRO TINTA #1f2937, el ink
+     de la app (orden del dueño, 11-dic-2026): un oscuro neutro se
+     ve bien sobre CUALQUIER franja — azul #0188E2, naranja #F96402
+     y las que vengan — y con la pastilla negra el borde blanco
+     sobra (sin borde: era el parche del naranja sobre naranja).
+     Letra .botonPrimario blanca, sombra neutra. Texto centrado,
      SIN flecha: la fila reparte el ancho a la mitad. */
   .openad-cta {
     flex: 1 1 0;
     min-width: 0;
     padding: 14px 20px;
-    border: 2px solid #ffffff;
+    border: 0;
     border-radius: 999px;
-    background: rgba(249, 115, 22, 0.87);
+    background: #1f2937;
     color: #ffffff;
     font-family: inherit;
     font-size: var(--size-botonPrimario);
@@ -169,13 +170,13 @@ DEPENDENCIAS:    Opend_Ad_Script.html (crea el nodo), Telefono.css
     text-align: center;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-    box-shadow: 0 8px 20px rgba(249, 115, 22, 0.24), 0 3px 8px rgba(15, 23, 42, 0.10);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.20), 0 3px 8px rgba(15, 23, 42, 0.10);
     transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
   }
 
   /* CTA INACTIVO · el tenue general del Core (:disabled de
-     .cta-reservar): naranja apagado, sin sombra y sin acción —
-     el mismo look del post (pronto y cupos en cero). */
+     .cta-reservar): negro apagado al 45% — visible sobre cualquier
+     franja sin dejar de leerse «off», sin sombra y sin acción. */
   .openad-cta:disabled {
     opacity: 0.45;
     color: #ffffff;
