@@ -7,10 +7,13 @@ RESPONSABILIDAD: Estilos del Open Ad de apertura (estilo App Open
                  Ad). Capa sobre la app mientras carga. El creativo
                  9:16 es EL PROTAGONISTA: fondo de la capa TENUE
                  (velo oscuro suave que deja ver la app atenuada),
-                 sin sombra en la imagen.
-VERSIÓN:         1.7.0
+                 sin sombra en la imagen. La franja inferior del
+                 creativo lleva la FILA DE BOTONES del anuncio
+                 (R196): el par primario/secundario de la app.
+VERSIÓN:         1.8.0
 DEPENDENCIAS:    Opend_Ad_Script.html (crea el nodo), Telefono.css
-                 (.glass anfitrión), Index.html
+                 (.glass anfitrión), Core_CSS.html (variables
+                 .botonPrimario/.botonSecundario — R196), Index.html
 ════════════════════════════════════════════════════════════════════*/
 
   /* ============================================================
@@ -87,13 +90,98 @@ DEPENDENCIAS:    Opend_Ad_Script.html (crea el nodo), Telefono.css
     background: rgba(255, 255, 255, 0.06);
   }
 
-  /* CTA = LA MISMA IMAGEN (R122): La
-     imagen clicable lleva role="button" (lo pone el script solo
-     cuando hay destino): cursor pointer y feedback táctil. Sin
-     destino, la imagen no es clic y queda como pieza pura. */
+  /* CTA = LA IMAGEN · SOLO promo SIN idPost (R196): la imagen
+     clicable lleva role="button" (lo pone el script solo en ese
+     caso): cursor pointer y feedback táctil. En el resto la imagen
+     no es clic — mandan los botones de la fila. */
   .openad-img[role="button"] {
     cursor: pointer;
     transition: transform 0.15s ease;
+  }
+
+  /* ============================================================
+     R196 · FILA DE BOTONES DEL ANUNCIO (orden del dueño): el MISMO
+     par primario/secundario de la app — réplica exacta de forma,
+     tipografía y estados; SOLO cambian el relleno (elección B del
+     dueño, 11-dic-2026) y el ancho (la fila reparte a la mitad).
+     Va anclada al fondo del creativo, DENTRO de la franja limpia
+     que trae la pieza (≈15-17% en los creativos reales 1080×1920
+     webp: 291px #0188E2 / 324px #F96402 medidos).
+     ============================================================ */
+  .openad-fila {
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    bottom: 3%;
+    display: flex;
+    align-items: stretch;
+    gap: 10px;                 /* el mismo gap de la fila del post */
+    z-index: 1;                /* la X (arriba) manda con su 2 */
+  }
+
+  /* SECUNDARIO «Ver detalles» · la píldora de la app (Global
+     .pwa-instalar / Reserva_Exito .exito-whatsapp / Partner .pf-wa:
+     borde fino, radio 999, letra .botonSecundario centrada y velo
+     tenue al activo) con su ÚNICO ajuste B: fondo BLANCO en lugar
+     de transparente — sobre la franja de color el gris #7A828A
+     transparente es invisible (1.05:1/1.27:1 medidos). */
+  .openad-detalle {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 14px 20px;
+    border: 1.5px solid rgba(15, 23, 42, 0.16);
+    border-radius: 999px;
+    background: #ffffff;
+    color: var(--color-botonSecundario);
+    font-family: inherit;
+    font-size: var(--size-botonSecundario);
+    font-weight: var(--weight-botonSecundario);
+    line-height: 1.2;
+    letter-spacing: -0.1px;
+    text-align: center;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .openad-detalle:active {
+    background: rgba(15, 23, 42, 0.04);
+  }
+
+  /* PRIMARIO · el CTA del post: la pastilla naranja del Core
+     (.cta-reservar: fondo rgba(249,115,22,.87), letra
+     .botonPrimario blanca, sombras y transiciones) con su ÚNICO
+     ajuste B: borde blanco 2px — sobre la franja naranja del
+     creativo (#F96402) la pastilla se disuelve. Texto centrado,
+     SIN flecha: la fila reparte el ancho a la mitad. */
+  .openad-cta {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 14px 20px;
+    border: 2px solid #ffffff;
+    border-radius: 999px;
+    background: rgba(249, 115, 22, 0.87);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: var(--size-botonPrimario);
+    font-weight: var(--weight-botonPrimario);
+    line-height: 1.2;
+    letter-spacing: -0.1px;
+    text-align: center;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    box-shadow: 0 8px 20px rgba(249, 115, 22, 0.24), 0 3px 8px rgba(15, 23, 42, 0.10);
+    transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  /* CTA INACTIVO · el tenue general del Core (:disabled de
+     .cta-reservar): naranja apagado, sin sombra y sin acción —
+     el mismo look del post (pronto y cupos en cero). */
+  .openad-cta:disabled {
+    opacity: 0.45;
+    color: #ffffff;
+    -webkit-text-fill-color: #ffffff;
+    box-shadow: none !important;
+    cursor: default;
   }
 
   /* ============================================================

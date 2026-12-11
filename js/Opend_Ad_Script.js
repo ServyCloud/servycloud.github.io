@@ -10,14 +10,23 @@ RESPONSABILIDAD: Open Ad de apertura (estilo App Open Ad de Mercado
                  items[] }) y si HOY toca, monta la capa sobre la app
                  mientras termina de cargar: creativo 9:16
                  protagonista con fondo tenue detrás.
-                 (2) AD DEL POST COMPARTIDO (R171) — si la carga
+                 · idPost lleno → FILA DE DOS BOTONES (R196) sobre la
+                   franja inferior del creativo: «Ver detalles» abre
+                   el post y el CTA lleva el texto y la acción del
+                   CTA real del post (espejo de las reglas de
+                   Core_Post: pronto apaga, modo whatsapp activa,
+                   cupos en cero apagan). La imagen NO es clic.
+                 · idPost vacío → SIN botones: la imagen ES el CTA y
+                   abre el WhatsApp del anuncio.
+                 (2) AD DEL POST COMPARTIDO (R171/R196) — si la carga
                  llega por el enlace de UN post, el promo queda
                  APAGADO y el ad de esa carga es EL DEL POST: sin X,
-                 click obligado que aterriza en la publicación
-                 (cross-sell directo). Cadena de imagen de 2 pasos:
-                 imagenOpenAd del post → openAdDefault del ROOT →
-                 sin internet se retira.
-VERSIÓN:         1.9
+                 con la MISMA fila de dos botones. El creativo viaja
+                 en el detalle (imagenOpenAd); si no llega o no carga,
+                 el anuncio no se monta y la carga sigue DIRECTO al
+                 post compartido. Sin imagen de emergencia (orden del
+                 dueño, 11-dic-2026).
+VERSIÓN:         2.0
 DEPENDENCIAS:    Index.html (SISTEMA), Global_Script.js
                  (ventanaVigente, abrirWhatsapp, postBackend,
                  asegurarSesion), Seccion_Imagen_Script.js
@@ -25,6 +34,8 @@ DEPENDENCIAS:    Index.html (SISTEMA), Global_Script.js
                  seleccionar), Ciudad_Sheet_Script.js (getActual),
                  Compartir_Script.js (veredictoEntrante — R171),
                  Core_Memoria_Script.js (PostFull.obtener — R171),
+                 Core_CSS.html (variables .botonPrimario y
+                 .botonSecundario del par de botones — R196),
                  Telefono.css (.glass anfitrión), Opend_Ad_CSS.css
 ════════════════════════════════════════════════════════════════════*/
 
@@ -195,6 +206,110 @@ DEPENDENCIAS:    Index.html (SISTEMA), Global_Script.js
     }
 
     /* ============================================================
+       R196 · EL CTA DEL POST EN EL ANUNCIO (orden del dueño,
+       11-dic-2026). La fila lleva el par de la app: «Ver detalles»
+       (secundario) y el CTA del post (primario). El estado del CTA
+       ES EL ESPEJO de Core_Post.actualizarTextoCTA — mismas reglas
+       y mismo orden: PRONTO apaga (texto de meta.ctaInactivo), el
+       modo whatsapp activa, la suma de cupos del planJson en cero
+       apaga; los textos caen a «Quiero reservar mi cupo». El botón
+       apagado no tiene acción (el tenue general :disabled del Core).
+       ============================================================ */
+    function _esc(t) {
+      return String(t == null ? '' : t)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function _ctaEsWhatsapp(post) {
+      if (!post) return false;
+      var meta = (post.postJson || {}).meta || {};
+      return String(meta.mensajeCta || '').trim().length > 0;
+    }
+
+    function _ctaTotalCupos(post) {
+      if (!post || !Array.isArray(post.planJson)) return null;
+      if (post.planJson.length === 0) return null;
+      var total = 0;
+      post.planJson.forEach(function (p) { total += Number(p.cupo || 0); });
+      return total;
+    }
+
+    function _estadoCtaDe(post) {
+      if (!post) {
+        return { texto: 'Quiero reservar mi cupo', inactivo: true };
+      }
+      var meta = (post.postJson || {}).meta || {};
+      var estado = post.estado || _estadosPost().activo;
+      if (estado === _estadosPost().pronto) {
+        return {
+          texto: meta.ctaInactivo || meta.cta || 'Quiero reservar mi cupo',
+          inactivo: true
+        };
+      }
+      if (_ctaEsWhatsapp(post)) {
+        return { texto: meta.cta || 'Quiero reservar mi cupo', inactivo: false };
+      }
+      if (_ctaTotalCupos(post) === 0) {
+        return {
+          texto: meta.ctaInactivo || meta.cta || 'Quiero reservar mi cupo',
+          inactivo: true
+        };
+      }
+      return { texto: meta.cta || 'Quiero reservar mi cupo', inactivo: false };
+    }
+
+    /* R196 · FILA de dos botones (el par completo del dueño). El
+       texto del CTA viaja escapado: es texto de la BD. */
+    function _filaBotones(estadoCta) {
+      return '' +
+        '<div class="openad-fila">' +
+          '<button type="button" class="openad-detalle">Ver detalles</button>' +
+          '<button type="button" class="openad-cta"' +
+            (estadoCta.inactivo ? ' disabled' : '') + '>' +
+            _esc(estadoCta.texto) +
+          '</button>' +
+        '</div>';
+    }
+
+    /* R196 · El CTA del anuncio DISPARA EL CTA REAL DEL POST: se
+       pide el post (la _irAPost de siempre) y cuando llega
+       (post:change con su id) se PULSA el botón .cta-reservar
+       activo de la publicación — el mismo click del usuario:
+       Core_Post avisa a Telegram y resuelve el modo whatsapp,
+       Reserva abre su hoja. Apagado o sin botón → no pasa nada
+       (la publicación quedó abierta). Guardia de 8 s. */
+    function _dispararCtaDelPost(idPost) {
+      var id = String(idPost || '').trim();
+      if (!id) return;
+
+      var listo = false;
+      var guardia = null;
+
+      function alLlegar(e) {
+        if (listo) return;
+        var d = (e && e.detail) || {};
+        if (String(d.idPost || '') !== id) return;
+        listo = true;
+        document.removeEventListener('post:change', alLlegar);
+        if (guardia) clearTimeout(guardia);
+        if (_estadoCtaDe(d.post).inactivo) return;
+        setTimeout(function () {
+          var btn = document.querySelector('.cta-reservar');
+          if (btn && !btn.disabled) btn.click();
+        }, 90);
+      }
+
+      guardia = setTimeout(function () {
+        if (listo) return;
+        listo = true;
+        document.removeEventListener('post:change', alLlegar);
+      }, 8000);
+
+      document.addEventListener('post:change', alLlegar);
+    }
+
+    /* ============================================================
        TIEMPOS DEL ANUNCIO · R122 (milisegundos, cada campaña es
        individual). REGLAS CERRADAS del dueño — Ley de la X:
        (R-a) esperaX ausente/inválido → X AL INSTANTE (la X SIEMPRE
@@ -230,10 +345,11 @@ DEPENDENCIAS:    Index.html (SISTEMA), Global_Script.js
        a lo que verá el teléfono; en un teléfono real el vidrio es
        pantalla completa (mismo camino de código). Sin vidrio,
        respaldo en el body con .openad-fijo (capa fija).
-       EL CTA ES LA IMAGEN (R122): Tocar la
-       imagen abre el destino y cierra el anuncio con fade-out. Sin
-       destino (sin idPost y sin teléfono) la imagen no es clic: la
-       pieza queda con su X. La X nace OCULTA y aparece con fade-in
+       R196 · LA SALIDA: con idPost manda la FILA DE BOTONES
+       («Ver detalles» + CTA del post; la imagen NO es clic). Sin
+       idPost y con teléfono, la imagen ES el CTA (WhatsApp) y cierra
+       con fade-out; sin destino no es clic y la pieza queda con su
+       X. La X nace OCULTA y aparece con fade-in
        tras esperaX (Ley de la X: siempre termina apareciendo).
        ============================================================ */
     function montar(it, urlImagen) {
@@ -250,11 +366,17 @@ DEPENDENCIAS:    Index.html (SISTEMA), Global_Script.js
       var mensaje  = String(it.mensajeWhatsapp || '').trim();
       var idOpenAd = String(it.idOpenAd || '').trim();
       var tiempos  = _tiemposDe(it);
-      var tieneDestino = !!(idp || telefono);
+
+      /* R196 · idPost lleno → PAR COMPLETO sobre la franja del
+         creativo («Ver detalles» + CTA del post); la imagen NO es
+         clic. idPost vacío → sin botones: la imagen ES el CTA
+         (WhatsApp del anuncio), como siempre. */
+      var estadoCta = idp ? _estadoCtaDe(_buscarPost(idp)) : null;
 
       capa.innerHTML =
         '<figure class="openad-creativo">' +
           '<img class="openad-img" alt="" draggable="false">' +
+          (estadoCta ? _filaBotones(estadoCta) : '') +
           '<button type="button" class="openad-cerrar" aria-label="Cerrar" data-glifo="close"></button>' +
         '</figure>';
 
@@ -291,27 +413,51 @@ DEPENDENCIAS:    Index.html (SISTEMA), Global_Script.js
       capa.querySelector('.openad-cerrar')
           .addEventListener('click', cerrar);
 
-      /* CTA = LA MISMA IMAGEN (R122): post directo o WhatsApp del
-         anuncio. En ambos casos el anuncio se cierra con fade-out
-         (convalidado: "mientras abre el destino"). */
-      function alTocar() {
-        try {
-          if (window.Analitica) {
-            window.Analitica.enviar('openad_click', { idOpenAd: idOpenAd });
-          }
-        } catch (_) {}
-        _avisarTelegram(idOpenAd);
-        if (idp) {
+      /* R196 · LA FILA (solo con idPost): «Ver detalles» abre el
+         post; el CTA dispara el CTA real del post. Ambos con la
+         telemetría y el aviso de Telegram de siempre. */
+      if (estadoCta) {
+        capa.querySelector('.openad-detalle').addEventListener('click', function () {
+          try {
+            if (window.Analitica) {
+              window.Analitica.enviar('openad_click', { idOpenAd: idOpenAd });
+            }
+          } catch (_) {}
+          _avisarTelegram(idOpenAd);
           cerrar();
           setTimeout(function () { _irAPost(idp); }, 80);
-        } else if (typeof window.abrirWhatsapp === 'function') {
-          window.abrirWhatsapp(telefono, mensaje);
+        });
+
+        var btnCta = capa.querySelector('.openad-cta');
+        btnCta.addEventListener('click', function () {
+          if (btnCta.disabled) return;
+          try {
+            if (window.Analitica) {
+              window.Analitica.enviar('openad_click', { idOpenAd: idOpenAd });
+            }
+          } catch (_) {}
+          _avisarTelegram(idOpenAd);
           cerrar();
-        }
+          _dispararCtaDelPost(idp);
+          setTimeout(function () { _irAPost(idp); }, 80);
+        });
       }
 
-      if (tieneDestino) {
-        img.addEventListener('click', alTocar);
+      /* CTA = LA IMAGEN · SOLO en la promo SIN idPost (R196): abre
+         el WhatsApp del anuncio y cierra con fade-out. */
+      if (!idp && telefono) {
+        img.addEventListener('click', function () {
+          try {
+            if (window.Analitica) {
+              window.Analitica.enviar('openad_click', { idOpenAd: idOpenAd });
+            }
+          } catch (_) {}
+          _avisarTelegram(idOpenAd);
+          if (typeof window.abrirWhatsapp === 'function') {
+            window.abrirWhatsapp(telefono, mensaje);
+            cerrar();
+          }
+        });
         img.setAttribute('aria-label', 'Abrir promoción');
       }
 
@@ -340,43 +486,26 @@ DEPENDENCIAS:    Index.html (SISTEMA), Global_Script.js
     }
 
     /* ============================================================
-       R171 · OPEN AD DEL POST COMPARTIDO (cross-sell directo)
+       R196 · OPEN AD DEL POST COMPARTIDO (cross-sell directo)
        La carga llega por el enlace de UN post: el receptor ve EL
        AD DE ESE POST (el promo ya no montó en esta carga — el
        veredicto lo decidió en iniciar), SIN botón X y sin cierre
-       automático: el click es OBLIGATORIO y ES LA PUERTA del
-       contenido compartido.
+       automático: la FILA DE DOS BOTONES es la puerta («Ver
+       detalles» + el CTA del post, con las reglas del espejo).
 
-       CADENA DE IMAGEN (2 pasos, convalidada por el dueño):
-         1 · imagenOpenAd del propio post (POSTJSON.compartir,
-             viaja en el detalle que trae PostFull).
-         2 · openAdDefault del ROOT (ROOTJSON.app.compartir) — la
-             imagen de EMERGENCIA: sirve para post muerto, post
-             vivo sin URL y creativo podrido.
-         Sin internet (ninguna imagen llega) → la capa SE RETIRA
-         y la app queda normal. Sin reintentos: el navegador ya
-         reintenta por dentro.
-
-       DESTINO del click:
-         · ad propio (post vivo) → MISMA RUTINA probada del
-           cross-sell (ciudad + chip + apertura diferida, la
-           _irAPost de las titulares).
-         · emergencia (post muerto / sin URL) → la app queda
-           normal (nada más que hacer).
+       IMAGEN (orden del dueño, 11-dic-2026): SOLO el creativo
+       propio del post (imagenOpenAd del POSTJSON.compartir, viaja
+       en el detalle que trae PostFull). Sin detalle, sin imagen o
+       imagen que no carga (error o lenta) → el anuncio NO SE MONTA
+       y la carga sigue DIRECTO al post compartido. Post muerto →
+       sin anuncio (la app queda normal). Sin imagen de emergencia:
+       creativo que no carga, anuncio que no existe. Sin reintentos:
+       el navegador ya reintenta por dentro.
 
        Telemetría openad_view / openad_click con id «post:<idPost>».
        SIN avisoOpenAd de Telegram (el ad del compartir no es una
-       campaña: decisión del dueño).
+       campaña: decisión del dueño R171).
        ============================================================ */
-    function _openAdDefault() {
-      try {
-        var root = (window.SISTEMA && window.SISTEMA.root) || {};
-        var comp = (root.app && root.app.compartir) || {};
-        return String(comp.openAdDefault || '').trim();
-      } catch (_) {
-        return '';
-      }
-    }
 
     function _imagenOpenAdDeDetalle(det) {
       try {
@@ -400,8 +529,11 @@ DEPENDENCIAS:    Index.html (SISTEMA), Global_Script.js
     }
 
     /* Capa del post: la MISMA piel del openAd (Opend_Ad_CSS) sin
-       X y sin relojes — el click es la única salida. */
-    function _montarCapaPost(urlImagen, alTocar, idTelemetria) {
+       X y sin relojes — la FILA de botones es la única salida. */
+    function _montarCapaPost(urlImagen, post, idTelemetria) {
+      var id = post ? String(post.id || '') : '';
+      var cta = _estadoCtaDe(post);
+
       var capa = document.createElement('div');
       capa.className = 'openad';
       capa.id = 'openad';
@@ -413,6 +545,7 @@ DEPENDENCIAS:    Index.html (SISTEMA), Global_Script.js
       capa.innerHTML =
         '<figure class="openad-creativo">' +
           '<img class="openad-img" alt="" draggable="false">' +
+          _filaBotones(cta) +
         '</figure>';
 
       var img = capa.querySelector('.openad-img');
@@ -426,17 +559,31 @@ DEPENDENCIAS:    Index.html (SISTEMA), Global_Script.js
         }, FADE_CIERRE_MS);
       }
 
-      /* CLICK OBLIGADO: la imagen es el único botón. */
-      img.addEventListener('click', function () {
+      function alClick() {
         try {
           if (window.Analitica) {
             window.Analitica.enviar('openad_click', { idOpenAd: idTelemetria });
           }
         } catch (_) {}
+      }
+
+      /* «Ver detalles» · abre el post compartido. */
+      capa.querySelector('.openad-detalle').addEventListener('click', function () {
+        alClick();
         cerrar();
-        setTimeout(alTocar, 80);
+        setTimeout(function () { _irAPost(id); }, 80);
       });
-      img.setAttribute('aria-label', 'Abrir publicación compartida');
+
+      /* CTA · abre el post y dispara su CTA real. Apagado: sin
+         acción (el tenue del Core). */
+      var btnCta = capa.querySelector('.openad-cta');
+      btnCta.addEventListener('click', function () {
+        if (btnCta.disabled) return;
+        alClick();
+        cerrar();
+        _dispararCtaDelPost(id);
+        setTimeout(function () { _irAPost(id); }, 80);
+      });
 
       /* ANFITRIÓN · mismo vidrio del promo (.glass); sin vidrio
          imprevisto → body con .openad-fijo (capa fija). */
@@ -462,8 +609,8 @@ DEPENDENCIAS:    Index.html (SISTEMA), Global_Script.js
     }
 
     /* Precarga con guardia (la misma ley del promo): la imagen
-       manda; si no llega a tiempo o viene podrida → false y la
-       cadena pasa al paso siguiente. */
+       manda; si no llega a tiempo o viene podrida → false y el
+       anuncio NO se monta. */
     function _precargar(url, listo) {
       var imagen = new Image();
       var resuelto = false;
@@ -487,22 +634,6 @@ DEPENDENCIAS:    Index.html (SISTEMA), Global_Script.js
       imagen.src = url;
     }
 
-    /* PASO 2 de la cadena · la emergencia sirve para TODOS los
-       casos (post muerto, post sin URL, creativo podrido). Sin
-       emergencia posible (vacía, lenta o sin internet) → NADA se
-       monta: la app queda normal. */
-    function _montarEmergencia(idPost) {
-      var url = _directa(_openAdDefault());
-      if (!url) return;                 /* sin emergencia en el ROOT: se retira */
-
-      _precargar(url, function (ok) {
-        if (!ok) return;                /* sin internet / podrida: se retira */
-        _montarCapaPost(url, function () {
-          /* click de la emergencia → la app ya está normal detrás. */
-        }, 'post:' + idPost);
-      });
-    }
-
     /* ENTRADA del ad del post (la llama Compartir.recibirPost
        cuando la carga viene por el enlace de UN post). */
     function adDePost(idPost) {
@@ -512,33 +643,31 @@ DEPENDENCIAS:    Index.html (SISTEMA), Global_Script.js
 
         /* 1 · ¿post vivo en el catálogo? TABLAS ya viaja filtrada
            (publicables + no vencidos): el que no está, está
-           muerto. Muerto → EMERGENCIA (el ad nunca falta). */
+           muerto. Muerto → SIN anuncio (la app queda normal). */
         var post = _buscarPost(id);
         if (!post || _estadosPost().publicables.indexOf(post.estado) === -1) {
-          _montarEmergencia(id);
           return;
         }
 
         /* 2 · el creativo PROPIO viaja en el detalle (PostFull lo
            cachea y CacheL2 lo guarda: el click abre el post al
-           instante, sin segunda llamada). */
-        var cae = function () { _montarEmergencia(id); };
+           instante, sin segunda llamada). Sin detalle, sin imagen
+           o imagen que no carga → sin anuncio y DIRECTO al post
+           compartido (orden del dueño). */
         try {
           if (!(window.PostFull && typeof window.PostFull.obtener === 'function')) {
-            cae();
+            _irAPost(id);
             return;
           }
           window.PostFull.obtener(id).then(function (det) {
             var url = _directa(_imagenOpenAdDeDetalle(det));
-            if (!url) { cae(); return; }
+            if (!url) { _irAPost(id); return; }
             _precargar(url, function (ok) {
-              if (!ok) { cae(); return; }
-              _montarCapaPost(url, function () {
-                _irAPost(id);           /* la misma rutina probada */
-              }, 'post:' + id);
+              if (!ok) { _irAPost(id); return; }
+              _montarCapaPost(url, post, 'post:' + id);
             });
-          }, cae);
-        } catch (_) { cae(); }
+          }, function () { _irAPost(id); });
+        } catch (_) { _irAPost(id); }
       } catch (err) {
         /* El ad del post NUNCA tumba la app */
         try { console.warn('[OpenAd] ' + (err && err.message)); } catch (_) {}
