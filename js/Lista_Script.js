@@ -55,7 +55,7 @@ RESPONSABILIDAD: window.Lista — la fábrica de la vidriera de items
                  puertas clásicas (abrirDetalle, cerrarDetalle,
                  partner, seleccionar, getModo, getPostActivo)
                  delegan ahí.
-VERSIÓN:         2.35
+VERSIÓN:         2.36
 DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
                  Global_Script.html (postBackend),
                  Core_Swipe_Script.html (window.SwipeChips · carril),
@@ -237,14 +237,14 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
 
     /* SLOT FIJO de la card: precio → fecha → "A consultar".
        Nunca queda muda. El precio manda (Ventas); la fecha es el
-       respaldo natural de Eventos. Tipografía del dueño: UNA
-       SOLA letra para el slot entero — la maestra .subtitulo —
-       para que el precio, la fecha y el "A consultar" no
-       distorsionen entre cards (el color lo pinta el CSS). */
+       respaldo natural de Eventos. Tipografía del dueño: el
+       precio viste la maestra .precio (R199 — letra, peso y
+       color centralizados en Core_CSS); fecha y "A consultar"
+       siguen con .subtitulo para no distorsionar entre cards. */
     function slotPrecioFecha(post) {
       var precio = partesPrecio(post.precioVenta);
       if (precio) {
-        var html = '<span class="grilla-precio subtitulo">' +
+        var html = '<span class="grilla-precio precio">' +
           '<span class="precio-moneda">' + escapeHtml(post.monedaVenta || '$') + '</span>' +
           '<span class="precio-entero">' + escapeHtml(precio.entero) + '</span>';
         if (precio.centavos) {

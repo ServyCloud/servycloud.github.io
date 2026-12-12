@@ -4,12 +4,12 @@ ARCHIVO:         Core_CSS.html
 ESPEJO GITHUB:   github/css/Core_CSS.css (subir a GitHub Pages; editar en GAS y pegar el contenido)
 PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: CSS núcleo. Dueño de variables, tipografía maestra
-                 (clases .tituloPost…badgeNuevo/badgeUsado), voz
+                 (clases .tituloPost…badgeNuevo/badgeUsado y .precio), voz
                  única de los placeholders, del modo móvil del
                  lienzo, de la notificación flotante centralizada
                  (.notificacionFlotante, cristal 0.40) y del CARRIL
                  de páginas del área de items (.carril).
-VERSIÓN:         2.27
+VERSIÓN:         2.28
 DEPENDENCIAS:    Ninguna (es la base de todos los CSS de la app)
 ════════════════════════════════════════════════════════════════════*/
 
@@ -104,6 +104,19 @@ DEPENDENCIAS:    Ninguna (es la base de todos los CSS de la app)
     font-size: var(--size-subtitulo) !important;
     font-weight: var(--weight-subtitulo) !important; 
     color: var(--color-subtitulo) !important;
+    line-height: 1.3 !important;
+    letter-spacing: 0px !important;
+    text-align: left !important;
+  }
+  /* R199 · PRECIO (maestra): la letra del slot de la card
+     (18px = --size-subtitulo) con peso 600 — que vivía
+     hardcodeado en Lista_CSS — y el color tinta de .titulo.
+     Todo centralizado AQUÍ; los archivos de uso ya no
+     pintan peso ni color del precio. */
+  .precio {
+    font-size: var(--size-subtitulo) !important;
+    font-weight: 600 !important;
+    color: var(--color-titulo) !important;
     line-height: 1.3 !important;
     letter-spacing: 0px !important;
     text-align: left !important;

@@ -3,13 +3,14 @@
 ARCHIVO:         Seccion_CSS.html
 ESPEJO GITHUB:   github/css/Seccion_CSS.css (subir a GitHub Pages; editar en GAS y pegar el contenido)
 PROYECTO:        INGeniusCloud | ServyCloud
-RESPONSABILIDAD: Estilos del lienzo del post: hero con carrusel,
+RESPONSABILIDAD: Estilos del lienzo del post: título encima, hero
+                 full-bleed 1:1 sin esquinas con carrusel,
                  info y descripción, fila del partner, CTA,
                  ubicación, cross-sell, In Company, bloque asesor,
                  los puntos del carrusel y la infraestructura de
                  sheets .mk-sheet-* (leída por el sheet de
                  descripción y por Pregunta).
-VERSIÓN:         2.10
+VERSIÓN:         2.11
 DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
                  Pregunta_CSS.html (reutiliza .mk-sheet-*)
 ════════════════════════════════════════════════════════════════════*/
@@ -45,10 +46,13 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
      imagen y el carrusel viven ABSOLUTOS con inset:0: el marco
      1:1 les da el tamaño exacto y contain ajusta proporcional.
      Igual en PC, Android e iPhone (GAS y GitHub). */
-  .app-hero-wrap { padding: 10px 5% 14px; }
+  /* R199 · full-bleed: el hero abra TODO el ancho de pantalla —
+     el padding lateral muere; el aire de arriba lo pone la fila
+     del título que vive encima. */
+  .app-hero-wrap { padding: 0 0 14px; }
   .app-hero {
     position: relative; width: 100%; aspect-ratio: 1/1;
-    border-radius: 16px; overflow: hidden;
+    overflow: hidden;
     background: rgba(255, 255, 255, 0.55);
     -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
     box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.05);
@@ -442,14 +446,14 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
 
   /* ============================================================
      R142 · VENTA EN EL LIENZO · debajo del título
-     La MISMA letra del slot de la grilla (maestra .subtitulo en
-     el HTML) y el MISMO color oficial centralizado: moneda y
+     La MISMA letra del slot de la grilla (maestra .precio en el
+     HTML — R199: 18px/600/tinta .titulo, en Core_CSS): moneda y
      centavos menores (centavos en superíndice, formato ML) y el
      glifo calendario acompañando en el mismo color. Sin datos en
      la BD el bloque ni nace (el «A consultar» es de la card).
      ============================================================ */
   .lienzo-venta { margin: 0 0 2px 0; }
-  .lienzo-venta .lv-precio { color: var(--color-primario, #EA580C) !important; }
+  /* R199: color y peso del precio manda la maestra .precio. */
   .lienzo-venta .lv-precio .precio-moneda { font-size: 0.72em; margin-right: 2px; }
   .lienzo-venta .lv-precio .precio-centavos { font-size: 0.6em; vertical-align: 0.45em; margin-left: 1px; }
   .lienzo-venta .lv-fecha {

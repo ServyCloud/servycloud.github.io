@@ -3,14 +3,15 @@
 ARCHIVO:         Seccion_Script.html
 ESPEJO GITHUB:   github/js/Seccion_Script.js (subir a GitHub Pages; editar en GAS y pegar el contenido)
 PROYECTO:        INGeniusCloud | ServyCloud
-RESPONSABILIDAD: Módulo window.Secciones. Pinta el lienzo del post:
-                 hero con carrusel y etiqueta de ciudad, bloque de
-                 bienvenida para posts sin foto, info (título, promo
-                 del post y descripción) con su sheet, CTA, fila del
+RESPONSABILIDAD: Módulo window.Secciones. Pinta el lienzo del post: título en la fila
+                 encima del hero (R199), hero con carrusel y
+                 etiqueta de ciudad, bloque de bienvenida para
+                 posts sin foto, info (promo del post y
+                 descripción) con su sheet, CTA, fila del
                  partner, ubicación, Q&A, publicaciones relacionadas
                  (sección pintada), In Company y bloque asesor.
                  La sección Q&A la aporta window.Pregunta.
-VERSIÓN:         2.18
+VERSIÓN:         2.19
 DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
                  (SISTEMA, TABLAS), Iconos.html (pintarGlifos),
                  Seccion_Imagen_Script.html, Pregunta_Script.html
@@ -636,7 +637,7 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
       var badgeLienzo = badgeDePostLienzo(post);
       var html = '<div class="lienzo-venta">';
       if (precio) {
-        html += '<div class="lv-precio subtitulo">' +
+        html += '<div class="lv-precio precio">' +
                   '<span class="precio-moneda">' + escapeHtml(moneda || '$') + '</span>' +
                   '<span class="precio-entero">' + escapeHtml(precio.entero) + '</span>';
         if (precio.centavos) {
@@ -684,13 +685,16 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
       var html = '';
       
       var hero = _buildHero(imagenes);
+      /* R199 · el título sube a la fila ENCIMA del hero (maestra
+         .subtitulo) y la caja de imagen abre a TODO el ancho de
+         pantalla: full-bleed 1:1, sin esquinas, mismo vidrio. */
+      if (titulo) { html += '<h1 class="subtitulo" style="margin:10px 0 10px 0; padding:0 5%;">' + escapeHtml(titulo) + '</h1>'; }
       if (hero) { html += '<div class="app-hero-wrap">' + hero + '</div>'; }
       html += '<div class="mk-info">';
-      if (titulo) { html += '<h1 class="tituloPost" style="margin:0 0 8px 0;">' + escapeHtml(titulo) + '</h1>'; }
       /* R142: la venta del post (precio ML y/o fecha es-VE) viaja
-         DEBAJO del título con la MISMA tipografía del slot de la
-         grilla (maestra .subtitulo + --color-primario). Solo con
-         datos reales de la BD. */
+         DEBAJO del hero con la MISMA tipografía del precio de la
+         grilla (R199: maestra .precio — 18px/600/tinta .titulo,
+         centralizada en Core_CSS). Solo con datos reales de la BD. */
       html += buildVentaLienzo(post);
       /* R82: la promo vive debajo del título (jerarquía: qué es →
          incentivo → detalle). */

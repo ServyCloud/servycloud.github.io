@@ -29,7 +29,7 @@ RESPONSABILIDAD: window.ListaDetalle — la vida del DETALLE abierto
                  · Los cierres corren por sus propios receptores de
                  chips:change, ciudad:change, orden:change,
                  post:solicitar, #btnVolver y popstate.
-VERSIÓN:         1.1
+VERSIÓN:         1.2
 DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
                  Global_Script.html (postBackend via PostFull),
                  Lista_Script.html (window.Lista · fábrica de items),
@@ -110,16 +110,16 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
     }
 
     /* ============================================================
-       Skeleton del detalle — la ANATOMÍA REAL del post de hoy:
-       marco 1:1 con vidrio (hero), título, promo, descripción,
-       CTA píldora y fila del partner.
+       Skeleton del detalle — la ANATOMÍA REAL del post de hoy
+       (R199): título, marco 1:1 full-bleed (hero), promo,
+       descripción, CTA píldora y fila del partner.
        ============================================================ */
     function htmlSkeletonDetalle() {
       return '' +
         '<div class="skeleton-detalle" aria-hidden="true">' +
+          '<span class="skeleton-linea skeleton-titulo"></span>' +
           '<div class="skeleton-foto"></div>' +
           '<div class="skeleton-cuerpo">' +
-            '<span class="skeleton-linea skeleton-titulo"></span>' +
             '<span class="skeleton-linea skeleton-promo"></span>' +
             '<div class="skeleton-desc">' +
               '<span class="skeleton-linea"></span>' +

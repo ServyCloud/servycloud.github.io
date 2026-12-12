@@ -14,7 +14,7 @@ RESPONSABILIDAD: CSS del menú lista: botón volver, título de
                  .carril-items.en-grilla),
                  botón "Compartir lista" alineado a la derecha,
                  avisos y skeletons de lista y detalle.
-VERSIÓN:         2.22
+VERSIÓN:         2.23
 DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
                  Index.html (estructura), Promo_CSS.html (regla
                  .badge re-estilizada)
@@ -491,21 +491,20 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
     animation: skeletonShimmer 1.4s ease-in-out infinite;
   }
 
-  /* Hero: marco 1:1 con vidrio (mismo margen que .app-hero-wrap:
-     10px arriba, 5% de lado, 14px abajo) */
+  /* Hero: marco 1:1 full-bleed, sin radio — espejo del .app-hero
+     real (R199); el aire de arriba lo da la línea del título. */
   .skeleton-detalle .skeleton-foto {
-    width: 90%; margin: 0 auto 16px;
+    width: 100%; margin: 0 0 16px;
     aspect-ratio: 1/1;
-    border-radius: 16px;
   }
 
-  /* Info: título + promo + descripción, alineados a la izquierda
-     (mismo 5% que .mk-info) */
+  /* Info: promo + descripción, alineados a la izquierda (mismo
+     5% que .mk-info); el título vive ya encima del hero (R199) */
   .skeleton-detalle .skeleton-cuerpo {
     display: flex; flex-direction: column; gap: 10px;
     padding: 0 5%;
   }
-  .skeleton-detalle .skeleton-titulo { width: 72%; height: 20px; border-radius: 6px; }
+  .skeleton-detalle .skeleton-titulo { width: 72%; height: 20px; margin: 0 5% 10px; border-radius: 6px; }
   .skeleton-detalle .skeleton-promo  { width: 58%; height: 30px; border-radius: 10px; }
 
   .skeleton-detalle .skeleton-desc {
@@ -746,17 +745,21 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
      (2 × 14px × 1.6). */
   .grilla-item .grilla-titulo { height: 45px; padding: 8px 10px 0; }
 
-  /* SLOT · precio → fecha → "A consultar" · PESO 600 (R143: gana
-     sobre la maestra .subtitulo, que pinta 300). Anclado al pie con
+  /* SLOT · precio → fecha → "A consultar" · anclado al pie con
      margin-top:auto: card alta o corta, el slot siempre abajo. */
   .grilla-item .grilla-precio,
   .grilla-item .grilla-fecha,
-  .grilla-item .grilla-consulta { margin-top: auto; padding: 4px 10px 10px; font-weight: 600 !important; }
+  .grilla-item .grilla-consulta { margin-top: auto; padding: 4px 10px 10px; }
 
-  /* PRECIO · la letra la manda la maestra .subtitulo (en el
-     HTML); el COLOR es el oficial centralizado. Moneda y centavos
-     menores, centavos en superíndice: formato ML. */
-  .grilla-item .grilla-precio { color: var(--color-primario, #EA580C) !important; }
+  /* R199 · el precio ya NO lleva peso ni color locales: todo lo
+     pinta la maestra .precio (Core_CSS, centralizada). El 600 del
+     slot queda solo para fecha y "A consultar" (R143, como hoy). */
+  .grilla-item .grilla-fecha,
+  .grilla-item .grilla-consulta { font-weight: 600 !important; }
+
+  /* PRECIO · letra, peso y color manda la maestra .precio (R199,
+     Core_CSS). Moneda y centavos menores, centavos en
+     superíndice: formato ML. */
   .grilla-item .grilla-precio .precio-moneda { font-size: 0.72em; margin-right: 2px; }
   .grilla-item .grilla-precio .precio-centavos { font-size: 0.6em; vertical-align: 0.45em; margin-left: 1px; }
 
