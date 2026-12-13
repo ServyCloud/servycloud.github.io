@@ -55,7 +55,7 @@ RESPONSABILIDAD: window.Lista — la fábrica de la vidriera de items
                  puertas clásicas (abrirDetalle, cerrarDetalle,
                  partner, seleccionar, getModo, getPostActivo)
                  delegan ahí.
-VERSIÓN:         2.37
+VERSIÓN:         2.38
 DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
                  Global_Script.html (postBackend),
                  Core_Swipe_Script.html (window.SwipeChips · carril),
@@ -297,9 +297,10 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
       } else {
         html += '<span class="grilla-inicial">' + escapeHtml(inicial) + '</span>';
       }
-      /* R200 · el badge de VENTA (NUEVO/USADO, por idBadge) ya
-         NO va sobre la foto: baja al cuerpo de la card, entre el
-         título y el precio, con las maestras .badgeVentaNuevo/
+      /* R200/R201 · el badge de VENTA (NUEVO/USADO, por idBadge)
+         NO va sobre la foto: vive en el cuerpo de la card, ahora
+         DEBAJO DEL PRECIO cerrando la card (R201: antes iba entre
+         título y precio), con las maestras .badgeVentaNuevo/
          .badgeVentaUsado, ícono y texto completo «Artículo …».
          Los OTROS badges (Popular, Promoción, Último,
          Próximamente) SIGUEN TAL CUAL: overlay sobre la foto con
@@ -313,14 +314,18 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
       }
       html += '</span>';
       html += '<span class="grilla-titulo textoPrimario">' + escapeHtml(titulo) + '</span>';
+      html += slotPrecioFecha(post);
+      /* R201 · el badge cierra la card DEBAJO del precio (orden
+         del dueño); el ícono del NUEVO es badgeCheck (lineal como
+         el reloj — la estrella sólida sigue para sus otros
+         consumidores: likes de la fila y sheet Ordenar). */
       if (esVentaArticulo && badge.titulo) {
         var esUsadoCard = badge.idBadge === 'us';
         html += '<span class="grilla-badge-venta ' + (esUsadoCard ? 'badgeVentaUsado' : 'badgeVentaNuevo') + '">' +
-                  '<span class="grilla-badge-glifo" data-glifo="' + (esUsadoCard ? 'reloj' : 'estrella') + '" aria-hidden="true"></span>' +
+                  '<span class="grilla-badge-glifo" data-glifo="' + (esUsadoCard ? 'reloj' : 'badgeCheck') + '" aria-hidden="true"></span>' +
                   'Artículo ' + escapeHtml(badge.titulo) +
                 '</span>';
       }
-      html += slotPrecioFecha(post);
 
       btn.innerHTML = html;
 

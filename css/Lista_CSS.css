@@ -14,7 +14,7 @@ RESPONSABILIDAD: CSS del menú lista: botón volver, título de
                  .carril-items.en-grilla),
                  botón "Compartir lista" alineado a la derecha,
                  avisos y skeletons de lista y detalle.
-VERSIÓN:         2.24
+VERSIÓN:         2.25
 DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
                  Index.html (estructura), Promo_CSS.html (regla
                  .badge re-estilizada)
@@ -498,21 +498,22 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
     aspect-ratio: 1/1;
   }
 
-  /* Info: promo + descripción, alineados a la izquierda (mismo
-     5% que .mk-info); el título vive ya encima del hero (R199) */
+  /* Info: alineada a la izquierda con el MISMO padding lateral
+     del post (--pad-lienzo, R201 — vive en .secciones-track de
+     Seccion_CSS y el skeleton hereda). */
   .skeleton-detalle .skeleton-cuerpo {
-    display: flex; flex-direction: column; gap: 10px;
-    padding: 0 5%;
+    display: flex; flex-direction: column; gap: 6px;
+    padding: 0 var(--pad-lienzo, 16px);
   }
-  .skeleton-detalle .skeleton-titulo { width: 72%; height: 20px; margin: 0 5% 10px; border-radius: 6px; }
+  .skeleton-detalle .skeleton-titulo { width: 72%; height: 20px; margin: 0 var(--pad-lienzo, 16px) 6px; border-radius: 6px; }
 
-  /* R200 · el cuerpo espeja la anatomía nueva del post: etiqueta
-     «Artículo …» → precio grande → divisoria → fila de botones
-     (cajas de un tercio, como las reales). */
+  /* R201 · el cuerpo espeja la anatomía del post: precio grande →
+     etiqueta «Artículo …» DEBAJO → fila de botones (cajas de un
+     tercio, como las reales). La divisoria murió con la del post
+     real: su aire (26px) lo pone el margen de .skeleton-acciones. */
   .skeleton-detalle .skeleton-etiqueta { width: 42%; height: 21px; border-radius: 4px; }
-  .skeleton-detalle .skeleton-precio   { width: 46%; height: 26px; margin-top: 10px; border-radius: 6px; }
-  .skeleton-detalle .skeleton-hairline { width: 100%; height: 1px; margin: 14px 0 12px; background: rgba(15, 23, 42, 0.12); }
-  .skeleton-detalle .skeleton-acciones { display: flex; gap: 12px; }
+  .skeleton-detalle .skeleton-precio   { width: 46%; height: 26px; border-radius: 6px; }
+  .skeleton-detalle .skeleton-acciones { display: flex; gap: 12px; margin-top: 20px; }
   .skeleton-detalle .skeleton-caja {
     flex: 0 0 calc((100% - 24px) / 3);
     height: 64px; border-radius: 8px;
@@ -520,14 +521,14 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
 
   /* CTA píldora ancho completo */
   .skeleton-detalle .skeleton-cta {
-    width: 90%; height: 48px; margin: 18px auto 0;
+    width: calc(100% - 2 * var(--pad-lienzo, 16px)); height: 48px; margin: 18px auto 0;
     border-radius: 999px;
   }
 
   /* Fila del partner: avatar + dos líneas */
   .skeleton-detalle .skeleton-partner {
     display: flex; align-items: center; gap: 12px;
-    padding: 20px 5% 0;
+    padding: 20px var(--pad-lienzo, 16px) 0;
   }
   .skeleton-detalle .skeleton-avatar { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; }
   .skeleton-detalle .skeleton-partner-info {
@@ -742,22 +743,27 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
      solo cambia el fondo. El texto sigue blanco. */
   .grilla-badge.badgeNuevo { background: #16a34a !important; }
 
-  /* R200 · BADGE DE VENTA EN EL CUERPO (NUEVO/USADO, por
-     idBadge): la letra, fondo, borde y radio mandan las
-     maestras .badgeVentaNuevo/.badgeVentaUsado del Core;
-     aquí solo el asiento — bajo el título, sobre el precio
-     — y el ícono (12px, hereda el color de la letra). */
-  .grilla-badge-venta { display: inline-flex; align-items: center; gap: 5px; margin: 0 10px 8px; align-self: flex-start; }
+  /* R201 · BADGE DE VENTA EN EL CUERPO (NUEVO/USADO, por
+     idBadge): la letra, fondo, borde y radio mandan las maestras
+     .badgeVentaNuevo/.badgeVentaUsado del Core; aquí solo el
+     asiento — DEBAJO del precio, cerrando la card — y el ícono
+     (12px, hereda el color de la letra). El -6px devora 6px del
+     padding inferior del slot: 4px de aire entre precio y badge
+     (clúster compacto, orden del dueño). El borde izquierdo
+     queda a 10px: la MISMA x del título y del precio. */
+  .grilla-badge-venta { display: inline-flex; align-items: center; gap: 5px; margin: 0 10px 10px; align-self: flex-start; }
+  .grilla-item .grilla-badge-venta { margin-top: -6px; }
   .grilla-badge-venta .grilla-badge-glifo { width: 12px; height: 12px; display: block; }
   .grilla-badge-venta .grilla-badge-glifo svg { width: 100%; height: 100%; display: block; }
 
   /* TÍTULO · la letra la manda la maestra .textoPrimario (en el
-     HTML); aquí solo el carril: altura fija de 2 líneas.
-     R200 · carril HONESTO: 8px de entrada + 2 × 14px × 1.6
-     (52.8 ≈ 53px). Los 45px anteriores dejaban 37px útiles para
-     44.8px de texto: la segunda línea desbordaba el carril y
-     pisaba lo que sigue (se veía con el badge de venta debajo). */
-  .grilla-item .grilla-titulo { height: 53px; padding: 8px 10px 0; }
+     HTML); aquí el carril y el interlineado.
+     R201 · INTERLINEADO COMPACTO: 1.35 local (la maestra trae
+     1.6): las dos líneas del título estaban muy despegadas (orden
+     del dueño). Selector compuesto: le gana a la maestra sin
+     tocarla. Carril honesto recalculado: 8px de entrada +
+     2 × 14px × 1.35 (37.8px) = 45.8 → 46px. */
+  .grilla-item .grilla-titulo { height: 46px; padding: 8px 10px 0; line-height: 1.35 !important; }
 
   /* SLOT · precio → fecha → "A consultar" · anclado al pie con
      margin-top:auto: card alta o corta, el slot siempre abajo. */

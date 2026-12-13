@@ -10,7 +10,7 @@ RESPONSABILIDAD: Estilos del lienzo del post: título encima, hero
                  los puntos del carrusel y la infraestructura de
                  sheets .mk-sheet-* (leída por el sheet de
                  descripción y por Pregunta).
-VERSIÓN:         2.12
+VERSIÓN:         2.13
 DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
                  Pregunta_CSS.html (reutiliza .mk-sheet-*)
 ════════════════════════════════════════════════════════════════════*/
@@ -26,7 +26,12 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
     -webkit-overflow-scrolling: touch; scrollbar-width: none; background: transparent;
   }
   .secciones-wrap::-webkit-scrollbar { display: none; }
-  .secciones-track { display: block; user-select: text; padding-bottom: 56px; }
+  /* R201 · PADDING LATERAL DEL POST: 16px fijos (antes 5% ≈ 21px
+     en un 414px — muy adentro, orden del dueño: criterio ML/Yummy,
+     el contenido más pegado a los bordes). Lo consumen título,
+     info, acciones, CTA, partner, ubicación y relacionadas; la
+     IMAGEN sigue full-bleed (R199) y los sheets su 5% propio. */
+  .secciones-track { --pad-lienzo: 16px; display: block; user-select: text; padding-bottom: 56px; }
   .secciones-track > * { position: relative; }
 
   body.modo-detalle > .lienzo-wrap > .area-contenido > .cta-fila,
@@ -105,7 +110,7 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
   .mk-hero-location-icon svg { width: 100%; height: 100%; display: block; }
 
   /* INFO */
-  .mk-info { padding: 0 5% 20px; }
+  .mk-info { padding: 0 var(--pad-lienzo, 16px) 20px; }
   /* Las reglas de abajo viven SOLO para el sheet
      de descripción (#postDescSheetContent). */
 
@@ -190,7 +195,7 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
   .mk-hairline { height: 1px; background: rgba(15, 23, 42, 0.12); border: none; margin: 0; }
 
   /* PARTNER */
-  .mk-partner-row { display: flex; align-items: center; gap: 12px; padding: 16px 5%; text-align: left; cursor: pointer; transition: background 0.15s; }
+  .mk-partner-row { display: flex; align-items: center; gap: 12px; padding: 16px var(--pad-lienzo, 16px); text-align: left; cursor: pointer; transition: background 0.15s; }
   .mk-partner-row:active { background: #fafbfc; }
   .mk-partner-avatar {
     position: relative; width: 56px; height: 56px; border-radius: 50%;
@@ -210,7 +215,7 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
   .mk-partner-chevron { font-size: 24px; font-weight: 400; color: #94a3b8; line-height: 1; flex-shrink: 0; }
 
   /* CTA */
-  .mk-cta-section { padding: 4px 5% 20px !important; width: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; }
+  .mk-cta-section { padding: 4px var(--pad-lienzo, 16px) 20px !important; width: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; }
   /* R134 · la duda es CHIP del formulario DEBAJO del CTA (antes:
      enlace encima). Caja = .chip-form de Reserva_CSS (8px 12px ·
      borde 1.5px #e2e8f0 · fondo #f8fafc · radio 999); letra =
@@ -245,11 +250,9 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
     cursor: pointer; position: relative;
   }
   .secciones-track .cta-reservar-texto { text-align: center !important; flex: none !important; }
-  .mk-cta-arrow-icon { position: absolute; right: 22px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; }
-  .mk-cta-arrow-icon svg { width: 100%; height: 100%; display: block; }
 
   /* UBICACIÓN */
-  .mk-location-section { padding: 16px 5%; }
+  .mk-location-section { padding: 16px var(--pad-lienzo, 16px); }
   .mk-location { display: flex; gap: 8px; align-items: flex-start; }
   .mk-location-icon { flex-shrink: 0; width: 18px; height: 18px; color: #64748b; display: flex; align-items: center; justify-content: center; margin-top: 2px; }
   .mk-location-icon svg { width: 100%; height: 100%; display: block; }
@@ -265,10 +268,10 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
      inicial blanca + nombre sobre blanco.
      ============================================================ */
   .mk-rel-section { background: #f3f4f6; padding: 18px 0 20px; }
-  .mk-rel-section .mk-rel-cabeza { padding: 0 5% 12px; }
+  .mk-rel-section .mk-rel-cabeza { padding: 0 var(--pad-lienzo, 16px) 12px; }
   .mk-rel-section .mk-section { padding-top: 14px; }
-  .mk-section { padding: 20px 5% 8px 5%; }
-  .mk-cross-row { display: flex; gap: 8px; padding: 0 5% 4px; overflow-x: auto; scrollbar-width: none; }
+  .mk-section { padding: 20px var(--pad-lienzo, 16px) 8px; }
+  .mk-cross-row { display: flex; gap: 8px; padding: 0 var(--pad-lienzo, 16px) 4px; overflow-x: auto; scrollbar-width: none; }
   .mk-cross-row::-webkit-scrollbar { display: none; }
   .mk-cross-card {
     flex: 0 0 calc((100% - 16px) / 3); min-width: 0; padding: 0;
@@ -403,31 +406,40 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
   .lienzo-venta .lv-fecha-glifo svg { width: 100%; height: 100%; display: block; }
 
   /* ============================================================
-     R200 · SECCIÓN DE VENTA Y ACCIONES DEL LIENZO
-     · .lv-etiqueta: la etiqueta «Artículo …» arriba del precio.
-       La letra, fondo, borde y radio los mandan las maestras
-       .badgeVentaNuevo/.badgeVentaUsado del Core; aquí solo el
-       asiento y el ícono (12px, hereda el color de la letra).
+     R201 · SECCIÓN DE VENTA Y ACCIONES DEL LIENZO
+     · ORDEN NUEVO (orden del dueño): título → precio → badge →
+       fecha. La etiqueta de R200 ARRIBA del precio murió.
+     · CLÚSTER COMPACTO: 6px título→precio, 6px precio→badge,
+       8px badge→fecha (estaban muy despegados).
+     · .lv-etiqueta: la letra, fondo, borde y radio los mandan
+       las maestras .badgeVentaNuevo/.badgeVentaUsado del Core;
+       aquí solo el asiento y el ícono (12px, hereda el color).
      · .lv-precio viste la maestra .precioPost (36px) — moneda y
        centavos siguen em-based y escalan solos.
-     · .lv-fecha: tal cual (solo cambió de posición, R200).
-     · .mk-titulo-post: el título bajo la imagen (la letra la
-       manda la maestra .textoPrimario en el HTML).
+     · .lv-fecha: tal cual (bajo el badge).
+     · .mk-titulo-post: el título bajo la imagen (letra de
+       .textoPrimario en el HTML) con INTERLINEADO COMPACTO 1.35
+       (R201 — la maestra trae 1.6; igual que el título de la
+       card). Selector compuesto para ganarle a la maestra.
      · Fila de acciones: cajitas blancas de tamaño FIJO — cada
        una un tercio de la fila menos los 2 gaps de 12px — con
        1, 2 o 3 botones SIEMPRE igual (referencia del dueño).
-       Icono #EA580C arriba, letra .textoPrimario abajo. La
-       divisoria reutiliza .mk-hairline (R83) con margen propio.
+       Icono #EA580C arriba, letra .textoPrimario abajo. R201:
+       la divisoria previa MURIÓ (su aire queda: margen superior
+       de 26px) y la fila pierde el padding lateral — vivía
+       DENTRO de .mk-info y sumaba 5% sobre 5%: los botones
+       quedaban a DOBLE margen de los textos. Ahora el borde del
+       botón Descripción arranca en la MISMA x que precio y
+       textos (alineación mandatoria, orden del dueño).
      ============================================================ */
-  .lienzo-venta .lv-etiqueta-fila { margin: 0 0 10px; }
+  .lienzo-venta .lv-etiqueta-fila { margin: 0 0 8px; }
   .lienzo-venta .lv-etiqueta-glifo { width: 12px; height: 12px; display: block; }
   .lienzo-venta .lv-etiqueta-glifo svg { width: 100%; height: 100%; display: block; }
-  .lienzo-venta .lv-precio { margin: 0 0 8px; }
+  .lienzo-venta .lv-precio { margin: 0 0 6px; }
 
-  .mk-titulo-post { margin: 0 5% 12px; padding: 0; }
+  .secciones-track .mk-titulo-post { margin: 0 var(--pad-lienzo, 16px) 6px; padding: 0; line-height: 1.35 !important; }
 
-  .mk-hairline-acciones { margin: 14px 5% 12px; }
-  .mk-acciones { display: flex; gap: 12px; padding: 0 5%; }
+  .mk-acciones { display: flex; gap: 12px; margin-top: 26px; }
   .mk-accion {
     flex: 0 0 calc((100% - 24px) / 3);
     display: flex; flex-direction: column; align-items: center; gap: 8px;

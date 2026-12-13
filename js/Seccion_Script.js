@@ -11,7 +11,7 @@ RESPONSABILIDAD: Módulo window.Secciones. Pinta el lienzo del post: título en 
                  partner, ubicación, Q&A, publicaciones relacionadas
                  (sección pintada), In Company y bloque asesor.
                  La sección Q&A la aporta window.Pregunta.
-VERSIÓN:         2.20
+VERSIÓN:         2.21
 DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
                  (SISTEMA, TABLAS), Iconos.html (pintarGlifos),
                  Seccion_Imagen_Script.html, Pregunta_Script.html
@@ -369,10 +369,11 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
        ID DECLARADO (idBadge), NUNCA el texto: 'us' viste
        .badgeVentaUsado, 'nu' viste .badgeVentaNuevo (maestras del
        Core). El TEXTO es SIEMPRE el que llega de la BD
-       («Artículo » + título) y el ícono acompaña: estrella el
-       verde, reloj el usado. Los OTROS badges (Popular,
-       Promoción, Último, Próximamente) no nacen aquí: sin cambio
-       (orden del dueño). */
+       («Artículo » + título) y el ícono acompaña: badgeCheck el
+       verde (R201: era la estrella SÓLIDA — lineal como el reloj)
+       y reloj el usado. Los OTROS badges (Popular, Promoción,
+       Último, Próximamente) no nacen aquí: sin cambio (orden del
+       dueño). */
     function etiquetaVentaLienzo(badge) {
       if (!badge) return null;
       var id = String(badge.idBadge || '').trim();
@@ -380,7 +381,7 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
       var esNuevo = id === 'nu';
       if (!esUsado && !esNuevo) return null;
       return '<span class="lv-etiqueta ' + (esUsado ? 'badgeVentaUsado' : 'badgeVentaNuevo') + '">' +
-               '<span class="lv-etiqueta-glifo" data-glifo="' + (esUsado ? 'reloj' : 'estrella') + '" aria-hidden="true"></span>' +
+               '<span class="lv-etiqueta-glifo" data-glifo="' + (esUsado ? 'reloj' : 'badgeCheck') + '" aria-hidden="true"></span>' +
                'Artículo ' + escapeHtml(badge.titulo) +
              '</span>';
     }
@@ -398,11 +399,6 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
       if (!etiqueta && !precio && !fecha) return '';
       var moneda = String(meta.monedaVenta || (post && post.monedaVenta) || '$');
       var html = '<div class="lienzo-venta">';
-      if (etiqueta) {
-        /* R200 · la etiqueta nace sola, ARRIBA del precio — la
-           píldora R190 pegada al precio MURIÓ (orden del dueño). */
-        html += '<div class="lv-etiqueta-fila">' + etiqueta + '</div>';
-      }
       if (precio) {
         /* R200 · el precio viste la maestra .precioPost (el doble
            de .precio: 36px · 600 · tinta, centralizada en Core). */
@@ -414,10 +410,16 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
         }
         html += '</div>';
       }
+      if (etiqueta) {
+        /* R201 · la etiqueta baja DEBAJO del precio (orden del
+           dueño: título → precio → badge → fecha); sin precio,
+           abre el bloque ella sola. La píldora R190 pegada al
+           precio sigue muerta. */
+        html += '<div class="lv-etiqueta-fila">' + etiqueta + '</div>';
+      }
       if (fecha) {
-        /* R200 · la fecha baja DEBAJO del precio (o en su lugar si
-           no hay): misma .subtitulo y glifo calendario de siempre,
-           solo cambia la posición (orden del dueño). */
+        /* R200 · la fecha sigue en su sitio, ahora bajo el badge:
+           misma .subtitulo y glifo calendario de siempre. */
         html += '<div class="lv-fecha subtitulo">' +
                 '<span class="lv-fecha-glifo" data-glifo="calendario" aria-hidden="true"></span>' +
                 escapeHtml(fecha) +
@@ -469,8 +471,9 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
        tamaño FIJO (un tercio de la fila cada una; con 1, 2 o 3
        botones SIEMPRE el mismo tamaño, como la referencia del
        dueño), icono naranja #EA580C arriba y letra .textoPrimario
-       debajo. Antes va la línea divisoria .mk-hairline que cierra
-       la sección (reutilizada tal cual: R83).
+       debajo. R201 · la línea divisoria que iba antes MURIÓ (no
+       se veía bien, orden del dueño): el aire vertical se
+       mantiene con el margen propio de la fila (26px).
        · Descripción → abre el sheet de la descripción completa
          (abrirSheetDesc): SOLO si el post trae markdown, igual
          que el enlace «Ver descripción completa» que reemplaza.
@@ -479,7 +482,7 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
          ahora (orden del dueño).
        · Promoción   → SOLO si el post trae promo PROPIA
          (postJson.promocion o meta.promo). SIN ACCIÓN por ahora.
-       Sin botones no hay fila ni divisora.
+       Sin botones no hay fila.
        ============================================================ */
     function buildAccionesLienzo(post, markdown) {
       var meta  = (post && post.postJson && post.postJson.meta) || {};
@@ -508,8 +511,7 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
                    '</button>';
       }
       if (!botones) return '';
-      return '<div class="mk-hairline mk-hairline-acciones"></div>' +
-             '<div class="mk-acciones">' + botones + '</div>';
+      return '<div class="mk-acciones">' + botones + '</div>';
     }
 
     function buildPartner() {
@@ -565,9 +567,10 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
 
       var html = '<div class="mk-cta-section">';
 
+      /* R201 · la FLECHA murió: el CTA habla solo, con su texto
+         centrado — criterio ML/Yummy (ninguno usa flecha). */
       html += '<button type="button" class="cta-reservar mk-cta-button" aria-label="Reservar cupo">';
       html +=   '<span class="cta-reservar-texto botonPrimario">' + escapeHtml(ctaTexto) + '</span>';
-      html +=   '<span class="mk-cta-arrow-icon" data-glifo="flecha"></span>';
       html += '</button>';
 
       /* R134 · la duda vive DEBAJO del CTA, pintada como chip del
