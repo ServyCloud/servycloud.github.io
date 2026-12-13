@@ -11,7 +11,7 @@ RESPONSABILIDAD: Módulo window.Secciones. Pinta el lienzo del post: título en 
                  partner, ubicación, Q&A, publicaciones relacionadas
                  (sección pintada), In Company y bloque asesor.
                  La sección Q&A la aporta window.Pregunta.
-VERSIÓN:         2.19
+VERSIÓN:         2.20
 DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
                  (SISTEMA, TABLAS), Iconos.html (pintarGlifos),
                  Seccion_Imagen_Script.html, Pregunta_Script.html
@@ -46,81 +46,6 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
       return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) {
         return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m];
       });
-    }
-
-    /* ============================================================
-       R117/R118 · FORMATO ESTILO WHATSAPP PARA LOS TEXTOS DE PROMO
-       waFormato(texto) devuelve HTML SEGURO (escapeHtml
-       incluido) con los efectos que el dueño escribe en la BD:
-         *negrita*   → <strong>     (también **negrita**)
-         _cursiva_   → <em>
-         ~tachado~   → <del>        (también ~~tachado~~)
-         `codigo`    → <code class="wa-cod"> — dentro de código
-                       NO se aplica ningún otro efecto
-         > cita      → <span class="wa-cita"> (bloque con barra;
-                       solo si > abre la línea)
-         +subrayado+ → <u> (R118: pegado a la palabra en ambos
-                       extremos — +palabra+, +frase larga+;
-                       + palabra+, +palabra + y ++ literales)
-       Los símbolos se convierten en el efecto y DESAPARECEN.
-       Reglas: el símbolo de apertura no puede venir pegado a
-       letra/número (a*b*c queda literal), el contenido no puede
-       empezar ni terminar en espacio ("2 * 3 * 4" queda literal)
-       y un símbolo sin pareja se pinta tal cual: NADA se rompe.
-       AUTOCONTENIDA (lección R115/R116): vive DENTRO de este
-       módulo — 0 dependencia de Global o de otro archivo — y si
-       algo impensado fallara, el try/catch devuelve el
-       escapeHtml de siempre. Consumidor: SOLO el titulo y la
-       descripcion de la promo del post (buildPromoHTML).
-       ============================================================ */
-    function waInline(t) {
-      t = t.replace(/(^|[^\w])\*\*([^*\n]+)\*\*(?!\*)/g, function (m, pre, c) {
-        return /^\s|\s$/.test(c) ? m : pre + '<strong>' + c + '</strong>';
-      });
-      t = t.replace(/(^|[^\w])\*([^*\n]+)\*(?!\w)/g, function (m, pre, c) {
-        return /^\s|\s$/.test(c) ? m : pre + '<strong>' + c + '</strong>';
-      });
-      t = t.replace(/(^|[^\w])~~([^~\n]+)~~(?!\w)/g, function (m, pre, c) {
-        return /^\s|\s$/.test(c) ? m : pre + '<del>' + c + '</del>';
-      });
-      t = t.replace(/(^|[^\w])~([^~\n]+)~(?!\w)/g, function (m, pre, c) {
-        return /^\s|\s$/.test(c) ? m : pre + '<del>' + c + '</del>';
-      });
-      t = t.replace(/(^|[^\w])_([^_\n]+)_(?!\w)/g, function (m, pre, c) {
-        return /^\s|\s$/.test(c) ? m : pre + '<em>' + c + '</em>';
-      });
-      /* R118: +subrayado+ — pegado a la palabra en ambos
-         extremos; ++ y extremos con espacio quedan literales. */
-      t = t.replace(/(^|[^\w])\+([^+\n]+)\+(?!\w)/g, function (m, pre, c) {
-        return /^\s|\s$/.test(c) ? m : pre + '<u>' + c + '</u>';
-      });
-      return t;
-    }
-
-    function waFormato(texto) {
-      try {
-        var s = escapeHtml(String(texto == null ? '' : texto));
-        /* `codigo` primero y congelado (placeholder invulnerable). */
-        var codigos = [];
-        s = s.replace(/`([^`\n]+)`/g, function (m, c) {
-          codigos.push(c);
-          return '\u0001' + (codigos.length - 1) + '\u0001';
-        });
-        /* Cita por línea (> ya escapado) + efectos en línea. */
-        var lineas = s.split('\n');
-        for (var i = 0; i < lineas.length; i++) {
-          lineas[i] = /^&gt;\s?/.test(lineas[i])
-            ? '<span class="wa-cita">' + waInline(lineas[i].replace(/^&gt;\s?/, '')) + '</span>'
-            : waInline(lineas[i]);
-        }
-        s = lineas.join('\n');
-        /* Restaurar código. */
-        return s.replace(/\u0001(\d+)\u0001/g, function (m, k) {
-          return '<code class="wa-cod">' + codigos[Number(k)] + '</code>';
-        });
-      } catch (e) {
-        return escapeHtml(texto);
-      }
     }
 
     function _urlImagen(u) {
@@ -382,191 +307,9 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
       });
     }
 
-    /* ============================================================
-       PROMO DEL POST (R82) · tarjeta debajo del título
-       La promo activa sale del mismo PROMOJSON que alimenta la
-       marquesina (SISTEMA.promo.titulares): si el post abierto es
-       el de la titular vigente (fechas + ciudad del item), se
-       pinta aquí como incentivo de compra.
-       R96 · el PROMOJSON nuevo trae titulo + descripcion por item:
-       el bloque los muestra en DOS filas con entrada suave —
-       titulo en tipografía .subtitulo (color del post) y abajo
-       la descripcion en .textoPrimario. Los precios siguen
-       apareciendo si la hoja los trae.
-       ============================================================ */
     function _hoyISO() {
       var d = new Date();
       return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
-    }
-
-    /* R121 · la promo del post sale de titulares.items: cada item
-       trae SU ciudad (vacío [] = todas) y fechas con o sin hora
-       (misma gramática del sistema). */
-    function _promoDelPost(post) {
-      var promo = (window.SISTEMA && window.SISTEMA.promo) || null;
-      var bloque = promo && promo.titulares;
-      if (!bloque || bloque.activo !== true || !post) return null;
-      var ciudad = null;
-      try {
-        if (window.Ciudad && typeof window.Ciudad.getActual === 'function') {
-          var c = window.Ciudad.getActual();
-          ciudad = c ? c.idCiudad : null;
-        }
-      } catch (e) {}
-      if (!ciudad) return null;
-      var items = Array.isArray(bloque.items) ? bloque.items : [];
-      for (var i = 0; i < items.length; i++) {
-        var item = items[i]; if (!item) continue;
-        if (String(item.idPost || '') !== post.id) continue;
-        var cs = Array.isArray(item.ciudad) ? item.ciudad : [];
-        if (cs.length && cs.indexOf(ciudad) === -1) continue;
-        if (!_titularVigente(item)) continue;
-        return item;
-      }
-      return null;
-    }
-
-    /* Vigencia con la MISMA gramática del sistema: ventanaVigente
-       (fecha o fecha+hora); respaldo plano si Global no llegó. */
-    function _titularVigente(item) {
-      if (typeof window.ventanaVigente === 'function') {
-        return window.ventanaVigente(item.inicia, item.termina) === true;
-      }
-      var hoy = _hoyISO();
-      var inicia = String(item.inicia || '').slice(0, 10);
-      var termina = String(item.termina || '').slice(0, 10);
-      if (inicia && inicia > hoy) return false;
-      if (termina && termina < hoy) return false;
-      return true;
-    }
-
-    function _primerTexto(fuente, campos) {
-      for (var i = 0; i < campos.length; i++) {
-        var v = fuente ? fuente[campos[i]] : null;
-        if (typeof v === 'string' && v.trim()) return v.trim();
-        if (typeof v === 'number' && !isNaN(v)) return String(v);
-      }
-      return '';
-    }
-
-    /* R83: el badge que identifica a la promo es el MISMO de la
-       marquesina. R84: se busca en el ITEM de PROMOJSON (ahí vive
-       desde R76) y como respaldo en el post; estado en false no
-       se pinta. */
-    function _badgeDelPost(obj) {
-      if (!obj || !obj.idBadge) return null;
-      var badges = (window.SISTEMA && window.SISTEMA.badges) || [];
-      for (var i = 0; i < badges.length; i++) {
-        if (badges[i] && badges[i].idBadge === obj.idBadge) {
-          if (badges[i].estado === false) return null;
-          return badges[i];
-        }
-      }
-      return null;
-    }
-
-    function buildPromoHTML() {
-      var post = postActivo;
-      if (!post) return '';
-      var item = _promoDelPost(post);
-      /* R108 · FUENTE: la promo INDIVIDUAL del post vive en el
-         bloque promocion del POSTJSON (hermano de meta) — con
-         meta.promo como respaldo por si una fila vieja lo trae.
-         El catálogo lo trae en post.promo (02 Cache.gs lo extrae
-         al índice desde la misma fuente) y el detalle en
-         postJson.promocion.
-         REGLA DEL DUEÑO (R108): la agenda de PROMOJSON (item)
-         gobierna SOLO los titulares del lienzo principal; la
-         promo del post SE MUESTRE siempre que el post la traiga,
-         aunque no esté agendada en la ciudad. Por eso ya no
-         existe el cortón "if (!item) return ''" de R96/R100. */
-      var promoIdx = (post.promo && typeof post.promo === 'object') ? post.promo : null;
-      var postJson = post.postJson || {};
-      var metaPost = postJson.meta || {};
-      var promoDet = (postJson.promocion && typeof postJson.promocion === 'object')
-        ? postJson.promocion
-        : ((metaPost.promo && typeof metaPost.promo === 'object') ? metaPost.promo : null);
-
-      /* Sin promo propia y sin item agendado no hay nada que pintar. */
-      if (!promoDet && !item) return '';
-
-      var badge = _badgeDelPost(promoDet) ||
-                  _badgeDelPost(promoIdx) ||
-                  _badgeDelPost(item) || _badgeDelPost(post);
-
-      var tituloPromo = _primerTexto(promoDet, ['titulo']) ||
-                        _primerTexto(promoIdx, ['titulo']) ||
-                        _primerTexto(item, ['titulo', 'texto', 'promoTexto', 'mensaje']) ||
-                        _primerTexto(post, ['promoTexto']) ||
-                        _primerTexto(metaPost, ['promoTexto']);
-      var descripcionPromo = _primerTexto(promoDet, ['descripcion']) ||
-                             _primerTexto(promoIdx, ['descripcion']) ||
-                             _primerTexto(item, ['descripcion']);
-
-      var viejo     = _primerTexto(item, ['precioAnterior', 'precioViejo', 'oldPrice', 'precioAntes']);
-      var actual    = _primerTexto(item, ['precioActual', 'precio', 'newPrice', 'precioNuevo']);
-      var descuento = _primerTexto(item, ['descuento', 'discount', 'off']);
-
-      /* Si no viene el descuento pero hay ambos precios numéricos,
-         se calcula (ej. 5% OFF). */
-      if (!descuento && viejo && actual) {
-        var vV = parseFloat(String(viejo).replace(/[^0-9.,-]/g, '').replace(',', '.'));
-        var vA = parseFloat(String(actual).replace(/[^0-9.,-]/g, '').replace(',', '.'));
-        if (!isNaN(vV) && !isNaN(vA) && vV > 0 && vA > 0 && vA < vV) {
-          descuento = Math.round((1 - (vA / vV)) * 100) + '% OFF';
-        }
-      }
-
-      if (!tituloPromo && !descripcionPromo && !actual && !badge) return '';
-
-      var colorArr = metaPost.color || [];
-      var colorOficial = colorArr[0] || post.colorOficial || '#f97316';
-      var colorPastel  = colorArr[1] || post.colorClaro   || '#f1f5f9';
-
-      var html = '<div class="mk-promo-block" style="--post-color:' + escapeHtml(colorOficial) + '; --post-claro:' + escapeHtml(colorPastel) + '">';
-      /* R96 · fila del texto = titulo en .subtitulo + descripcion
-         en .textoPrimario (el CSS les da la entrada suave), con
-         el BADGE a la derecha (misma anatomía de la marquesina).
-         R84/R108: si el post trae idBadge y el badge está
-         ENCENDIDO en BADGEJSON va su píldora; si está apagado
-         (estado false) no se pinta píldora — el texto queda
-         solo. Sin idBadge y con texto, la píldora PROMO
-         identifica la etiqueta (nunca queda ciega). */
-      var badgeTitulo = '';
-      if (badge && badge.titulo) {
-        badgeTitulo = badge.titulo;
-      } else if (!(promoDet && String(promoDet.idBadge || '').trim()) &&
-                 (tituloPromo || descripcionPromo)) {
-        badgeTitulo = 'PROMO';
-      }
-      var badgeHtml = badgeTitulo
-        ? '<span class="mk-promo-badge">' + escapeHtml(badgeTitulo) + '</span>'
-        : '';
-      if (tituloPromo || descripcionPromo || badgeHtml) {
-        html += '<div class="mk-promo-banner">' +
-                  '<div class="mk-promo-banner-textos">';
-        if (tituloPromo) {
-          /* R117: el titulo pasa por waFormato (formato WhatsApp,
-             definida aquí dentro); el badge sigue escapeHtml. */
-          html += '<span class="mk-promo-titulo subtitulo">' + waFormato(tituloPromo) + '</span>';
-        }
-        if (descripcionPromo) {
-          html += '<span class="mk-promo-descripcion textoPrimario">' + waFormato(descripcionPromo) + '</span>';
-        }
-        html +=   '</div>' + badgeHtml +
-                '</div>';
-      }
-      if (actual) {
-        html += '<div class="mk-promo-prices">';
-        if (viejo) { html += '<div class="mk-promo-old-price textoSecundario">' + escapeHtml(viejo) + '</div>'; }
-        html += '<div class="mk-promo-current-row">' +
-                  '<div class="mk-promo-current-price">' + escapeHtml(actual) + '</div>' +
-                  (descuento ? '<div class="mk-promo-discount">' + escapeHtml(descuento) + '</div>' : '') +
-                '</div>';
-        html += '</div>';
-      }
-      html += '</div>';
-      return html;
     }
 
     /* ══════════════════════════════════════════════════════════
@@ -604,10 +347,10 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
       return txt;
     }
 
-    /* R190 · BADGE DEL LIENZO: mismo contrato del overlay de la
+    /* R200 · BADGE DEL LIENZO: mismo contrato del overlay de la
        grilla (badgeDePost de Lista, replicado aquí por la regla
        «Seccion no depende de Lista»): post.promo.idBadge buscado
-       en SISTEMA.badges. Apagado o sin idBadge → sin píldora. */
+       en SISTEMA.badges. Apagado o sin idBadge → sin etiqueta. */
     function badgeDePostLienzo(post) {
       var id = post && post.promo ? String(post.promo.idBadge || '').trim() : '';
       if (!id) return null;
@@ -621,43 +364,60 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
       return null;
     }
 
+    /* R200 · ETIQUETA DE VENTA («Artículo NUEVO/USADO») — SOLO
+       posts de venta con badge 'nu' o 'us'. La clase la elige el
+       ID DECLARADO (idBadge), NUNCA el texto: 'us' viste
+       .badgeVentaUsado, 'nu' viste .badgeVentaNuevo (maestras del
+       Core). El TEXTO es SIEMPRE el que llega de la BD
+       («Artículo » + título) y el ícono acompaña: estrella el
+       verde, reloj el usado. Los OTROS badges (Popular,
+       Promoción, Último, Próximamente) no nacen aquí: sin cambio
+       (orden del dueño). */
+    function etiquetaVentaLienzo(badge) {
+      if (!badge) return null;
+      var id = String(badge.idBadge || '').trim();
+      var esUsado = id === 'us';
+      var esNuevo = id === 'nu';
+      if (!esUsado && !esNuevo) return null;
+      return '<span class="lv-etiqueta ' + (esUsado ? 'badgeVentaUsado' : 'badgeVentaNuevo') + '">' +
+               '<span class="lv-etiqueta-glifo" data-glifo="' + (esUsado ? 'reloj' : 'estrella') + '" aria-hidden="true"></span>' +
+               'Artículo ' + escapeHtml(badge.titulo) +
+             '</span>';
+    }
+
     function buildVentaLienzo(post) {
       /* La meta del detalle manda (fresca); la fila del catálogo
          horneada (R140) es el respaldo natural — el dato sale
-         aunque el detalle llegue sin postJson. Sin precio Y sin
-         fecha legibles, el bloque no nace: el «A consultar» es
-         de la card de la grilla, nunca del lienzo. */
-      var meta   = (post && post.postJson && post.postJson.meta) || {};
-      var precio = partesPrecio(meta.precioVenta)     || partesPrecio(post && post.precioVenta);
-      var fecha  = textoFechaEvento(meta.fechaEvento) || textoFechaEvento(post && post.fechaEvento);
-      if (!precio && !fecha) return '';
+         aunque el detalle llegue sin postJson. Sin etiqueta, sin
+         precio y sin fecha legibles, el bloque no nace: el «A
+         consultar» es de la card de la grilla, nunca del lienzo. */
+      var meta     = (post && post.postJson && post.postJson.meta) || {};
+      var precio   = partesPrecio(meta.precioVenta)     || partesPrecio(post && post.precioVenta);
+      var fecha    = textoFechaEvento(meta.fechaEvento) || textoFechaEvento(post && post.fechaEvento);
+      var etiqueta = etiquetaVentaLienzo(badgeDePostLienzo(post));
+      if (!etiqueta && !precio && !fecha) return '';
       var moneda = String(meta.monedaVenta || (post && post.monedaVenta) || '$');
-      /* R190 · la píldora acompaña SOLO al precio (venta): un post
-         de solo fecha (evento) no la lleva. */
-      var badgeLienzo = badgeDePostLienzo(post);
       var html = '<div class="lienzo-venta">';
+      if (etiqueta) {
+        /* R200 · la etiqueta nace sola, ARRIBA del precio — la
+           píldora R190 pegada al precio MURIÓ (orden del dueño). */
+        html += '<div class="lv-etiqueta-fila">' + etiqueta + '</div>';
+      }
       if (precio) {
-        html += '<div class="lv-precio precio">' +
+        /* R200 · el precio viste la maestra .precioPost (el doble
+           de .precio: 36px · 600 · tinta, centralizada en Core). */
+        html += '<div class="lv-precio precioPost">' +
                   '<span class="precio-moneda">' + escapeHtml(moneda || '$') + '</span>' +
                   '<span class="precio-entero">' + escapeHtml(precio.entero) + '</span>';
         if (precio.centavos) {
           html += '<span class="precio-centavos">' + escapeHtml(precio.centavos) + '</span>';
         }
-        if (badgeLienzo && badgeLienzo.titulo) {
-          /* R190 · la clase la elige el título de la BD (BADGEJSON),
-             mismo criterio de la card: «Usado» viste la blanca
-             .badgeUsado; cualquier otro título (Nuevo, Popular,
-             Promoción…) viste .badgeNuevo — el VERDE de la grilla
-             lo repinta Seccion_CSS sobre esta superficie. El texto
-             SIEMPRE es el que llega de la BD. */
-          var claseLienzo = String(badgeLienzo.titulo).trim().toLowerCase() === 'usado'
-            ? 'badgeUsado'
-            : 'badgeNuevo';
-          html += '<span class="lv-badge ' + claseLienzo + '">' + escapeHtml(badgeLienzo.titulo) + '</span>';
-        }
         html += '</div>';
       }
       if (fecha) {
+        /* R200 · la fecha baja DEBAJO del precio (o en su lugar si
+           no hay): misma .subtitulo y glifo calendario de siempre,
+           solo cambia la posición (orden del dueño). */
         html += '<div class="lv-fecha subtitulo">' +
                 '<span class="lv-fecha-glifo" data-glifo="calendario" aria-hidden="true"></span>' +
                 escapeHtml(fecha) +
@@ -683,41 +443,73 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
       var titulo   = String(meta.tituloPost || post.titulo || '').trim();
       var markdown = String(meta.markdown  || '').trim();
       var html = '';
-      
+
       var hero = _buildHero(imagenes);
-      /* R199 · el título sube a la fila ENCIMA del hero (maestra
-         .subtitulo) y la caja de imagen abre a TODO el ancho de
-         pantalla: full-bleed 1:1, sin esquinas, mismo vidrio. */
-      if (titulo) { html += '<h1 class="subtitulo" style="margin:10px 0 10px 0; padding:0 5%;">' + escapeHtml(titulo) + '</h1>'; }
+      /* R200 · la caja de imagen PRIMERO (full-bleed 1:1, R199)
+         y el título DEBAJO, vistiendo la maestra .textoPrimario
+         tal cual — la misma letra del título de la card (orden
+         del dueño: nada mezclado con otra tipografía). */
       if (hero) { html += '<div class="app-hero-wrap">' + hero + '</div>'; }
+      if (titulo) { html += '<h1 class="mk-titulo-post textoPrimario">' + escapeHtml(titulo) + '</h1>'; }
       html += '<div class="mk-info">';
-      /* R142: la venta del post (precio ML y/o fecha es-VE) viaja
-         DEBAJO del hero con la MISMA tipografía del precio de la
-         grilla (R199: maestra .precio — 18px/600/tinta .titulo,
-         centralizada en Core_CSS). Solo con datos reales de la BD. */
+      /* R142/R200 · la venta del post (etiqueta, precio y/o fecha
+         es-VE) vive debajo del título. */
       html += buildVentaLienzo(post);
-      /* R82: la promo vive debajo del título (jerarquía: qué es →
-         incentivo → detalle). */
-      html += buildPromoHTML();
-      if (markdown) {
-        /* R92: los colores del post viajan en el wrap para que la
-           tabla markdown y la fila BCV usen el pastel/color. */
-        var colorArr = meta.color || [];
-        var oficial  = colorArr[0] || post.colorOficial || '#475569';
-        var pastel   = colorArr[1] || post.colorPastel || '#f1f5f9';
-        var claro    = colorArr[2] || post.colorClaro   || '#f1f5f9';
-        /* R134 · el excerpt MURIÓ (sin texto, sin fade): queda
-           SOLO el disparador — tamaño .subtitulo (18px) · peso
-           300 (orden del dueño) · color .enlacesOpciones — con
-           chevron › pegado al final del texto (inline, NO
-           alineado a la derecha). Su acción abre el sheet de la
-           descripción completa, que queda intacto. */
-        html += '<div class="mk-desc-wrap" style="--post-color:' + escapeHtml(oficial) + '; --post-pastel:' + escapeHtml(pastel) + '; --post-claro:' + escapeHtml(claro) + ';">' +
-                  '<button type="button" class="enlacesOpciones" id="postVerMas" style="margin-top:10px !important; margin-bottom:12px !important; font-size:18px !important; font-weight:300 !important;">Ver descripción completa<span aria-hidden="true" style="margin-left:6px;">›</span></button>' +
-                '</div>';
-      }
+      /* R200 · fila de acciones del post. La CAJA DE PROMO MURIÓ
+         (orden del dueño): la promo del post no se pinta más en
+         el lienzo. La línea divisoria y la fila van juntas: la
+         divisora cierra la sección de arriba. */
+      html += buildAccionesLienzo(post, markdown);
       html += '</div>';
       return html;
+    }
+
+    /* ============================================================
+       R200 · FILA DE ACCIONES DEL POST — cajitas blancas de
+       tamaño FIJO (un tercio de la fila cada una; con 1, 2 o 3
+       botones SIEMPRE el mismo tamaño, como la referencia del
+       dueño), icono naranja #EA580C arriba y letra .textoPrimario
+       debajo. Antes va la línea divisoria .mk-hairline que cierra
+       la sección (reutilizada tal cual: R83).
+       · Descripción → abre el sheet de la descripción completa
+         (abrirSheetDesc): SOLO si el post trae markdown, igual
+         que el enlace «Ver descripción completa» que reemplaza.
+       · Horarios    → SOLO si el post trae PLANJSON con datos
+         (post.planJson, inyectado por el detalle). SIN ACCIÓN por
+         ahora (orden del dueño).
+       · Promoción   → SOLO si el post trae promo PROPIA
+         (postJson.promocion o meta.promo). SIN ACCIÓN por ahora.
+       Sin botones no hay fila ni divisora.
+       ============================================================ */
+    function buildAccionesLienzo(post, markdown) {
+      var meta  = (post && post.postJson && post.postJson.meta) || {};
+      var promo = (post && post.postJson && post.postJson.promocion && typeof post.postJson.promocion === 'object')
+        ? post.postJson.promocion
+        : ((meta.promo && typeof meta.promo === 'object') ? meta.promo : null);
+      var plan  = (post && Array.isArray(post.planJson)) ? post.planJson : null;
+
+      var botones = '';
+      if (markdown) {
+        botones += '<button type="button" class="mk-accion" id="postVerMas">' +
+                     '<span class="mk-accion-glifo" data-glifo="descripcion" aria-hidden="true"></span>' +
+                     '<span class="mk-accion-texto textoPrimario">Descripción</span>' +
+                   '</button>';
+      }
+      if (plan && plan.length > 0) {
+        botones += '<button type="button" class="mk-accion" id="postHorarios">' +
+                     '<span class="mk-accion-glifo" data-glifo="reloj" aria-hidden="true"></span>' +
+                     '<span class="mk-accion-texto textoPrimario">Horarios</span>' +
+                   '</button>';
+      }
+      if (promo) {
+        botones += '<button type="button" class="mk-accion" id="postPromo">' +
+                     '<span class="mk-accion-glifo" data-glifo="promocion" aria-hidden="true"></span>' +
+                     '<span class="mk-accion-texto textoPrimario">Promoción</span>' +
+                   '</button>';
+      }
+      if (!botones) return '';
+      return '<div class="mk-hairline mk-hairline-acciones"></div>' +
+             '<div class="mk-acciones">' + botones + '</div>';
     }
 
     function buildPartner() {

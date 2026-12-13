@@ -10,7 +10,7 @@ RESPONSABILIDAD: Estilos del lienzo del post: título encima, hero
                  los puntos del carrusel y la infraestructura de
                  sheets .mk-sheet-* (leída por el sheet de
                  descripción y por Pregunta).
-VERSIÓN:         2.11
+VERSIÓN:         2.12
 DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
                  Pregunta_CSS.html (reutiliza .mk-sheet-*)
 ════════════════════════════════════════════════════════════════════*/
@@ -106,7 +106,6 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
 
   /* INFO */
   .mk-info { padding: 0 5% 20px; }
-  .mk-desc-wrap { position: relative; margin-top: 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
   /* Las reglas de abajo viven SOLO para el sheet
      de descripción (#postDescSheetContent). */
 
@@ -184,69 +183,6 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
   .mk-bcv {
     display: block; white-space: nowrap;
     margin: 10px 0 12px;
-  }
-
-  /* ============================================================
-     PROMO DEL POST (R82/R83) · debajo del título
-     R96 · el texto nuevo del PROMOJSON va en DOS filas con
-     entrada suave: titulo en .subtitulo (color del post) y
-     descripcion en .textoPrimario debajo; el badge a la derecha
-     (píldora blanca con borde punteado del color del post) y
-     los precios sobre blanco. Nada satura: el naranja del CTA
-     sigue siendo el único acento fuerte.
-     ============================================================ */
-  .mk-promo-block {
-    margin: 2px 0 14px; border-radius: 10px; overflow: hidden;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
-    border: 1px solid rgba(0, 0, 0, 0.06); width: 100%;
-  }
-  .mk-promo-banner {
-    background: var(--post-claro, #f1f5f9);
-    background: color-mix(in srgb, var(--post-color) 12%, #ffffff);
-    color: var(--post-color, #f97316);
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 10px;
-    padding: 10px 14px; text-align: left;
-  }
-  /* R96 · dos filas de texto con entrada suave: titulo en
-     tipografía .subtitulo y descripcion en tipografía
-     .textoPrimario — las clases del Core mandan tamaño, peso y
-     color (llevan !important). El banner solo aporta la
-     animación de entrada y el orden. */
-  .mk-promo-banner-textos {
-    flex: 1 1 auto; min-width: 0;
-    display: flex; flex-direction: column; gap: 2px;
-  }
-  .mk-promo-banner .mk-promo-titulo {
-    animation: mkPromoEntra 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-  .mk-promo-banner .mk-promo-descripcion {
-    animation: mkPromoEntra 0.45s 0.08s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-  @keyframes mkPromoEntra {
-    from { opacity: 0; transform: translateY(5px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-  /* Badge de la promo (el de la BD, el mismo de la marquesina):
-     píldora blanca con borde punteado del color del post. */
-  .mk-promo-badge {
-    flex: 0 0 auto; font-size: 11px; font-weight: 700; font-style: normal;
-    padding: 4px 9px; border-radius: 999px; line-height: 1;
-    letter-spacing: 0.01em; white-space: nowrap;
-    background: #ffffff; border: 1.3px dashed var(--post-color, #f97316);
-    color: var(--post-color, #f97316);
-  }
-  .mk-promo-prices {
-    background: #ffffff;
-    padding: 12px 14px; display: flex; flex-direction: column; gap: 2px;
-  }
-  .mk-promo-old-price { text-decoration: line-through; }
-  .mk-promo-current-row { display: flex; align-items: center; gap: 8px; }
-  .mk-promo-current-price { font-size: 22px; font-weight: 700; color: #1f2937; letter-spacing: -0.5px; }
-  .mk-promo-discount {
-    font-size: 12px; font-weight: 700; color: var(--post-color, #f97316);
-    background: color-mix(in srgb, var(--post-color) 12%, transparent);
-    padding: 2px 6px; border-radius: 4px;
   }
 
   /* Divisoras de sección (R83): tenían que VERSE — el gris
@@ -467,18 +403,40 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
   .lienzo-venta .lv-fecha-glifo svg { width: 100%; height: 100%; display: block; }
 
   /* ============================================================
-     R190 · BADGE DEL LIENZO · a la derecha del precio
-     La PÍLDORA COMPLETA vive en las maestras .badgeNuevo/
-     .badgeUsado del Core (igual que en la grilla); aquí queda
-     SOLO el estado de ESTA superficie: la píldora entra a la
-     fila del precio como inline-block alineada al medio (el
-     superíndice del centavo, que es vertical-align, no se
-     toca) con 10px de aire tras el precio, y el compuesto
-     .lv-badge.badgeNuevo repinta el VERDE #16a34a de la grilla
-     (R148 de Lista_CSS) — mismo trato que .grilla-badge.
-     badgeNuevo: el naranja de la maestra no sale del Core (las
-     píldoras «Activo» de Ciudad y Ordenar no se enteran).
-     «Usado» queda tal cual la maestra blanca.
+     R200 · SECCIÓN DE VENTA Y ACCIONES DEL LIENZO
+     · .lv-etiqueta: la etiqueta «Artículo …» arriba del precio.
+       La letra, fondo, borde y radio los mandan las maestras
+       .badgeVentaNuevo/.badgeVentaUsado del Core; aquí solo el
+       asiento y el ícono (12px, hereda el color de la letra).
+     · .lv-precio viste la maestra .precioPost (36px) — moneda y
+       centavos siguen em-based y escalan solos.
+     · .lv-fecha: tal cual (solo cambió de posición, R200).
+     · .mk-titulo-post: el título bajo la imagen (la letra la
+       manda la maestra .textoPrimario en el HTML).
+     · Fila de acciones: cajitas blancas de tamaño FIJO — cada
+       una un tercio de la fila menos los 2 gaps de 12px — con
+       1, 2 o 3 botones SIEMPRE igual (referencia del dueño).
+       Icono #EA580C arriba, letra .textoPrimario abajo. La
+       divisoria reutiliza .mk-hairline (R83) con margen propio.
      ============================================================ */
-  .lienzo-venta .lv-badge { display: inline-block; vertical-align: middle; margin-left: 10px; }
-  .lienzo-venta .lv-badge.badgeNuevo { background: #16a34a !important; }
+  .lienzo-venta .lv-etiqueta-fila { margin: 0 0 10px; }
+  .lienzo-venta .lv-etiqueta-glifo { width: 12px; height: 12px; display: block; }
+  .lienzo-venta .lv-etiqueta-glifo svg { width: 100%; height: 100%; display: block; }
+  .lienzo-venta .lv-precio { margin: 0 0 8px; }
+
+  .mk-titulo-post { margin: 0 5% 12px; padding: 0; }
+
+  .mk-hairline-acciones { margin: 14px 5% 12px; }
+  .mk-acciones { display: flex; gap: 12px; padding: 0 5%; }
+  .mk-accion {
+    flex: 0 0 calc((100% - 24px) / 3);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    padding: 12px 6px 10px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .mk-accion-glifo { width: 22px; height: 22px; display: block; color: var(--color-primario, #EA580C); flex-shrink: 0; }
+  .mk-accion-glifo svg { width: 100%; height: 100%; display: block; }

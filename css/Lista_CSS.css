@@ -14,7 +14,7 @@ RESPONSABILIDAD: CSS del menú lista: botón volver, título de
                  .carril-items.en-grilla),
                  botón "Compartir lista" alineado a la derecha,
                  avisos y skeletons de lista y detalle.
-VERSIÓN:         2.23
+VERSIÓN:         2.24
 DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
                  Index.html (estructura), Promo_CSS.html (regla
                  .badge re-estilizada)
@@ -480,7 +480,7 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
   }
 
   /* Fondo brillante compartido por los bloques que no son línea */
-  .skeleton-foto, .skeleton-cta, .skeleton-avatar {
+  .skeleton-foto, .skeleton-cta, .skeleton-avatar, .skeleton-caja {
     background: linear-gradient(
       90deg,
       rgba(15, 23, 42, 0.06) 0%,
@@ -505,16 +505,18 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
     padding: 0 5%;
   }
   .skeleton-detalle .skeleton-titulo { width: 72%; height: 20px; margin: 0 5% 10px; border-radius: 6px; }
-  .skeleton-detalle .skeleton-promo  { width: 58%; height: 30px; border-radius: 10px; }
 
-  .skeleton-detalle .skeleton-desc {
-    display: flex; flex-direction: column; gap: 8px;
-    margin-top: 4px;
+  /* R200 · el cuerpo espeja la anatomía nueva del post: etiqueta
+     «Artículo …» → precio grande → divisoria → fila de botones
+     (cajas de un tercio, como las reales). */
+  .skeleton-detalle .skeleton-etiqueta { width: 42%; height: 21px; border-radius: 4px; }
+  .skeleton-detalle .skeleton-precio   { width: 46%; height: 26px; margin-top: 10px; border-radius: 6px; }
+  .skeleton-detalle .skeleton-hairline { width: 100%; height: 1px; margin: 14px 0 12px; background: rgba(15, 23, 42, 0.12); }
+  .skeleton-detalle .skeleton-acciones { display: flex; gap: 12px; }
+  .skeleton-detalle .skeleton-caja {
+    flex: 0 0 calc((100% - 24px) / 3);
+    height: 64px; border-radius: 8px;
   }
-  .skeleton-detalle .skeleton-desc .skeleton-linea { height: 12px; }
-  .skeleton-detalle .skeleton-desc .skeleton-linea:nth-child(1) { width: 100%; }
-  .skeleton-detalle .skeleton-desc .skeleton-linea:nth-child(2) { width: 94%; }
-  .skeleton-detalle .skeleton-desc .skeleton-linea:nth-child(3) { width: 68%; }
 
   /* CTA píldora ancho completo */
   .skeleton-detalle .skeleton-cta {
@@ -536,7 +538,7 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
 
   @media (prefers-reduced-motion: reduce) {
     .skeleton-linea,
-    .skeleton-foto, .skeleton-cta, .skeleton-avatar {
+    .skeleton-foto, .skeleton-cta, .skeleton-avatar, .skeleton-caja {
       animation: none;
       background: rgba(15, 23, 42, 0.08);
     }
@@ -740,10 +742,22 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
      solo cambia el fondo. El texto sigue blanco. */
   .grilla-badge.badgeNuevo { background: #16a34a !important; }
 
+  /* R200 · BADGE DE VENTA EN EL CUERPO (NUEVO/USADO, por
+     idBadge): la letra, fondo, borde y radio mandan las
+     maestras .badgeVentaNuevo/.badgeVentaUsado del Core;
+     aquí solo el asiento — bajo el título, sobre el precio
+     — y el ícono (12px, hereda el color de la letra). */
+  .grilla-badge-venta { display: inline-flex; align-items: center; gap: 5px; margin: 0 10px 8px; align-self: flex-start; }
+  .grilla-badge-venta .grilla-badge-glifo { width: 12px; height: 12px; display: block; }
+  .grilla-badge-venta .grilla-badge-glifo svg { width: 100%; height: 100%; display: block; }
+
   /* TÍTULO · la letra la manda la maestra .textoPrimario (en el
-     HTML); aquí solo el carril: altura fija de 2 líneas
-     (2 × 14px × 1.6). */
-  .grilla-item .grilla-titulo { height: 45px; padding: 8px 10px 0; }
+     HTML); aquí solo el carril: altura fija de 2 líneas.
+     R200 · carril HONESTO: 8px de entrada + 2 × 14px × 1.6
+     (52.8 ≈ 53px). Los 45px anteriores dejaban 37px útiles para
+     44.8px de texto: la segunda línea desbordaba el carril y
+     pisaba lo que sigue (se veía con el badge de venta debajo). */
+  .grilla-item .grilla-titulo { height: 53px; padding: 8px 10px 0; }
 
   /* SLOT · precio → fecha → "A consultar" · anclado al pie con
      margin-top:auto: card alta o corta, el slot siempre abajo. */

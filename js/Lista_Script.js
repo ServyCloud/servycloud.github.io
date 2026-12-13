@@ -55,7 +55,7 @@ RESPONSABILIDAD: window.Lista — la fábrica de la vidriera de items
                  puertas clásicas (abrirDetalle, cerrarDetalle,
                  partner, seleccionar, getModo, getPostActivo)
                  delegan ahí.
-VERSIÓN:         2.36
+VERSIÓN:         2.37
 DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
                  Global_Script.html (postBackend),
                  Core_Swipe_Script.html (window.SwipeChips · carril),
@@ -297,12 +297,15 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
       } else {
         html += '<span class="grilla-inicial">' + escapeHtml(inicial) + '</span>';
       }
-      if (badge && badge.titulo) {
-        /* la clase la elige el titulo de la BD (BADGEJSON):
-           «Usado» viste la píldora blanca .badgeUsado; cualquier
-           otro título (Nuevo, Popular, Promoción, Último,
-           Próximamente…) viste la verde .badgeNuevo de la grilla.
-           El texto SIEMPRE es el que llega de la BD. */
+      /* R200 · el badge de VENTA (NUEVO/USADO, por idBadge) ya
+         NO va sobre la foto: baja al cuerpo de la card, entre el
+         título y el precio, con las maestras .badgeVentaNuevo/
+         .badgeVentaUsado, ícono y texto completo «Artículo …».
+         Los OTROS badges (Popular, Promoción, Último,
+         Próximamente) SIGUEN TAL CUAL: overlay sobre la foto con
+         .badgeNuevo/.badgeUsado (el verde de la grilla intacto). */
+      var esVentaArticulo = !!(badge && (badge.idBadge === 'nu' || badge.idBadge === 'us'));
+      if (badge && badge.titulo && !esVentaArticulo) {
         var claseBadge = String(badge.titulo).trim().toLowerCase() === 'usado'
           ? 'badgeUsado'
           : 'badgeNuevo';
@@ -310,6 +313,13 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
       }
       html += '</span>';
       html += '<span class="grilla-titulo textoPrimario">' + escapeHtml(titulo) + '</span>';
+      if (esVentaArticulo && badge.titulo) {
+        var esUsadoCard = badge.idBadge === 'us';
+        html += '<span class="grilla-badge-venta ' + (esUsadoCard ? 'badgeVentaUsado' : 'badgeVentaNuevo') + '">' +
+                  '<span class="grilla-badge-glifo" data-glifo="' + (esUsadoCard ? 'reloj' : 'estrella') + '" aria-hidden="true"></span>' +
+                  'Artículo ' + escapeHtml(badge.titulo) +
+                '</span>';
+      }
       html += slotPrecioFecha(post);
 
       btn.innerHTML = html;
