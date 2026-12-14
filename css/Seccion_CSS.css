@@ -10,7 +10,7 @@ RESPONSABILIDAD: Estilos del lienzo del post: título encima, hero
                  los puntos del carrusel y la infraestructura de
                  sheets .mk-sheet-* (leída por el sheet de
                  descripción y por Pregunta).
-VERSIÓN:         2.13
+VERSIÓN:         2.14
 DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
                  Pregunta_CSS.html (reutiliza .mk-sheet-*)
 ════════════════════════════════════════════════════════════════════*/
@@ -409,8 +409,17 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
      R201 · SECCIÓN DE VENTA Y ACCIONES DEL LIENZO
      · ORDEN NUEVO (orden del dueño): título → precio → badge →
        fecha. La etiqueta de R200 ARRIBA del precio murió.
-     · CLÚSTER COMPACTO: 6px título→precio, 6px precio→badge,
-       8px badge→fecha (estaban muy despegados).
+     · CLÚSTER COMPACTO · R202 LO APRIETA COMO LA CARD (orden del
+       dueño: «como lo hiciste en la card de las ventas»): 2px
+       título→precio y 2px precio→badge de MARGEN, más el aire
+       invisible MUERTO: la maestra .precioPost trae line-height
+       1.3 a 36px (~5px de leading arriba y abajo del glifo).
+       Regla LOCAL en .lv-precio con line-height 1.1 — gana por
+       especificidad (0,2,0 vs 0,1,0), la maestra del Core queda
+       intocada (mismo patrón del 1.35 del título). Aire visual
+       final: ~6-7px título→precio y ~4px precio→borde del badge,
+       el mismo ritmo de la card (4px reales). 8px badge→fecha
+       quedan como R201.
      · .lv-etiqueta: la letra, fondo, borde y radio los mandan
        las maestras .badgeVentaNuevo/.badgeVentaUsado del Core;
        aquí solo el asiento y el ícono (12px, hereda el color).
@@ -435,9 +444,9 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
   .lienzo-venta .lv-etiqueta-fila { margin: 0 0 8px; }
   .lienzo-venta .lv-etiqueta-glifo { width: 12px; height: 12px; display: block; }
   .lienzo-venta .lv-etiqueta-glifo svg { width: 100%; height: 100%; display: block; }
-  .lienzo-venta .lv-precio { margin: 0 0 6px; }
+  .lienzo-venta .lv-precio { margin: 0 0 2px; line-height: 1.1 !important; }
 
-  .secciones-track .mk-titulo-post { margin: 0 var(--pad-lienzo, 16px) 6px; padding: 0; line-height: 1.35 !important; }
+  .secciones-track .mk-titulo-post { margin: 0 var(--pad-lienzo, 16px) 2px; padding: 0; line-height: 1.35 !important; }
 
   .mk-acciones { display: flex; gap: 12px; margin-top: 26px; }
   .mk-accion {

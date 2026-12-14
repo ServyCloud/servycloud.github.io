@@ -14,7 +14,7 @@ RESPONSABILIDAD: CSS del menú lista: botón volver, título de
                  .carril-items.en-grilla),
                  botón "Compartir lista" alineado a la derecha,
                  avisos y skeletons de lista y detalle.
-VERSIÓN:         2.25
+VERSIÓN:         2.26
 DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
                  Index.html (estructura), Promo_CSS.html (regla
                  .badge re-estilizada)
@@ -22,30 +22,39 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
 
 
   /* ============================================================
-     BOTÓN VOLVER
+     BOTÓN VOLVER · R202: el CÍRCULO MURIÓ (orden del dueño).
+     Queda el chevron solo, AGRANDADO (glifo 18px → 32px: sin el
+     aro se veía pequeño) y alineado a la izquierda con el
+     precio. GEOMETRÍA: la caja arranca en x=6 (padding 8px del
+     .filtros-wrap + margen -2px) y el glifo va pegado al borde
+     izquierdo de su caja (flex-start) — el ápice del chevron
+     cae en ~16px, la MISMA x del precio (--pad-lienzo; el glifo
+     trae ~10px de aire propio dentro del viewBox). El margen
+     derecho negativo absorbe el aire muerto del glifo: la
+     categoría queda PEGADA al chevron (~6px visibles). Sin
+     borde ni fondo: el botón es solo el glifo.
      ============================================================ */
   .btn-volver {
     flex: 0 0 auto;
-    width: 34px;
+    width: 32px;
     height: 34px;
     padding: 0;
-    margin-left: 10px;
-    margin-right: 10px;
-    border: 1.2px solid #475569;
-    border-radius: 50%;
+    margin-left: -2px;
+    margin-right: -8px;
+    border: none;
     background: transparent;
     color: #475569;
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     transition: opacity 0.15s ease;
   }
   .btn-volver:active { opacity: 0.5; }
   .btn-volver svg {
-    width: 18px;
-    height: 18px;
+    width: 32px;
+    height: 32px;
     fill: none;
     stroke: currentColor;
     stroke-width: 2.2;
@@ -84,12 +93,21 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
     display: none !important;
   }
 
+  /* R202 · el MENÚ GLOBAL no entra al lienzo del post (orden del
+     dueño): vive en la misma fila que volver/categoría y al abrir
+     el detalle se queda fuera — el post es una vista dedicada.
+     Va DENTRO del bloque de alternancia: gana por !important y por
+     orden de carga (Lista_CSS carga tras Chips_CSS, donde el
+     compartido re-fuerza .menu-global con display:flex — la regla
+     de compartir ya no le llega al post). En lista, sheets y resto
+     de superficies sigue apareciendo como siempre. */
   body.modo-detalle .filtros-fila,
   body.modo-detalle .filtros-fila-dos,
   body.modo-detalle .btn-compartir,
   body.modo-detalle .buscar-vacio,
   body.modo-detalle .titulo-header,
-  body.modo-detalle .promo-encabezado {
+  body.modo-detalle .promo-encabezado,
+  body.modo-detalle .menu-global {
     display: none !important;
   }
 
@@ -658,8 +676,10 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
     .lista-item .ver-detalles { font-size: 12px; }
     .lista-item .ver-glifo { width: 13px; height: 13px; }
     .lista-item .item-avatar { width: 44px; height: 44px; }
-    .btn-volver { width: 32px; height: 32px; margin-left: 8px; margin-right: 8px; }
-    .btn-volver svg { width: 16px; height: 16px; }
+    /* R202 · chevron sin círculo en pantallas cortas: mismo
+       criterio (caja en x=6, glifo pegado, ápice ~16px). */
+    .btn-volver { width: 28px; height: 32px; margin-left: -2px; margin-right: -7px; }
+    .btn-volver svg { width: 28px; height: 28px; }
     .titulo-categoria { font-size: 16px; }
 
     .skeleton-detalle { padding: 12px 0 40px; }
@@ -749,9 +769,12 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
      asiento — DEBAJO del precio, cerrando la card — y el ícono
      (12px, hereda el color de la letra). El -6px devora 6px del
      padding inferior del slot: 4px de aire entre precio y badge
-     (clúster compacto, orden del dueño). El borde izquierdo
-     queda a 10px: la MISMA x del título y del precio. */
-  .grilla-badge-venta { display: inline-flex; align-items: center; gap: 5px; margin: 0 10px 10px; align-self: flex-start; }
+     (clúster compacto, orden del dueño).
+     R202 · LATERAL 10px → 6px: el texto va MÁS PEGADO al borde
+     de la card (criterio Mercado Libre/Yummy, orden del dueño).
+     Los tres bordes izquierdos (título, precio, badge) siguen
+     en la MISMA x — ahora a 6px. */
+  .grilla-badge-venta { display: inline-flex; align-items: center; gap: 5px; margin: 0 6px 10px; align-self: flex-start; }
   .grilla-item .grilla-badge-venta { margin-top: -6px; }
   .grilla-badge-venta .grilla-badge-glifo { width: 12px; height: 12px; display: block; }
   .grilla-badge-venta .grilla-badge-glifo svg { width: 100%; height: 100%; display: block; }
@@ -763,13 +786,15 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
      del dueño). Selector compuesto: le gana a la maestra sin
      tocarla. Carril honesto recalculado: 8px de entrada +
      2 × 14px × 1.35 (37.8px) = 45.8 → 46px. */
-  .grilla-item .grilla-titulo { height: 46px; padding: 8px 10px 0; line-height: 1.35 !important; }
+  .grilla-item .grilla-titulo { height: 46px; padding: 8px 6px 0; line-height: 1.35 !important; }
 
   /* SLOT · precio → fecha → "A consultar" · anclado al pie con
-     margin-top:auto: card alta o corta, el slot siempre abajo. */
+     margin-top:auto: card alta o corta, el slot siempre abajo.
+     R202 · lateral 10px → 6px (pegado al borde, criterio
+     ML/Yummy). */
   .grilla-item .grilla-precio,
   .grilla-item .grilla-fecha,
-  .grilla-item .grilla-consulta { margin-top: auto; padding: 4px 10px 10px; }
+  .grilla-item .grilla-consulta { margin-top: auto; padding: 4px 6px 10px; }
 
   /* R199 · el precio ya NO lleva peso ni color locales: todo lo
      pinta la maestra .precio (Core_CSS, centralizada). El 600 del

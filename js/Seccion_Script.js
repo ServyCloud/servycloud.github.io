@@ -11,7 +11,7 @@ RESPONSABILIDAD: Módulo window.Secciones. Pinta el lienzo del post: título en 
                  partner, ubicación, Q&A, publicaciones relacionadas
                  (sección pintada), In Company y bloque asesor.
                  La sección Q&A la aporta window.Pregunta.
-VERSIÓN:         2.21
+VERSIÓN:         2.22
 DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
                  (SISTEMA, TABLAS), Iconos.html (pintarGlifos),
                  Seccion_Imagen_Script.html, Pregunta_Script.html
@@ -480,15 +480,28 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
        · Horarios    → SOLO si el post trae PLANJSON con datos
          (post.planJson, inyectado por el detalle). SIN ACCIÓN por
          ahora (orden del dueño).
-       · Promoción   → SOLO si el post trae promo PROPIA
-         (postJson.promocion o meta.promo). SIN ACCIÓN por ahora.
+       · Promoción   → SOLO si el POSTJSON trae el bloque
+         promocion CON DATOS (R202, orden del dueño): título,
+         descripción o idBadge con contenido real. El chequeo
+         viejo de R200 era solo «¿es un objeto?» — y el blob del
+         PostDetalle trae el bloque en TODOS los posts (plantilla
+         del editor, con strings vacíos), así que el botón salía
+         en todo. Un objeto vacío o con vacíos ya NO cuenta.
+         SIN ACCIÓN por ahora.
        Sin botones no hay fila.
        ============================================================ */
+    function promoConDatos(p) {
+      if (!p || typeof p !== 'object') return false;
+      return !!(String(p.titulo || '').trim() ||
+                String(p.descripcion || '').trim() ||
+                String(p.idBadge || '').trim());
+    }
     function buildAccionesLienzo(post, markdown) {
       var meta  = (post && post.postJson && post.postJson.meta) || {};
-      var promo = (post && post.postJson && post.postJson.promocion && typeof post.postJson.promocion === 'object')
+      var promoSrc = (post && post.postJson && post.postJson.promocion)
         ? post.postJson.promocion
-        : ((meta.promo && typeof meta.promo === 'object') ? meta.promo : null);
+        : (meta.promo || null);   /* carril legado meta.promo, misma regla */
+      var promo = promoConDatos(promoSrc) ? promoSrc : null;
       var plan  = (post && Array.isArray(post.planJson)) ? post.planJson : null;
 
       var botones = '';
