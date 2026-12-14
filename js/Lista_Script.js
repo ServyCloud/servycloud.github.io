@@ -264,6 +264,38 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
       return '<span class="grilla-consulta subtitulo">A consultar</span>';
     }
 
+    /* R203 · BADGE DE LA CARD por idBadge (una sola voz): la clase
+       maestra y su glifo los elige el ID DECLARADO (la misma regla
+       del post — Seccion no depende de Lista). En venta (chip 've')
+       el par nu/us lleva «Artículo » delante; en cualquier otro
+       chip la palabra muere (orden del dueño). Glifos: Popular =
+       estrella lineal (la sólida queda para likes y Ordenar),
+       Promoción = el MISMO glifo lineal del botón Promoción del
+       post, Último = el reloj lineal (el mismo de USADO),
+       Próximamente = calendario, NUEVO = badgeCheck, USADO = reloj. */
+    function claseGlifoDeBadge(idBadge) {
+      if (idBadge === 'po')   return { clase: 'badgePopular',      glifo: 'estrellaLineal' };
+      if (idBadge === 'promo') return { clase: 'badgePromocion',   glifo: 'promocion' };
+      if (idBadge === 'ul')   return { clase: 'badgeUltimo',       glifo: 'reloj' };
+      if (idBadge === 'pr')   return { clase: 'badgeProximamente', glifo: 'calendario' };
+      if (idBadge === 'nu')   return { clase: 'badgeVentaNuevo',   glifo: 'badgeCheck' };
+      if (idBadge === 'us')   return { clase: 'badgeVentaUsado',   glifo: 'reloj' };
+      return null;
+    }
+
+    function htmlBadgeCard(badge, esVentaChip) {
+      var cfg = claseGlifoDeBadge(badge.idBadge);
+      if (!cfg) return '';
+      var texto = (esVentaChip && (badge.idBadge === 'nu' || badge.idBadge === 'us'))
+        ? 'Artículo ' + badge.titulo
+        : badge.titulo;
+      var slot = esVentaChip ? 'grilla-badge-venta' : 'grilla-badge-card';
+      return '<span class="' + slot + ' ' + cfg.clase + '">' +
+               '<span class="grilla-badge-glifo" data-glifo="' + cfg.glifo + '" aria-hidden="true"></span>' +
+               escapeHtml(texto) +
+             '</span>';
+    }
+
     /* CARD DE LA GRILLA (patrón Mercado Libre): la CARD ENTERA
        es el botón. La imagen 1:1 se monta SIN src cuando la
        memoria de fotos está disponible (data-l2 guarda la URL y
@@ -271,11 +303,20 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
        páginas que nadie mira y cero recarga al volver. Con la
        foto en pantalla el skeleton individual se retira; si
        falla, cae a la inicial del título. Sin memoria
-       disponible: URL directa de siempre. Badge y título a 2
-       líneas con altura fija (los slots quedan alineados entre
-       cards). Sin likes ni "Ver publicación": la grilla invita
-       con el precio. */
-    function montarTarjetaGrilla(post) {
+       disponible: URL directa de siempre. Sin likes ni "Ver
+       publicación": la grilla invita con el precio.
+       R203 · TÍTULO en UNA línea con ellipsis (criterio ML/Yummy,
+       igual en lista). SIN IMAGEN → la IMAGEN POR DEFECTO del
+       Setup (la MISMA que pinta el post: imagenDefault de
+       SISTEMA.root.app) — la card nunca queda muda; sin default
+       configurado, la inicial de siempre. El BADGE (por idBadge)
+       NO va sobre la foto: cierra la card en el cuerpo. Y la
+       anatomía la manda el CHIP: Cursos ('cu', la misma clave del
+       filtro del perfil del vendedor) NO lleva slot de precio/
+       fecha (por ahora sin fecha) — título + QUIÉN DA EL CURSO
+       (maestra .cita, el mismo nombre del modo lista) + badge;
+       las demás cards: título + slot precio/fecha + badge. */
+    function montarTarjetaGrilla(post, idChip) {
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'grilla-item';
@@ -287,44 +328,43 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
       var badge   = badgeDePost(post);
       var titulo  = post.titulo || post.id;
       var inicial = String(titulo).charAt(0).toUpperCase() || 'S';
+      var esChipCurso = idChip === 'cu';   /* anatomía de curso */
+      var esChipVenta = idChip === 've';   /* «Artículo» solo en venta */
+      var nombreP = '';
+      var partner = buscarPartner(post.idPartner);
+      if (partner && partner.nombre) nombreP = String(partner.nombre).trim();
+
+      var imgDef = '';
+      try {
+        imgDef = String((window.SISTEMA && window.SISTEMA.root &&
+                         window.SISTEMA.root.app && window.SISTEMA.root.app.imagenDefault) || '').trim();
+      } catch (e) {}
 
       var html = '<span class="grilla-foto" aria-hidden="true">';
       html +=   '<span class="grilla-foto-skeleton"></span>';
-      if (post.imagen) {
-        html += conMemoria
+      var srcFoto = post.imagen || imgDef;
+      if (srcFoto) {
+        html += (conMemoria && post.imagen)
           ? '<img class="grilla-img" data-l2="' + escapeHtml(post.imagen) + '" alt="" decoding="async">'
-          : '<img class="grilla-img" src="' + escapeHtml(post.imagen) + '" alt="" loading="lazy" decoding="async">';
+          : '<img class="grilla-img" src="' + escapeHtml(srcFoto) + '" alt="" loading="lazy" decoding="async">';
       } else {
         html += '<span class="grilla-inicial">' + escapeHtml(inicial) + '</span>';
       }
-      /* R200/R201 · el badge de VENTA (NUEVO/USADO, por idBadge)
-         NO va sobre la foto: vive en el cuerpo de la card, ahora
-         DEBAJO DEL PRECIO cerrando la card (R201: antes iba entre
-         título y precio), con las maestras .badgeVentaNuevo/
-         .badgeVentaUsado, ícono y texto completo «Artículo …».
-         Los OTROS badges (Popular, Promoción, Último,
-         Próximamente) SIGUEN TAL CUAL: overlay sobre la foto con
-         .badgeNuevo/.badgeUsado (el verde de la grilla intacto). */
-      var esVentaArticulo = !!(badge && (badge.idBadge === 'nu' || badge.idBadge === 'us'));
-      if (badge && badge.titulo && !esVentaArticulo) {
-        var claseBadge = String(badge.titulo).trim().toLowerCase() === 'usado'
-          ? 'badgeUsado'
-          : 'badgeNuevo';
-        html += '<span class="grilla-badge ' + claseBadge + '">' + escapeHtml(badge.titulo) + '</span>';
-      }
       html += '</span>';
       html += '<span class="grilla-titulo textoPrimario">' + escapeHtml(titulo) + '</span>';
-      html += slotPrecioFecha(post);
-      /* R201 · el badge cierra la card DEBAJO del precio (orden
-         del dueño); el ícono del NUEVO es badgeCheck (lineal como
-         el reloj — la estrella sólida sigue para sus otros
-         consumidores: likes de la fila y sheet Ordenar). */
-      if (esVentaArticulo && badge.titulo) {
-        var esUsadoCard = badge.idBadge === 'us';
-        html += '<span class="grilla-badge-venta ' + (esUsadoCard ? 'badgeVentaUsado' : 'badgeVentaNuevo') + '">' +
-                  '<span class="grilla-badge-glifo" data-glifo="' + (esUsadoCard ? 'reloj' : 'badgeCheck') + '" aria-hidden="true"></span>' +
-                  'Artículo ' + escapeHtml(badge.titulo) +
-                '</span>';
+
+      if (esChipCurso) {
+        /* CURSOS · título + quién da el curso + badge; sin slot de
+           precio/fecha (orden del dueño: por ahora no muestra
+           fecha). La línea viste la maestra .cita (HTML). */
+        if (nombreP) {
+          html += '<span class="grilla-partner cita">' + escapeHtml(nombreP) + '</span>';
+        }
+      } else {
+        html += slotPrecioFecha(post);
+      }
+      if (badge && badge.titulo) {
+        html += htmlBadgeCard(badge, esChipVenta);
       }
 
       btn.innerHTML = html;
@@ -770,7 +810,7 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
           }
         }
 
-        frag.appendChild(esGrilla ? montarTarjetaGrilla(post) : montarItem(post));
+        frag.appendChild(esGrilla ? montarTarjetaGrilla(post, idChipPagina) : montarItem(post));
         renderizados.push(post);
       });
 

@@ -29,9 +29,10 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
      .filtros-wrap + margen -2px) y el glifo va pegado al borde
      izquierdo de su caja (flex-start) — el ápice del chevron
      cae en ~16px, la MISMA x del precio (--pad-lienzo; el glifo
-     trae ~10px de aire propio dentro del viewBox). El margen
-     derecho negativo absorbe el aire muerto del glifo: la
-     categoría queda PEGADA al chevron (~6px visibles). Sin
+     trae ~10px de aire propio dentro del viewBox). R203 · el
+     margen derecho negativo MURIÓ (orden del dueño: la letra
+     se veía MUY PEGADA al chevron): el aire muerto del glifo ya
+     no se absorbe y la categoría respira (~14px visibles). Sin
      borde ni fondo: el botón es solo el glifo.
      ============================================================ */
   .btn-volver {
@@ -40,7 +41,7 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
     height: 34px;
     padding: 0;
     margin-left: -2px;
-    margin-right: -8px;
+    margin-right: 0px;
     border: none;
     background: transparent;
     color: #475569;
@@ -65,18 +66,18 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
 
   /* ============================================================
      TÍTULO DE CATEGORÍA
+     R203 · tipografía 100% maestra: la clase .subtitulo del HTML
+     manda (Core_CSS, !important) — aquí SOLO queda el carril y el
+     recorte. Los valores locales que había (17px/600/lh 1.1/color)
+     estaban MUERTOS (la maestra los ganaba por !important) y se
+     quitan para que «la tipografía centralizada exacta .subtitulo»
+     sea literal: una sola voz, cero reglas locales compitiendo.
      ============================================================ */
   .titulo-categoria {
     flex: 1 1 auto;
     min-width: 0;
     padding: 0;
     font-family: inherit;
-    font-size: 17px;
-    font-weight: 600;
-    line-height: 1.1;
-    letter-spacing: -0.01em;
-    color: #1f2937;
-    text-align: left;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -93,21 +94,23 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
     display: none !important;
   }
 
-  /* R202 · el MENÚ GLOBAL no entra al lienzo del post (orden del
-     dueño): vive en la misma fila que volver/categoría y al abrir
-     el detalle se queda fuera — el post es una vista dedicada.
-     Va DENTRO del bloque de alternancia: gana por !important y por
-     orden de carga (Lista_CSS carga tras Chips_CSS, donde el
-     compartido re-fuerza .menu-global con display:flex — la regla
-     de compartir ya no le llega al post). En lista, sheets y resto
-     de superficies sigue apareciendo como siempre. */
+  /* R202 → R203 · el MENÚ GLOBAL nace OCULTO (orden del dueño):
+     su función solo vive en la PANTALLA PRINCIPAL — la home de la
+     app y la LISTA COMPARTIDA (que también es home). Se invierte
+     la lógica del R202 (que solo lo sacaba del post): ahora se
+     oculta en TODO lo que no sea modo lista (post, perfil del
+     vendedor y cualquier pantalla futura nace sin menú) y en modo
+     lista aparece como siempre. El re-fuerzo .compartida de
+     Chips_CSS sigue consistente: compartida ES modo lista. */
   body.modo-detalle .filtros-fila,
   body.modo-detalle .filtros-fila-dos,
   body.modo-detalle .btn-compartir,
   body.modo-detalle .buscar-vacio,
   body.modo-detalle .titulo-header,
-  body.modo-detalle .promo-encabezado,
-  body.modo-detalle .menu-global {
+  body.modo-detalle .promo-encabezado {
+    display: none !important;
+  }
+  body:not(.modo-lista) .menu-global {
     display: none !important;
   }
 
@@ -370,14 +373,18 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
   }
 
   /* Título del item · R77: la voz la pone la maestra .subtitulo
-     (Core_CSS); aquí solo el recorte a 2 líneas y el carril. */
+     (Core_CSS); aquí solo el carril.
+     R203 · UNA LÍNEA con ellipsis (orden del dueño, criterio
+     ML/Yummy): el clamp de 2 líneas murió — el título vive en su
+     primera fila y se recorta con «…» antes del desborde, igual
+     que las cards de la grilla. */
   .lista-item .subtitulo {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    display: block;
     flex: 1;
     min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   /* ============================================================
@@ -677,10 +684,13 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
     .lista-item .ver-glifo { width: 13px; height: 13px; }
     .lista-item .item-avatar { width: 44px; height: 44px; }
     /* R202 · chevron sin círculo en pantallas cortas: mismo
-       criterio (caja en x=6, glifo pegado, ápice ~16px). */
-    .btn-volver { width: 28px; height: 32px; margin-left: -2px; margin-right: -7px; }
+       criterio (caja en x=6, glifo pegado, ápice ~16px).
+       R203 · margen -7px MURIÓ con el -8px del ancho completo:
+       el aire muerto del glifo ya no se absorbe. La regla de
+       16px del título también murió: la maestra .subtitulo manda
+       en todos los anchos. */
+    .btn-volver { width: 28px; height: 32px; margin-left: -2px; margin-right: 0px; }
     .btn-volver svg { width: 28px; height: 28px; }
-    .titulo-categoria { font-size: 16px; }
 
     .skeleton-detalle { padding: 12px 0 40px; }
 
@@ -711,7 +721,7 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
   }
   .grilla-item {
     display: flex; flex-direction: column; padding: 0;
-    border: 1px solid #eef2f7; border-radius: 14px; background: #ffffff;
+    border: 1px solid #eef2f7; border-radius: 12px; background: #ffffff;
     overflow: hidden; font-family: inherit; text-align: left; cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     transition: transform 0.12s ease;
@@ -742,26 +752,14 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
      misma de Ciudad y Ordenar; .badgeUsado es la blanca de
      «Usado»); aquí queda SOLO el estado: posición sobre la
      foto y sombra. */
-  .grilla-badge {
-    position: absolute; top: 8px; left: 8px;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
-  }
-
-  /* VERDE de la grilla (R148 · orden del dueño): el naranja de
-     la maestra se perdía sobre fotos cálidas (naranja sobre
-     naranja). SELECTOR COMPUESTO (HOTFIX 1, sin espacio): el
-     badge pinta las DOS clases sobre el MISMO span
-     (class="grilla-badge badgeNuevo" en montarTarjetaGrilla),
-     así que el descendente .grilla-badge .badgeNuevo de la
-     primera versión nunca matcheaba (exige .badgeNuevo DENTRO
-     de otro .grilla-badge) y la píldora seguía naranja. El
-     compuesto sube la especificidad sobre .badgeNuevo (0,2,0
-     vs 0,1,0) y pinta el VERDE #16a34a SOLO en el overlay de
-     la grilla — la maestra del Core sigue naranja para el resto
-     de superficies (las píldoras «Activo» de los sheets Ciudad
-     y Ordenar no se enteran). Letra, forma y altura intactas:
-     solo cambia el fondo. El texto sigue blanco. */
-  .grilla-badge.badgeNuevo { background: #16a34a !important; }
+  /* R203 · EL BADGE NO VA SOBRE LA FOTO (orden del dueño, verificado
+     en R203: ninguna card de ningún chip debe llevar badge en la
+     imagen). El overlay .grilla-badge sobre la foto (position
+     absolute + su verde local) MURIÓ: TODOS los badges viven en el
+     cuerpo de la card — la venta con «Artículo …» debajo del precio
+     (.grilla-badge-venta) y los demás (.grilla-badge-card) con las
+     maestras del Core (.badgePopular/.badgePromocion/.badgeUltimo/
+     .badgeProximamente) en su slot del cuerpo. */
 
   /* R201 · BADGE DE VENTA EN EL CUERPO (NUEVO/USADO, por
      idBadge): la letra, fondo, borde y radio mandan las maestras
@@ -774,19 +772,51 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
      de la card (criterio Mercado Libre/Yummy, orden del dueño).
      Los tres bordes izquierdos (título, precio, badge) siguen
      en la MISMA x — ahora a 6px. */
-  .grilla-badge-venta { display: inline-flex; align-items: center; gap: 5px; margin: 0 6px 10px; align-self: flex-start; }
-  .grilla-item .grilla-badge-venta { margin-top: -6px; }
-  .grilla-badge-venta .grilla-badge-glifo { width: 12px; height: 12px; display: block; }
-  .grilla-badge-venta .grilla-badge-glifo svg { width: 100%; height: 100%; display: block; }
+  /* R201/R203 · BADGE EN EL CUERPO DE LA CARD (por idBadge): la
+     letra, fondo, borde y radio mandan las maestras del Core
+     (.badgeVentaNuevo/.badgeVentaUsado en venta;
+     .badgePopular/.badgePromocion/.badgeUltimo/.badgeProximamente
+     en los demás); aquí solo el asiento — DEBAJO del precio (venta)
+     o DEBAJO de la línea de quién da el curso (cursos), cerrando la
+     card — y el ícono (12px, hereda el color de la letra).
+     .grilla-badge-venta = slot de la venta; .grilla-badge-card =
+     MISMO slot para los otros badges (Popular, Promoción, Último,
+     Próximamente y el par nu/us fuera de venta, que pierde la
+     palabra «Artículo»). El -6px devora 6px del padding del slot:
+     4px de aire entre precio y badge (clúster compacto).
+     R202 · LATERAL 10px → 6px: el texto va MÁS PEGADO al borde
+     de la card (criterio Mercado Libre/Yummy). Los bordes
+     izquierdos (título, precio, badge) siguen en la MISMA x. */
+  .grilla-badge-venta,
+  .grilla-badge-card { display: inline-flex; align-items: center; gap: 5px; margin: 0 6px 10px; align-self: flex-start; }
+  .grilla-item .grilla-badge-venta,
+  .grilla-item .grilla-badge-card { margin-top: -6px; }
+  .grilla-badge-venta .grilla-badge-glifo,
+  .grilla-badge-card .grilla-badge-glifo { width: 12px; height: 12px; display: block; }
+  .grilla-badge-venta .grilla-badge-glifo svg,
+  .grilla-badge-card .grilla-badge-glifo svg { width: 100%; height: 100%; display: block; }
+
+  /* R203 · QUIÉN DA EL CURSO (card de la grilla de Cursos): la
+     letra la manda la maestra .cita del Core (en el HTML); aquí
+     solo el carril: 4px arriba, lateral 6px (MISMA x del título),
+     una línea con ellipsis — igual recorte que el título. Los
+     10px de abajo son el mismo colchón del slot: el badge que
+     cierra la card entra con -6px y deja 4px de aire. */
+  .grilla-item .grilla-partner {
+    display: block;
+    padding: 4px 6px 10px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
 
   /* TÍTULO · la letra la manda la maestra .textoPrimario (en el
-     HTML); aquí el carril y el interlineado.
-     R201 · INTERLINEADO COMPACTO: 1.35 local (la maestra trae
-     1.6): las dos líneas del título estaban muy despegadas (orden
-     del dueño). Selector compuesto: le gana a la maestra sin
-     tocarla. Carril honesto recalculado: 8px de entrada +
-     2 × 14px × 1.35 (37.8px) = 45.8 → 46px. */
-  .grilla-item .grilla-titulo { height: 46px; padding: 8px 6px 0; line-height: 1.35 !important; }
+     HTML); aquí el carril.
+     R203 · UNA LÍNEA con ellipsis (orden del dueño, criterio
+     ML/Yummy que vimos en sus listas): el título ya NO desborda a
+     la segunda fila ni reserva 46px — la primera fila se recorta
+     con «…» antes del desborde. Misma técnica en la card de lista
+     (ver .lista-item .subtitulo). La altura la da la propia línea
+     (8px de entrada + 1 × 14px × 1.35). */
+  .grilla-item .grilla-titulo { padding: 8px 6px 0; line-height: 1.35 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* SLOT · precio → fecha → "A consultar" · anclado al pie con
      margin-top:auto: card alta o corta, el slot siempre abajo.
@@ -822,16 +852,17 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
   }
   .grilla-item .grilla-fecha .grilla-fecha-glifo svg { width: 100%; height: 100%; display: block; }
 
-  /* A CONSULTAR · el slot nunca queda mudo: MISMA letra única
-     (.subtitulo en el HTML) y MISMO color oficial — una sola
-     voz en todas las cards. */
+  /* A CONSULTAR · R203: sin color propio — el naranja-rojo que
+     llevaba (`--color-primario`) murió (orden del dueño: el rojo
+     «no se ve bien»). La letra la pinta la maestra .subtitulo que
+     ya viaja en el HTML (tinta #1f2937), el peso 600 se queda. */
   .grilla-item .grilla-consulta {
-    color: var(--color-primario, #EA580C) !important;
+    font-weight: 600 !important;
   }
 
   @media (max-width: 360px) {
     .carril-items.en-grilla { gap: 10px 8px; padding: 10px 12px 20px; }
-    .grilla-item { border-radius: 12px; }
+    .grilla-item { border-radius: 10px; }
   }
 
   @media (prefers-reduced-motion: reduce) {

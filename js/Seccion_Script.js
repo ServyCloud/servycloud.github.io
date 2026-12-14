@@ -364,6 +364,41 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
       return null;
     }
 
+    /* R203 · CHIP:CATEGORÍA DEL LIENZO — «Servicios: Piñata».
+       Los nombres viven en SISTEMA (chips y grupos del Setup),
+       replicados aquí por la regla «Seccion no depende de Lista»
+       (los mismos que usaba el header del detalle). El chip y el
+       grupo viajan en el catálogo: la línea pinta al instante.
+       Los dos puntos van PEGADOS a la palabra de la izquierda
+       (gramática del dueño). */
+    function categoriaDePost(post) {
+      if (!post) return '';
+      var chips  = post.idChips || [];
+      var grupos = post.idGrupo || [];
+      if (!chips.length || !grupos.length) return '';
+
+      var chipsSistema = (window.SISTEMA && window.SISTEMA.chips) || [];
+      var chipStr = '';
+      for (var i = 0; i < chipsSistema.length; i++) {
+        if (chipsSistema[i] && chipsSistema[i].idChip === chips[0]) {
+          chipStr = chipsSistema[i].titulo || '';
+          break;
+        }
+      }
+
+      var gruposSistema = (window.SISTEMA && window.SISTEMA.grupoJson) || [];
+      var grupoStr = '';
+      for (var j = 0; j < gruposSistema.length; j++) {
+        if (gruposSistema[j] && gruposSistema[j].idGrupo === grupos[0]) {
+          grupoStr = gruposSistema[j].titulo || '';
+          break;
+        }
+      }
+
+      if (chipStr && grupoStr) return chipStr + ': ' + grupoStr;
+      return chipStr || grupoStr || '';
+    }
+
     /* R200 · ETIQUETA DE VENTA («Artículo NUEVO/USADO») — SOLO
        posts de venta con badge 'nu' o 'us'. La clase la elige el
        ID DECLARADO (idBadge), NUNCA el texto: 'us' viste
@@ -435,24 +470,30 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
       var pj   = post.postJson || {};
       var meta = pj.meta || {};
       var imagenes = Array.isArray(meta.imagenes) ? meta.imagenes : [];
-      /* R186 · el título del lienzo es el MISMO que pinta la card
-         de la grilla para ese post (el horneado del índice:
-         meta.tituloPost || id). Si el postJson servido no trae
-         meta.tituloPost — memoria vieja del teléfono, caché del
-         servidor o celda sin mudar — el lienzo NO queda mudo:
-         cae al mismo título que ya se ve en la lista. Con datos
-         sanos ambos son el mismo texto. */
-      var titulo   = String(meta.tituloPost || post.titulo || '').trim();
+      /* R203 · INTERCAMBIO (orden del dueño): el TÍTULO del post
+         subió al HEADER (lo pinta Lista_Detallle junto al chevron,
+         con la maestra .subtitulo). DEBAJO DE LA IMAGEN va el CHIP
+         y la CATEGORÍA — «Servicios: Piñata», con los dos puntos
+         PEGADOS a la palabra de la izquierda (gramática del
+         dueño; el « : » suelto que había en el header murió con el
+         intercambio) — vistiendo la maestra .textoPrimario tal
+         cual, la misma letra del título de la card. La categoría
+         es el primer GRUPO del post; chip y grupo viajan en el
+         catálogo, así que la línea pinta AL INSTANTE (skeleton
+         incluido), sin esperar el detalle. El título largo del
+         post sigue vivo donde su texto importa: el sheet de la
+         descripción completa. */
+      var categoria = categoriaDePost(post);
       var markdown = String(meta.markdown  || '').trim();
       var html = '';
 
       var hero = _buildHero(imagenes);
-      /* R200 · la caja de imagen PRIMERO (full-bleed 1:1, R199)
-         y el título DEBAJO, vistiendo la maestra .textoPrimario
-         tal cual — la misma letra del título de la card (orden
-         del dueño: nada mezclado con otra tipografía). */
+      /* R200/R203 · la caja de imagen PRIMERO (full-bleed 1:1,
+         R199) y el chip:categoría DEBAJO, vistiendo la maestra
+         .textoPrimario tal cual — nada mezclado con otra
+         tipografía. */
       if (hero) { html += '<div class="app-hero-wrap">' + hero + '</div>'; }
-      if (titulo) { html += '<h1 class="mk-titulo-post textoPrimario">' + escapeHtml(titulo) + '</h1>'; }
+      if (categoria) { html += '<h1 class="mk-titulo-post textoPrimario">' + escapeHtml(categoria) + '</h1>'; }
       html += '<div class="mk-info">';
       /* R142/R200 · la venta del post (etiqueta, precio y/o fecha
          es-VE) vive debajo del título. */

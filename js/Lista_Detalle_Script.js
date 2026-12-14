@@ -58,30 +58,12 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
       return null;
     }
 
-    function nombreChip(idChip) {
-      if (!idChip) return '';
-      var chips = (window.SISTEMA && window.SISTEMA.chips) || [];
-      for (var i = 0; i < chips.length; i++) {
-        if (chips[i].idChip === idChip) return chips[i].titulo || '';
-      }
-      return '';
-    }
-
-    function nombreGrupo(idGrupo) {
-      if (!idGrupo) return '';
-      var grupos = (window.SISTEMA && window.SISTEMA.grupoJson) || [];
-      for (var i = 0; i < grupos.length; i++) {
-        if (grupos[i].idGrupo === idGrupo) return grupos[i].titulo || '';
-      }
-      return '';
-    }
-
-    /* Título del PRIMER grupo del post ('' si no tiene). */
-    function tituloGrupoDe(post) {
-      var grupos = post && post.idGrupo;
-      if (!grupos || !grupos.length) return '';
-      return nombreGrupo(grupos[0]);
-    }
+    /* R203 · nombreChip/nombreGrupo/tituloGrupoDe MURIERON aquí:
+       el header ya no nombra «chip : categoría» (ese texto bajó a
+       la imagen del post, donde Seccion_Script lo pinta con sus
+       PROPIAS búsquedas en SISTEMA — regla «Seccion no depende de
+       Lista»). Lista_Script conserva las SUYAS (orden y grupos de
+       la lista). */
 
     /* ============================================================
        Modo pantalla (lista ↔ detalle ↔ partner)
@@ -150,27 +132,25 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
     }
 
     /* ============================================================
-       Título del header en modo detalle — el chip visible en
-       pantalla manda (Chips.getChipActivo).
+       R203 · INTERCAMBIO EN EL HEADER (orden del dueño): a la
+       derecha del chevron va el TÍTULO DEL POST — con la
+       tipografía que ya hereda el elemento (.subtitulo, maestra
+       del Core) y una sola línea con ellipsis (el CSS lo hace).
+       El «chip : categoría» que vivía aquí BAJÓ a la imagen del
+       post (Seccion_Script lo pinta bajo el héroe con sus dos
+       puntos pegados a la palabra de la izquierda).
+       DATO: el título largo del post vive en el detalle
+       (meta.tituloPost); el catálogo trae el corto (post.titulo).
+       La misma cadena de respaldo del lienzo (meta.tituloPost ||
+       post.titulo): si el postJson ya viaja en memoria (precarga)
+       el header sale CON EL TÍTULO LARGO al instante; si no, sale
+       con el corto del catálogo y SUBE AL LARGO cuando llega el
+       detalle (el .then de PostFull lo repinta).
        ============================================================ */
-    function tituloHeaderDetalle(post) {
+    function tituloHeaderPost(post) {
       if (!post) return '';
-
-      var chipActivo = (window.Chips &&
-                        typeof window.Chips.getChipActivo === 'function')
-        ? window.Chips.getChipActivo() : null;
-
-      var chipsPost = post.idChips || [];
-      var chipParaMostrar = (chipActivo && chipsPost.indexOf(chipActivo) !== -1)
-        ? chipActivo
-        : (chipsPost[0] || null);
-
-      var chipStr  = nombreChip(chipParaMostrar);
-      var grupos   = post.idGrupo || [];
-      var grupoStr = grupos.length ? nombreGrupo(grupos[0]) : '';
-
-      if (chipStr && grupoStr) return chipStr + ' : ' + grupoStr;
-      return chipStr || grupoStr || '';
+      var meta = (post.postJson && post.postJson.meta) || null;
+      return String((meta && meta.tituloPost) || post.titulo || '').trim();
     }
 
     /* ============================================================
@@ -211,7 +191,7 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
 
       var tituloCat = document.getElementById('tituloCategoria');
       if (tituloCat) {
-        tituloCat.textContent = tituloHeaderDetalle(post);
+        tituloCat.textContent = tituloHeaderPost(post);
         tituloCat.hidden = false;
       }
 
@@ -257,6 +237,16 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
           post.postJson = det.postJson || {};
           post.planJson = det.planJson || null;
           post.preguntas = det.preguntas || null;
+
+          /* R203 · el título del header SUBE AL LARGO (meta.
+             tituloPost) en cuanto llega el detalle — el corto del
+             catálogo lo sostuvo durante el skeleton. Si ya eran el
+             mismo texto (precarga/memoria), repintar es inocuo.
+             Solo si el usuario sigue dentro de ESTE detalle. */
+          var tituloCat = document.getElementById('tituloCategoria');
+          if (tituloCat && modo === 'detalle') {
+            tituloCat.textContent = tituloHeaderPost(post);
+          }
 
           postActivoId = idPost;
           emitirCambio(post);
@@ -347,12 +337,12 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
 
       var post = postActivoId ? buscarPost(postActivoId) : null;
 
-      var tituloCat = document.getElementById('tituloCategoria');
-      if (tituloCat) {
-        var t = tituloHeaderDetalle(post);
-        tituloCat.textContent = t;
-        tituloCat.hidden = !t;
-      }
+        var tituloCat = document.getElementById('tituloCategoria');
+        if (tituloCat) {
+          var t = tituloHeaderPost(post);
+          tituloCat.textContent = t;
+          tituloCat.hidden = !t;
+        }
 
       setModo('detalle');
 
