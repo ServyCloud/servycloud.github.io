@@ -353,6 +353,16 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
      el settle (regreso o cierre) igual que en los sheets global
      y de reserva. */
   .mk-sheet.sin-transicion { transition: none; }
+  /* R204 · ALTURA ABRAZADA (opción B del dueño): el sheet de
+     horarios no abre al 90% con media pantalla vacía — crece
+     hasta abrazar su contenido y se detiene en el 90%. El content
+     pasa de flex:1 (con basis 0 colapsaría bajo height:auto) a
+     basis auto para medir lo que ocupa; el max-height del sheet
+     sigue mandando: si un día la lista desborda, el shrink y el
+     scroll del content lo resuelven. La descripción quita la
+     clase al abrir (su altura es la de siempre). */
+  .mk-sheet.ajustada { height: auto; max-height: 90%; }
+  .mk-sheet.ajustada .mk-sheet-content { flex: 0 1 auto; }
   /* R136 · la franja superior es ZONA DE ARRASTRE (misma
      gramática del .sheet-handle-area del menú global): cursor de
      agarre y touch-action none para que el gesto sea SIEMPRE del
@@ -382,6 +392,40 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
     opacity: 1; transition: opacity 0.25s ease;
   }
   .mk-sheet-fade.fin { opacity: 0; }
+
+  /* ============================================================
+     R204 · TICKETS DE HORARIOS DISPONIBLES (contenido del sheet —
+     reuso total de la infra .mk-sheet-* de arriba, cero CSS de
+     sheet nuevo). Voz del dueño: días .textoPrimario, horario
+     .textoSecundario, número .precio (18px/600/tinta — la MISMA
+     voz numérica del precio de la card) y label .cita con el
+     CUPOS escrito ya en mayúsculas por texto (tinta, no gris: la
+     nota que el dueño aprobó). Card blanca borde #eef2f7 radio
+     12px (los tokens de la grilla), sin sombra: las cards de la
+     app viven de borde. Urgencia cupo 1 exacto: rojo del sistema
+     #dc2626 (el de .badgeUltimo) + borde #fecaca — un solo rojo
+     en toda la app. Filas informativas: sin hover, sin cursor,
+     sin estados de toque.
+     ============================================================ */
+  .horarios-titulo { margin: 4px 0 16px; }
+  .horarios-lista { display: flex; flex-direction: column; gap: 12px; }
+  .horarios-ticket {
+    display: flex; align-items: stretch; background: #ffffff;
+    border: 1px solid #eef2f7; border-radius: 12px;
+  }
+  .horarios-ticket.urgente { border-color: #fecaca; }
+  .horarios-info {
+    flex: 1 1 auto; min-width: 0; padding: 14px 8px 14px 16px;
+    display: flex; flex-direction: column; justify-content: center; gap: 4px;
+  }
+  .horarios-cupo {
+    flex: 0 0 auto; padding: 14px 16px 14px 8px;
+    display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 3px;
+  }
+  /* Los maestros .precio y .cita pintan tinta con !important: la
+     urgencia los supera con especificidad + !important propio. */
+  .horarios-ticket.urgente .horarios-numero,
+  .horarios-ticket.urgente .horarios-label { color: #dc2626 !important; }
 
   /* ============================================================
      R142 · VENTA EN EL LIENZO · debajo del título

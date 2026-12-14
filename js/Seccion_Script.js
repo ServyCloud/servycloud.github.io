@@ -518,9 +518,11 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
        · Descripción → abre el sheet de la descripción completa
          (abrirSheetDesc): SOLO si el post trae markdown, igual
          que el enlace «Ver descripción completa» que reemplaza.
-       · Horarios    → SOLO si el post trae PLANJSON con datos
-         (post.planJson, inyectado por el detalle). SIN ACCIÓN por
-         ahora (orden del dueño).
+       · Horarios    → abre el sheet de HORARIOS DISPONIBLES
+         (abrirSheetHorarios, R204): SOLO si el post trae
+         PLANJSON con al menos una fila de cupos > 0. Filas en
+         cero quedan fuera del sheet (el título dice
+         «disponibles») y un plan todo en cero ni crea el botón.
        · Promoción   → SOLO si el POSTJSON trae el bloque
          promocion CON DATOS (R202, orden del dueño): título,
          descripción o idBadge con contenido real. El chequeo
@@ -543,7 +545,7 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
         ? post.postJson.promocion
         : (meta.promo || null);   /* carril legado meta.promo, misma regla */
       var promo = promoConDatos(promoSrc) ? promoSrc : null;
-      var plan  = (post && Array.isArray(post.planJson)) ? post.planJson : null;
+      var plan  = (post && Array.isArray(post.planJson)) ? planConCupos(post.planJson) : null;
 
       var botones = '';
       if (markdown) {
@@ -803,6 +805,19 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
     var DESC_UMBRAL_VELOCIDAD = 0.5;
     var DESC_UMBRAL_DRAG      = 6;
 
+    /* R204 · REVISIÓN DE OVERLAYS del sheet del post, compartida
+       por descripción y horarios: el fade se retira (.fin) al
+       llegar al final del scroll — o de una vez si el contenido
+       no desborda, caso de una lista corta de horarios — y el
+       volver-arriba aparece pasado ~120px. 0 llamadas a la BD. */
+    function revisarOverlaysSheetPost(content) {
+      var fade = document.getElementById('postDescSheetFade');
+      var top  = document.getElementById('postDescSheetTop');
+      var alFinal = (content.scrollTop + content.clientHeight) >= (content.scrollHeight - 4);
+      if (fade) fade.classList.toggle('fin', alFinal);
+      if (top)  top.classList.toggle('visible', content.scrollTop > 120);
+    }
+
     function _construirDescSheet() {
       if (descSheetRoot) return descSheetRoot;
       var area = document.querySelector('.area-contenido') || document.body;
@@ -846,6 +861,10 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
       var titulo = String(meta.tituloPost || postActivo.titulo || '').trim(); var markdown = String(meta.markdown || '').trim();
       if (!markdown) return;
       var content = root.querySelector('#postDescSheetContent');
+      /* R204 · la descripción vuelve a su altura de siempre (90%):
+         el modificador .ajustada es exclusivo del sheet horarios. */
+      var sheetEl = root.querySelector('#postDescSheet');
+      if (sheetEl) sheetEl.classList.remove('ajustada');
       var html = ''; if (titulo) html += '<h2 class="tituloPost" style="margin-bottom:16px;">' + escapeHtml(titulo) + '</h2>';
       html += '<div class="textoPrimario">' + _renderMarkdown(markdown, meta) + '</div>';
       content.innerHTML = html;
@@ -868,13 +887,10 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
          R95: el MISMO scroll del content maneja el volver-arriba
          (aparece pasados ~120px, desaparece al llegar arriba).
          Ambos son overlays locales: 0 llamadas a la BD. */
-      function revisarOverlaysDesc() {
-        var fade = document.getElementById('postDescSheetFade');
-        var top  = document.getElementById('postDescSheetTop');
-        var alFinal = (content.scrollTop + content.clientHeight) >= (content.scrollHeight - 4);
-        if (fade) fade.classList.toggle('fin', alFinal);
-        if (top)  top.classList.toggle('visible', content.scrollTop > 120);
-      }
+      /* R204 · la lógica vive FUERA (revisarOverlaysSheetPost, la
+         usa también el sheet de horarios): el wrapper solo fija
+         el content de este sheet. */
+      function revisarOverlaysDesc() { revisarOverlaysSheetPost(content); }
       if (!descFadeEnganchado) {
         descFadeEnganchado = true;
         root.querySelector('#postDescSheetTop').addEventListener('click', function () {
@@ -901,6 +917,79 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
         descSheet.style.transform = '';
       }
       descLimpiarListenersDrag();
+    }
+
+    /* ============================================================
+       R204 · HORARIOS DISPONIBLES — REUSO DEL SHEET DE DESCRIPCIÓN
+       Orden del dueño: «si reutilizamos el sheet de descripción
+       para mostrar los horarios disponibles sería genial, así no
+       creamos código nuevo». Mismo root, mismo drag (R136), mismo
+       fade (R77/R95), mismo cerrarSheetDesc: SOLO cambia el
+       contenido (#postDescSheetContent) y la altura.
+       Altura abrazada (opción B): modificador .ajustada — el
+       sheet crece hasta abrazar la lista y se detiene en el 90%;
+       la descripción quita la clase al abrir.
+       Datos: planJson = [{dias, horario, cupo}] — texto libre de
+       la BD, se pinta tal cual. Cupo en cero NO entra (el título
+       dice «disponibles»: ya no está disponible) y un plan sin
+       ninguna fila con cupos no crea ni el botón
+       (buildAccionesLienzo comparte el filtro planConCupos).
+       Urgencia: cupo === 1 exacto — rojo del sistema #dc2626 (la
+       voz de .badgeUltimo) con borde #fecaca, sobre la card blanca
+       borde #eef2f7 radio 12px de la grilla.
+       Voz tipográfica del dueño: título .titulo, días
+       .textoPrimario, horario .textoSecundario, número .precio
+       (la MISMA voz numérica del precio de la card) y label
+       CUPOS/CUPO en .cita — mayúsculas por TEXTO, no por CSS.
+       Las filas NO son tocables: pantalla informativa, solo
+       cierra por handle, backdrop o X.
+       ============================================================ */
+    /* Filtrado compartido por el botón y el sheet: solo filas con
+       cupos reales (cupo ausente o 0 cuenta como sin cupos, la
+       misma convención de calcularTotalCupos en Core_Post). */
+    function planConCupos(plan) {
+      var filas = [];
+      (plan || []).forEach(function (p) {
+        if (p && Number(p.cupo || 0) > 0) filas.push(p);
+      });
+      return filas.length ? filas : null;
+    }
+
+    function abrirSheetHorarios() {
+      if (!postActivo) return;
+      var filas = planConCupos(postActivo.planJson);
+      if (!filas) return;
+      var root = _construirDescSheet(); if (!root) return;
+      var sheet   = root.querySelector('#postDescSheet');
+      var content = root.querySelector('#postDescSheetContent');
+      if (!sheet || !content) return;
+      /* Opción B: el sheet abraza su contenido (ver .ajustada en
+         Seccion_CSS). */
+      sheet.classList.add('ajustada');
+      var html = '<h2 class="titulo horarios-titulo">Horarios disponibles</h2>' +
+                 '<div class="horarios-lista">';
+      filas.forEach(function (p) {
+        var cupo    = Number(p.cupo || 0);
+        var dias    = String(p.dias    || '').trim();
+        var horario = String(p.horario || '').trim();
+        var urgente = (cupo === 1);
+        html += '<div class="horarios-ticket' + (urgente ? ' urgente' : '') + '">' +
+                  '<div class="horarios-info">' +
+                    (dias    ? '<span class="horarios-dias textoPrimario">' + escapeHtml(dias) + '</span>' : '') +
+                    (horario ? '<span class="horarios-hora textoSecundario">' + escapeHtml(horario) + '</span>' : '') +
+                  '</div>' +
+                  '<div class="horarios-cupo">' +
+                    '<span class="horarios-numero precio">' + cupo + '</span>' +
+                    '<span class="horarios-label cita">' + (cupo === 1 ? 'CUPO' : 'CUPOS') + '</span>' +
+                  '</div>' +
+                '</div>';
+      });
+      html += '</div>';
+      content.innerHTML = html;
+      content.scrollTop = 0;
+      /* Lista corta → sin desborde → el fade se retira de una vez. */
+      revisarOverlaysSheetPost(content);
+      root.classList.add('abierto');
     }
 
     /* ============================================================
@@ -1117,6 +1206,10 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
       }
       var btnVerMas = track.querySelector('#postVerMas');
       if (btnVerMas) { btnVerMas.addEventListener('click', function (e) { e.preventDefault(); haptic(10); abrirSheetDesc(); }); }
+      /* R204 · Horarios: mismo gesto que Descripción, su propio
+         contenido (ver abrirSheetHorarios). */
+      var btnHorarios = track.querySelector('#postHorarios');
+      if (btnHorarios) { btnHorarios.addEventListener('click', function (e) { e.preventDefault(); haptic(10); abrirSheetHorarios(); }); }
     }
 
     /* R87: el partner abre su LIENZO propio (#partnerTrack);
