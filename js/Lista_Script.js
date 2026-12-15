@@ -55,7 +55,7 @@ RESPONSABILIDAD: window.Lista — la fábrica de la vidriera de items
                  puertas clásicas (abrirDetalle, cerrarDetalle,
                  partner, seleccionar, getModo, getPostActivo)
                  delegan ahí.
-VERSIÓN:         2.41
+VERSIÓN:         2.42
 DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
                  Global_Script.html (postBackend),
                  Core_Swipe_Script.html (window.SwipeChips · carril),
@@ -340,13 +340,13 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
 
       var imgDef = '';
       try {
-        /* R206 · la MISMA ORDEN CANÓNICA del server (leerImagenDefault
-           en 02 Tablas.gs y el preview de 00 DoGet.gs):
-           app.compartir.imagenDefault → app.imagenDefault. La ruta
-           única devolvía vacío cuando la imagen vive en compartir —
-           y la card caía a la inicial del título. */
+        /* IMAGEN POR DEFECTO del Setup (la MISMA que pinta el post:
+           imagenDefault de SISTEMA.root.app) — respaldo natural por
+           si una fila llega sin imagen; sin default configurado,
+           la inicial de siempre. La de compartir es del OG del
+           compartir — otra función, no se lee aquí. */
         var appF = (window.SISTEMA && window.SISTEMA.root && window.SISTEMA.root.app) || {};
-        imgDef = String((appF.compartir && appF.compartir.imagenDefault) || appF.imagenDefault || '').trim();
+        imgDef = String(appF.imagenDefault || '').trim();
       } catch (e) {}
 
       var html = '<span class="grilla-foto" aria-hidden="true">';

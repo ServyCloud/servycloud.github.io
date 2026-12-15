@@ -11,7 +11,7 @@ RESPONSABILIDAD: Módulo window.Secciones. Pinta el lienzo del post: título en 
                  partner, ubicación, Q&A, publicaciones relacionadas
                  (sección pintada), In Company y bloque asesor.
                  La sección Q&A la aporta window.Pregunta.
-VERSIÓN:         2.26
+VERSIÓN:         2.27
 DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
                  (SISTEMA, TABLAS), Iconos.html (pintarGlifos),
                  Seccion_Imagen_Script.html, Pregunta_Script.html
@@ -347,13 +347,11 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
       return txt;
     }
 
-    /* R200 · BADGE DEL LIENZO: mismo contrato del overlay de la
-       grilla (badgeDePost de Lista, replicado aquí por la regla
-       «Seccion no depende de Lista») buscado en SISTEMA.badges.
-       Apagado o sin idBadge → sin etiqueta.
-       R205 · la fuente es meta.idBadge del POSTJSON (corte
-       limpio: la variable vieja que venía del bloque promocion
-       murió — el badge no era de la promo, era del post). */
+    /* BADGE DEL LIENZO: mismo contrato del overlay de la grilla
+       (badgeDePost de Lista, replicado aquí por la regla «Seccion
+       no depende de Lista») buscado en SISTEMA.badges. La fuente
+       es meta.idBadge del POSTJSON. Apagado o sin idBadge → sin
+       badge. */
     function badgeDePostLienzo(post) {
       var meta = (post && post.postJson && post.postJson.meta) || {};
       var id = String(meta.idBadge || '').trim();
@@ -403,25 +401,34 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
       return chipStr || grupoStr || '';
     }
 
-    /* R200 · ETIQUETA DE VENTA («Artículo NUEVO/USADO») — SOLO
-       posts de venta con badge 'nu' o 'us'. La clase la elige el
-       ID DECLARADO (idBadge), NUNCA el texto: 'us' viste
-       .badgeVentaUsado, 'nu' viste .badgeVentaNuevo (maestras del
-       Core). El TEXTO es SIEMPRE el que llega de la BD
-       («Artículo » + título) y el ícono acompaña: badgeCheck el
-       verde (R201: era la estrella SÓLIDA — lineal como el reloj)
-       y reloj el usado. Los OTROS badges (Popular, Promoción,
-       Último, Próximamente) no nacen aquí: sin cambio (orden del
-       dueño). */
-    function etiquetaVentaLienzo(badge) {
+    /* EL BADGE DEL POST, POR SU NOMBRE (orden del dueño): igual
+       que NUEVO/USADO se muestran en el lienzo, el badge asignado
+       al post (si existe y está activo) se muestra en el MISMO
+       slot con SU título, SU glifo y SU maestra de color — la
+       MISMA voz de las cards (el mapa se replica aquí: Seccion no
+       depende de Lista). La clase la elige el ID DECLARADO
+       (idBadge), NUNCA el texto; el TEXTO es SIEMPRE el que llega
+       de la BD. En venta, NUEVO/USADO conservan su «Artículo »
+       delante y sus maestras badgeVenta del Core, intactas. */
+    function claseGlifoDeBadgeLienzo(idBadge) {
+      if (idBadge === 'po')   return { clase: 'badgePopular',      glifo: 'estrellaLineal' };
+      if (idBadge === 'promo') return { clase: 'badgePromocion',   glifo: 'promocion' };
+      if (idBadge === 'ul')   return { clase: 'badgeUltimo',       glifo: 'reloj' };
+      if (idBadge === 'pr')   return { clase: 'badgeProximamente', glifo: 'calendario' };
+      if (idBadge === 'nu')   return { clase: 'badgeVentaNuevo',   glifo: 'badgeCheck' };
+      if (idBadge === 'us')   return { clase: 'badgeVentaUsado',   glifo: 'reloj' };
+      return null;
+    }
+
+    function badgeLienzo(badge) {
       if (!badge) return null;
-      var id = String(badge.idBadge || '').trim();
-      var esUsado = id === 'us';
-      var esNuevo = id === 'nu';
-      if (!esUsado && !esNuevo) return null;
-      return '<span class="lv-etiqueta ' + (esUsado ? 'badgeVentaUsado' : 'badgeVentaNuevo') + '">' +
-               '<span class="lv-etiqueta-glifo" data-glifo="' + (esUsado ? 'reloj' : 'badgeCheck') + '" aria-hidden="true"></span>' +
-               'Artículo ' + escapeHtml(badge.titulo) +
+      var cfg = claseGlifoDeBadgeLienzo(String(badge.idBadge || '').trim());
+      if (!cfg) return null;
+      var esVenta = cfg.clase === 'badgeVentaNuevo' || cfg.clase === 'badgeVentaUsado';
+      var texto = esVenta ? 'Artículo ' + badge.titulo : badge.titulo;
+      return '<span class="lv-etiqueta ' + cfg.clase + '">' +
+               '<span class="lv-etiqueta-glifo" data-glifo="' + cfg.glifo + '" aria-hidden="true"></span>' +
+               escapeHtml(texto) +
              '</span>';
     }
 
@@ -434,7 +441,7 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
       var meta     = (post && post.postJson && post.postJson.meta) || {};
       var precio   = partesPrecio(meta.precioVenta)     || partesPrecio(post && post.precioVenta);
       var fecha    = textoFechaEvento(meta.fechaEvento) || textoFechaEvento(post && post.fechaEvento);
-      var etiqueta = etiquetaVentaLienzo(badgeDePostLienzo(post));
+      var etiqueta = badgeLienzo(badgeDePostLienzo(post));
       if (!etiqueta && !precio && !fecha) return '';
       var moneda = String(meta.monedaVenta || (post && post.monedaVenta) || '$');
       var html = '<div class="lienzo-venta">';
@@ -450,10 +457,9 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
         html += '</div>';
       }
       if (etiqueta) {
-        /* R201 · la etiqueta baja DEBAJO del precio (orden del
-           dueño: título → precio → badge → fecha); sin precio,
-           abre el bloque ella sola. La píldora R190 pegada al
-           precio sigue muerta. */
+        /* R201 · el badge baja DEBAJO del precio (orden del dueño:
+           título → precio → badge → fecha); sin precio, abre el
+           bloque él solo — también en posts que no son de venta. */
         html += '<div class="lv-etiqueta-fila">' + etiqueta + '</div>';
       }
       if (fecha) {
