@@ -10,7 +10,7 @@ RESPONSABILIDAD: Estilos del lienzo del post: título encima, hero
                  los puntos del carrusel y la infraestructura de
                  sheets .mk-sheet-* (leída por el sheet de
                  descripción y por Pregunta).
-VERSIÓN:         2.16
+VERSIÓN:         2.17
 DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
                  Pregunta_CSS.html (reutiliza .mk-sheet-*)
 ════════════════════════════════════════════════════════════════════*/
@@ -538,3 +538,14 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
   }
   .mk-accion-glifo { width: 22px; height: 22px; display: block; color: var(--color-primario, #EA580C); flex-shrink: 0; }
   .mk-accion-glifo svg { width: 100%; height: 100%; display: block; }
+  /* R206 · INACTIVO DE LA FILA DE ACCIONES (Horarios agotado):
+     el tenue ESPEJA la regla general del CTA (.cta-reservar:disabled
+     en Core_CSS — mismo opacity 0.45, mismo token, nada de looks
+     por caso). disabled no dispara click; el cursor vuelve a
+     neutro para que el dedo entienda que no es tocable. */
+  .mk-accion:disabled {
+    opacity: 0.45;
+    cursor: default;
+    box-shadow: none;
+  }
+  .mk-accion:disabled .mk-accion-glifo { color: var(--color-primario, #EA580C); }

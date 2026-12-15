@@ -55,7 +55,7 @@ RESPONSABILIDAD: window.Lista — la fábrica de la vidriera de items
                  puertas clásicas (abrirDetalle, cerrarDetalle,
                  partner, seleccionar, getModo, getPostActivo)
                  delegan ahí.
-VERSIÓN:         2.40
+VERSIÓN:         2.41
 DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
                  Global_Script.html (postBackend),
                  Core_Swipe_Script.html (window.SwipeChips · carril),
@@ -340,8 +340,13 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
 
       var imgDef = '';
       try {
-        imgDef = String((window.SISTEMA && window.SISTEMA.root &&
-                         window.SISTEMA.root.app && window.SISTEMA.root.app.imagenDefault) || '').trim();
+        /* R206 · la MISMA ORDEN CANÓNICA del server (leerImagenDefault
+           en 02 Tablas.gs y el preview de 00 DoGet.gs):
+           app.compartir.imagenDefault → app.imagenDefault. La ruta
+           única devolvía vacío cuando la imagen vive en compartir —
+           y la card caía a la inicial del título. */
+        var appF = (window.SISTEMA && window.SISTEMA.root && window.SISTEMA.root.app) || {};
+        imgDef = String((appF.compartir && appF.compartir.imagenDefault) || appF.imagenDefault || '').trim();
       } catch (e) {}
 
       var html = '<span class="grilla-foto" aria-hidden="true">';

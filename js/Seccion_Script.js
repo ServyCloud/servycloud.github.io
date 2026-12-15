@@ -11,7 +11,7 @@ RESPONSABILIDAD: Módulo window.Secciones. Pinta el lienzo del post: título en 
                  partner, ubicación, Q&A, publicaciones relacionadas
                  (sección pintada), In Company y bloque asesor.
                  La sección Q&A la aporta window.Pregunta.
-VERSIÓN:         2.25
+VERSIÓN:         2.26
 DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
                  (SISTEMA, TABLAS), Iconos.html (pintarGlifos),
                  Seccion_Imagen_Script.html, Pregunta_Script.html
@@ -526,7 +526,14 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
          (abrirSheetHorarios, R204): SOLO si el post trae
          PLANJSON con al menos una fila de cupos > 0. Filas en
          cero quedan fuera del sheet (el título dice
-         «disponibles») y un plan todo en cero ni crea el botón.
+         «disponibles»).
+         R206 · plan con filas pero TODO en cupo cero → el botón
+         SE MUESTRA pero INACTIVO (disabled, sin acción): el
+         espejo del CTA agotado de Core_Post_Script, que así lo
+         hace con meta.ctaInactivo cuando los cupos llegan a
+         cero. El tenue lo pinta la regla .mk-accion:disabled de
+         Seccion_CSS (un solo look para la fila de acciones).
+         Sin PLANJSON → sin botón (no hay horarios que mostrar).
        · Promoción   → abre el sheet de PROMOCIONES ACTIVAS
          (abrirSheetPromos, R205): SOLO si el POSTJSON trae el
          bloque promocion como ARRAY con al menos una entrada con
@@ -557,7 +564,12 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
     function buildAccionesLienzo(post, markdown) {
       var pj    = (post && post.postJson) || {};
       var promos = promoValidas(pj.promocion);
-      var plan  = (post && Array.isArray(post.planJson)) ? planConCupos(post.planJson) : null;
+      /* R206 · el plan bruto y el plan disponible viajan separados:
+         el disponible abre el sheet; el bruto sin disponible
+         (filas todas en cupo cero) solo enciende el botón inactivo. */
+      var planBruto = (post && Array.isArray(post.planJson)) ? post.planJson : [];
+      var plan  = planConCupos(planBruto);
+      var planAgotado = !plan && planBruto.length > 0;
 
       var botones = '';
       if (markdown) {
@@ -566,8 +578,15 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
                      '<span class="mk-accion-texto textoPrimario">Descripción</span>' +
                    '</button>';
       }
-      if (plan && plan.length > 0) {
+      if (plan) {
         botones += '<button type="button" class="mk-accion" id="postHorarios">' +
+                     '<span class="mk-accion-glifo" data-glifo="reloj" aria-hidden="true"></span>' +
+                     '<span class="mk-accion-texto textoPrimario">Horarios</span>' +
+                   '</button>';
+      } else if (planAgotado) {
+        /* Inactivo como el CTA agotado: disabled no dispara click
+           (ni toque ni teclado) — la fila no abre el sheet. */
+        botones += '<button type="button" class="mk-accion" id="postHorarios" disabled aria-disabled="true">' +
                      '<span class="mk-accion-glifo" data-glifo="reloj" aria-hidden="true"></span>' +
                      '<span class="mk-accion-texto textoPrimario">Horarios</span>' +
                    '</button>';
