@@ -10,7 +10,7 @@ RESPONSABILIDAD: Estilos del lienzo del post: título encima, hero
                  los puntos del carrusel y la infraestructura de
                  sheets .mk-sheet-* (leída por el sheet de
                  descripción y por Pregunta).
-VERSIÓN:         2.14
+VERSIÓN:         2.16
 DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
                  Pregunta_CSS.html (reutiliza .mk-sheet-*)
 ════════════════════════════════════════════════════════════════════*/
@@ -426,6 +426,39 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
      urgencia los supera con especificidad + !important propio. */
   .horarios-ticket.urgente .horarios-numero,
   .horarios-ticket.urgente .horarios-label { color: #dc2626 !important; }
+
+  /* ============================================================
+     R205 · TICKETS DE PROMOCIONES ACTIVAS (contenido del sheet —
+     tercer inquilino de la infra .mk-sheet-*: descripción R77,
+     horarios R204, promociones R205 — cero CSS de sheet nuevo).
+     El vestido es DEL POST: meta.color es obligatorio — [0]
+     primario tiñe el glifo (el SVG inline de Iconos.js hereda
+     currentColor) y el strong del título (negrita estilo
+     WhatsApp, 700), [1] el borde del ticket, [2] el fondo del
+     círculo del ícono — el reparto 1:1 del modelo aprobado.
+     Voz del dueño: título .titulo, primera línea .subtitulo,
+     segunda línea .cita (tinta, no gris — la nota de R204).
+     Card blanca radio 12px (los tokens de la grilla), sin
+     sombra. Filas informativas: sin hover, sin cursor, sin
+     estados de toque.
+     ============================================================ */
+  .promos-titulo { margin: 4px 0 16px; }
+  .promos-lista { display: flex; flex-direction: column; gap: 12px; }
+  .promos-ticket {
+    display: flex; align-items: center; gap: 14px; padding: 16px;
+    background: #ffffff; border: 1px solid var(--post-pastel); border-radius: 12px;
+  }
+  .promos-icono {
+    flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%;
+    background: var(--post-claro); color: var(--post-color);
+    display: flex; justify-content: center; align-items: center;
+  }
+  .promos-icono svg { width: 22px; height: 22px; display: block; }
+  .promos-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  /* La negrita del título es la de WhatsApp (700) encendida con
+     el color del post — el gesto del modelo aprobado. Sin regla
+     explícita, «bolder» desde el 300 de la maestra daría 400. */
+  .promos-asunto strong { font-weight: 700; color: var(--post-color); }
 
   /* ============================================================
      R142 · VENTA EN EL LIENZO · debajo del título

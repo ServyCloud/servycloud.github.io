@@ -55,7 +55,7 @@ RESPONSABILIDAD: window.Lista — la fábrica de la vidriera de items
                  puertas clásicas (abrirDetalle, cerrarDetalle,
                  partner, seleccionar, getModo, getPostActivo)
                  delegan ahí.
-VERSIÓN:         2.38
+VERSIÓN:         2.40
 DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
                  Global_Script.html (postBackend),
                  Core_Swipe_Script.html (window.SwipeChips · carril),
@@ -218,12 +218,16 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
       return txt;
     }
 
-    /* BADGE OVERLAY: mismo contrato del banner — post.promo.idBadge
-       buscado en SISTEMA.badges. Apagado o sin título → sin
-       overlay. La píldora viste .badgeUsado si el titulo de la BD
-       es «Usado»; cualquier otro título viste .badgeNuevo. */
+    /* BADGE OVERLAY: mismo contrato del banner — idBadge buscado
+       en SISTEMA.badges. Apagado o sin título → sin overlay. La
+       píldora viste .badgeUsado si el titulo de la BD es «Usado»;
+       cualquier otro título viste .badgeNuevo.
+       R205 · la fuente es el campo HORNEADO de la fila del
+       catálogo (Cache.gs lo saca de meta.idBadge del POSTJSON):
+       corte limpio — la variable vieja que venía del bloque
+       promocion murió; el badge no era de la promo, era del post. */
     function badgeDePost(post) {
-      var id = post && post.promo ? String(post.promo.idBadge || '').trim() : '';
+      var id = post ? String(post.idBadge || '').trim() : '';
       if (!id) return null;
       var badges = (window.SISTEMA && window.SISTEMA.badges) || [];
       for (var i = 0; i < badges.length; i++) {
@@ -524,7 +528,7 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
             ':' + String(p.colorClaro || '') +
             ':' + (p.idGrupo || []).join(',') +
             ':' + (p.idChips || []).join(',') +
-            ':' + ((p.promo && p.promo.idBadge) || '');
+            ':' + String(p.idBadge || '');   /* R205: horneado de meta.idBadge */
         }
       }
       return f;

@@ -11,7 +11,7 @@ RESPONSABILIDAD: Módulo window.Secciones. Pinta el lienzo del post: título en 
                  partner, ubicación, Q&A, publicaciones relacionadas
                  (sección pintada), In Company y bloque asesor.
                  La sección Q&A la aporta window.Pregunta.
-VERSIÓN:         2.22
+VERSIÓN:         2.25
 DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
                  (SISTEMA, TABLAS), Iconos.html (pintarGlifos),
                  Seccion_Imagen_Script.html, Pregunta_Script.html
@@ -349,10 +349,14 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
 
     /* R200 · BADGE DEL LIENZO: mismo contrato del overlay de la
        grilla (badgeDePost de Lista, replicado aquí por la regla
-       «Seccion no depende de Lista»): post.promo.idBadge buscado
-       en SISTEMA.badges. Apagado o sin idBadge → sin etiqueta. */
+       «Seccion no depende de Lista») buscado en SISTEMA.badges.
+       Apagado o sin idBadge → sin etiqueta.
+       R205 · la fuente es meta.idBadge del POSTJSON (corte
+       limpio: la variable vieja que venía del bloque promocion
+       murió — el badge no era de la promo, era del post). */
     function badgeDePostLienzo(post) {
-      var id = post && post.promo ? String(post.promo.idBadge || '').trim() : '';
+      var meta = (post && post.postJson && post.postJson.meta) || {};
+      var id = String(meta.idBadge || '').trim();
       if (!id) return null;
       var badges = (window.SISTEMA && window.SISTEMA.badges) || [];
       for (var i = 0; i < badges.length; i++) {
@@ -523,28 +527,36 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
          PLANJSON con al menos una fila de cupos > 0. Filas en
          cero quedan fuera del sheet (el título dice
          «disponibles») y un plan todo en cero ni crea el botón.
-       · Promoción   → SOLO si el POSTJSON trae el bloque
-         promocion CON DATOS (R202, orden del dueño): título,
-         descripción o idBadge con contenido real. El chequeo
-         viejo de R200 era solo «¿es un objeto?» — y el blob del
-         PostDetalle trae el bloque en TODOS los posts (plantilla
-         del editor, con strings vacíos), así que el botón salía
-         en todo. Un objeto vacío o con vacíos ya NO cuenta.
-         SIN ACCIÓN por ahora.
+       · Promoción   → abre el sheet de PROMOCIONES ACTIVAS
+         (abrirSheetPromos, R205): SOLO si el POSTJSON trae el
+         bloque promocion como ARRAY con al menos una entrada con
+         contenido real (título o descripción). La regla R202 se
+         conserva en espíritu — el blob de la plantilla del editor
+         (strings vacíos) no cuenta — y el chequeo viejo del
+         OBJETO único murió con la reestructuración: ahora es un
+         array de {glifo, titulo, descripcion}. Un array vacío o
+         todo vacío NO crea el botón (el sheet jamás abre mudo).
+         Sin promocion en el JSON → sin botón, como siempre.
        Sin botones no hay fila.
        ============================================================ */
-    function promoConDatos(p) {
-      if (!p || typeof p !== 'object') return false;
-      return !!(String(p.titulo || '').trim() ||
-                String(p.descripcion || '').trim() ||
-                String(p.idBadge || '').trim());
+    /* R205 · FILTRO DE PROMOCIONES VÁLIDAS (compartido por el
+       botón y el sheet): el bloque promocion es un ARRAY y una
+       entrada cuenta solo si trae título o descripción con
+       contenido. Devuelve el array de válidas o null si ninguna
+       queda — la misma honestidad de planConCupos (R204). */
+    function promoValidas(promocion) {
+      if (!Array.isArray(promocion)) return null;
+      var validas = [];
+      promocion.forEach(function (p) {
+        if (p && (String(p.titulo || '').trim() || String(p.descripcion || '').trim())) {
+          validas.push(p);
+        }
+      });
+      return validas.length ? validas : null;
     }
     function buildAccionesLienzo(post, markdown) {
-      var meta  = (post && post.postJson && post.postJson.meta) || {};
-      var promoSrc = (post && post.postJson && post.postJson.promocion)
-        ? post.postJson.promocion
-        : (meta.promo || null);   /* carril legado meta.promo, misma regla */
-      var promo = promoConDatos(promoSrc) ? promoSrc : null;
+      var pj    = (post && post.postJson) || {};
+      var promos = promoValidas(pj.promocion);
       var plan  = (post && Array.isArray(post.planJson)) ? planConCupos(post.planJson) : null;
 
       var botones = '';
@@ -560,7 +572,7 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
                      '<span class="mk-accion-texto textoPrimario">Horarios</span>' +
                    '</button>';
       }
-      if (promo) {
+      if (promos) {
         botones += '<button type="button" class="mk-accion" id="postPromo">' +
                      '<span class="mk-accion-glifo" data-glifo="promocion" aria-hidden="true"></span>' +
                      '<span class="mk-accion-texto textoPrimario">Promoción</span>' +
@@ -993,6 +1005,74 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
     }
 
     /* ============================================================
+       R205 · PROMOCIONES ACTIVAS — TERCER INQUILINO DEL SHEET
+       Misma casa que la descripción (R77) y los horarios (R204):
+       mismo root, mismo drag (R136), mismo fade, mismo cerrar —
+       SOLO cambia el contenido y el vestido del ticket, que es
+       EL DEL POST: meta.color es obligatorio ([0] primario tiñe
+       el glifo y el strong, [1] el borde del ticket, [2] el fondo
+       del círculo del ícono — el reparto 1:1 del modelo aprobado).
+       El glifo lo declara cada promo en su campo «glifo» (clave
+       del catálogo de Iconos.js; nombre no registrado → el regalo
+       del botón, decisión del dueño). El *texto* del título es
+       negrita estilo WhatsApp: strong 700 con el color del post.
+       Altura abrazada (.ajustada, opción B). Filas informativas.
+       ============================================================ */
+    /* Conversión del título: escape primero, asteriscos estilo
+       WhatsApp después — *palabra* → <strong>palabra</strong>. */
+    function promoTituloHtml(titulo) {
+      return escapeHtml(String(titulo || '')).replace(/\*([^*\n]+)\*/g, '<strong>$1</strong>');
+    }
+
+    function abrirSheetPromos() {
+      if (!postActivo) return;
+      var promos = promoValidas(postActivo.postJson && postActivo.postJson.promocion);
+      if (!promos) return;
+      var root = _construirDescSheet(); if (!root) return;
+      var sheet   = root.querySelector('#postDescSheet');
+      var content = root.querySelector('#postDescSheetContent');
+      if (!sheet || !content) return;
+      /* Opción B (R204): el sheet abraza su contenido. */
+      sheet.classList.add('ajustada');
+      /* Los colores del post mandan en el ticket (campo
+         obligatorio del POSTJSON): [0] primario, [1] intermedio
+         (borde), [2] claro (fondo del círculo). La descripción ya
+         pinta estas variables (R92); promos las repone en SU
+         apertura para su propio post. */
+      var meta = (postActivo.postJson && postActivo.postJson.meta) || {};
+      var colorArr = Array.isArray(meta.color) ? meta.color : [];
+      content.style.setProperty('--post-color',  String(colorArr[0] || ''));
+      content.style.setProperty('--post-pastel', String(colorArr[1] || ''));
+      content.style.setProperty('--post-claro',  String(colorArr[2] || ''));
+      var html = '<h2 class="titulo promos-titulo">Promociones</h2>' +
+                 '<div class="promos-lista">';
+      promos.forEach(function (p) {
+        /* Resolución del glifo: clave registrada o el regalo del
+           botón (window.claveDeGlifo, Iconos.js). */
+        var clave = (typeof window.claveDeGlifo === 'function')
+          ? window.claveDeGlifo(String(p.glifo || '').trim(), 'promocion')
+          : 'promocion';
+        html += '<div class="promos-ticket">' +
+                  '<span class="promos-icono" data-glifo="' + clave + '" aria-hidden="true"></span>' +
+                  '<div class="promos-info">' +
+                    (String(p.titulo || '').trim()
+                      ? '<span class="promos-asunto subtitulo">' + promoTituloHtml(p.titulo) + '</span>' : '') +
+                    (String(p.descripcion || '').trim()
+                      ? '<span class="promos-desc cita">' + escapeHtml(p.descripcion) + '</span>' : '') +
+                  '</div>' +
+                '</div>';
+      });
+      html += '</div>';
+      content.innerHTML = html;
+      /* Los data-glifo del contenido se pintan scoped al content. */
+      window.pintarGlifos(content);
+      content.scrollTop = 0;
+      /* Lista corta → sin desborde → el fade se retira de una vez. */
+      revisarOverlaysSheetPost(content);
+      root.classList.add('abierto');
+    }
+
+    /* ============================================================
        R136 · DRAG DE CIERRE — misma gramática de Global_Sheet
        (umbral 6px de arranque, inercia 0.5 px/ms, umbral 30%).
        ============================================================ */
@@ -1210,6 +1290,10 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
          contenido (ver abrirSheetHorarios). */
       var btnHorarios = track.querySelector('#postHorarios');
       if (btnHorarios) { btnHorarios.addEventListener('click', function (e) { e.preventDefault(); haptic(10); abrirSheetHorarios(); }); }
+      /* R205 · Promoción: tercer inquilino del mismo sheet
+         (ver abrirSheetPromos). */
+      var btnPromo = track.querySelector('#postPromo');
+      if (btnPromo) { btnPromo.addEventListener('click', function (e) { e.preventDefault(); haptic(10); abrirSheetPromos(); }); }
     }
 
     /* R87: el partner abre su LIENZO propio (#partnerTrack);
