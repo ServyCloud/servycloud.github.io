@@ -55,7 +55,7 @@ RESPONSABILIDAD: window.Lista — la fábrica de la vidriera de items
                  puertas clásicas (abrirDetalle, cerrarDetalle,
                  partner, seleccionar, getModo, getPostActivo)
                  delegan ahí.
-VERSIÓN:         2.42
+VERSIÓN:         2.43
 DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
                  Global_Script.html (postBackend),
                  Core_Swipe_Script.html (window.SwipeChips · carril),
@@ -311,7 +311,7 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
        publicación": la grilla invita con el precio.
        R203 · TÍTULO en UNA línea con ellipsis (criterio ML/Yummy,
        igual en lista). SIN IMAGEN → la IMAGEN POR DEFECTO del
-       Setup (la MISMA que pinta el post: imagenDefault de
+       Setup (la MISMA que pinta el post: imagenPostDefault de
        SISTEMA.root.app) — la card nunca queda muda; sin default
        configurado, la inicial de siempre. El BADGE (por idBadge)
        NO va sobre la foto: cierra la card en el cuerpo. Y la
@@ -341,12 +341,12 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
       var imgDef = '';
       try {
         /* IMAGEN POR DEFECTO del Setup (la MISMA que pinta el post:
-           imagenDefault de SISTEMA.root.app) — respaldo natural por
+           imagenPostDefault de SISTEMA.root.app) — respaldo natural por
            si una fila llega sin imagen; sin default configurado,
            la inicial de siempre. La de compartir es del OG del
            compartir — otra función, no se lee aquí. */
         var appF = (window.SISTEMA && window.SISTEMA.root && window.SISTEMA.root.app) || {};
-        imgDef = String(appF.imagenDefault || '').trim();
+        imgDef = String(appF.imagenPostDefault || '').trim();
       } catch (e) {}
 
       var html = '<span class="grilla-foto" aria-hidden="true">';

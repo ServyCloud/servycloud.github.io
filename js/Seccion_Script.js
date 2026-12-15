@@ -12,7 +12,7 @@ RESPONSABILIDAD: Módulo window.Secciones. Pinta el lienzo del post: título en 
                  publicaciones relacionadas (sección pintada),
                  In Company y bloque asesor.
                  La sección Q&A la aporta window.Pregunta.
-VERSIÓN:         2.28
+VERSIÓN:         2.29
 DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
                  (SISTEMA, TABLAS), Iconos.html (pintarGlifos),
                  Seccion_Imagen_Script.html, Pregunta_Script.html
@@ -74,7 +74,7 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
       var socialContainer = '<div class="app-hero-social" id="heroSocialButtons"></div>';
 
       /* R84: el backend entrega la imagen por defecto del Setup
-         (ROOTJSON.app.imagenDefault) para todo post sin foto —
+         (ROOTJSON.app.imagenPostDefault) para todo post sin foto —
          se muestra ORIGINAL, sin efecto tenue (orden del dueño).
          Si aún así no llegara nada, el hero queda como vidrio
          (glass) con su badge y sus sociales. */
