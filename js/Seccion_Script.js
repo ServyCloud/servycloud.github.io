@@ -5,13 +5,14 @@ ESPEJO GITHUB:   github/js/Seccion_Script.js (subir a GitHub Pages; editar en GA
 PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: Módulo window.Secciones. Pinta el lienzo del post: título en la fila
                  encima del hero (R199), hero con carrusel y
-                 etiqueta de ciudad, bloque de bienvenida para
-                 posts sin foto, info (promo del post y
-                 descripción) con su sheet, CTA, fila del
-                 partner, ubicación, Q&A, publicaciones relacionadas
-                 (sección pintada), In Company y bloque asesor.
+                 etiqueta de ciudad (la imagen del post SIEMPRE
+                 ORIGINAL: la default del Setup sin tenue),
+                 info (promo del post y descripción) con su
+                 sheet, CTA, fila del partner, ubicación, Q&A,
+                 publicaciones relacionadas (sección pintada),
+                 In Company y bloque asesor.
                  La sección Q&A la aporta window.Pregunta.
-VERSIÓN:         2.27
+VERSIÓN:         2.28
 DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
                  (SISTEMA, TABLAS), Iconos.html (pintarGlifos),
                  Seccion_Imagen_Script.html, Pregunta_Script.html
@@ -56,15 +57,6 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
     function _buildHero(imagenes) {
       var limpias = (imagenes || []).map(function (u) { return String(u || '').trim(); }).filter(Boolean);
 
-      /* R90: URL de la imagen por defecto del Setup. Si una foto
-         del post ES esa (post sin foto propia), el CSS la pinta
-         casi transparente para que no compita con el CTA. */
-      var imgDef = '';
-      try {
-        imgDef = String((window.SISTEMA && window.SISTEMA.root && window.SISTEMA.root.app && window.SISTEMA.root.app.imagenDefault) || '').trim();
-      } catch (e) {}
-      function claseDefault(u) { return (imgDef && u === imgDef) ? ' post-hero-img-default' : ''; }
-
       var city = '';
       try {
         if (window.Ciudad && typeof window.Ciudad.getActual === 'function') {
@@ -81,10 +73,10 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
 
       var socialContainer = '<div class="app-hero-social" id="heroSocialButtons"></div>';
 
-      /* R84: SIN bloque de "post sin foto" — código muerto. El
-         backend entrega la imagen por defecto del Setup
-         (ROOTJSON.app.imagenDefault) para todo post sin foto;
-         si aún así no llegara nada, el hero queda como vidrio
+      /* R84: el backend entrega la imagen por defecto del Setup
+         (ROOTJSON.app.imagenDefault) para todo post sin foto —
+         se muestra ORIGINAL, sin efecto tenue (orden del dueño).
+         Si aún así no llegara nada, el hero queda como vidrio
          (glass) con su badge y sus sociales. */
       if (!limpias.length) {
         return '<div class="app-hero">' + cityBadge + socialContainer + '</div>';
@@ -92,14 +84,14 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
 
       if (limpias.length === 1) {
         var src = escapeHtml(_urlImagen(limpias[0]));
-        return '<div class="app-hero">' + cityBadge + socialContainer + '<img class="post-hero-img' + claseDefault(limpias[0]) + '" alt="" loading="lazy" data-full="' + src + '"></div>';
+        return '<div class="app-hero">' + cityBadge + socialContainer + '<img class="post-hero-img" alt="" loading="lazy" data-full="' + src + '"></div>';
       }
 
       var html = '<div class="app-hero post-hero-carrusel">' + cityBadge + socialContainer;
       html +=   '<div class="post-hero-track" id="postHeroTrack">';
       limpias.forEach(function (u) {
         var src = escapeHtml(_urlImagen(u));
-        html += '<div class="post-hero-slide"><img class="post-hero-img' + claseDefault(u) + '" alt="" loading="lazy" data-full="' + src + '"></div>';
+        html += '<div class="post-hero-slide"><img class="post-hero-img" alt="" loading="lazy" data-full="' + src + '"></div>';
       });
       html +=   '</div>';
       html +=   '<div class="app-hero-dots" id="postHeroDots">';
@@ -115,10 +107,8 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
        alimenta vía window.SeccionImagen.poblarConL2 (L2 propia:
        cache hit → pinta al instante sin red; miss → descarga y
        guarda; sin Cache API → src directo). Respaldo: si algo
-       falla, src con la URL de siempre. El skeleton individual
-       de imagen (R91) se retira — código muerto en la pantalla
-       real; el esqueleto GENERAL del detalle sigue cubriendo la
-       espera del post.
+       falla, src con la URL de siempre. La espera del post la
+       cubre el esqueleto GENERAL del detalle.
        ============================================================ */
     function pintarImagenesHero(raiz) {
       var imgs = (raiz || document).querySelectorAll('img.post-hero-img');

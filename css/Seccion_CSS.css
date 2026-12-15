@@ -10,7 +10,7 @@ RESPONSABILIDAD: Estilos del lienzo del post: título encima, hero
                  los puntos del carrusel y la infraestructura de
                  sheets .mk-sheet-* (leída por el sheet de
                  descripción y por Pregunta).
-VERSIÓN:         2.17
+VERSIÓN:         2.18
 DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
                  Pregunta_CSS.html (reutiliza .mk-sheet-*)
 ════════════════════════════════════════════════════════════════════*/
@@ -76,9 +76,8 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
     position: absolute; inset: 0; width: 100%; height: 100%;
     object-fit: contain; display: block;
   }
-  /* R90 intacto: la POR DEFECTO del Setup se queda en 0.32
-     para no competir con el CTA del lienzo. */
-  .post-hero-img.post-hero-img-default { opacity: 0.32; }
+  /* La imagen del post se muestra SIEMPRE ORIGINAL — la default
+     del Setup incluida, sin efecto tenue (orden del dueño). */
   .post-hero-track { position: absolute; inset: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; touch-action: pan-x; scrollbar-width: none; }
   .post-hero-track::-webkit-scrollbar { display: none; }
   .post-hero-slide { position: relative; flex: 0 0 100%; width: 100%; height: 100%; scroll-snap-align: start; overflow: hidden; }
