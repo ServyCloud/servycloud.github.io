@@ -46,6 +46,25 @@ RESPONSABILIDAD: window.SwipeChips — el desplazamiento lateral del
                    clavado al rango real de páginas. El viaje a una
                    página es ese mismo número multiplicado de
                    vuelta.
+                 · LA ALTURA DEL CARRIL ES LA DE LA PÁGINA ACTIVA
+                   (R210): el carril es un flex horizontal y su
+                   altura natural sería la de la página MÁS ALTA
+                   (Cursos y sus cards de grilla) — las páginas
+                   cortas quedaban estiradas y el scroll vertical
+                   pasaba de largo: un vacío enorme debajo del
+                   último ítem de Servicios/Ventas. Ahora el carril
+                   mide EXACTAMENTE el contenido de la página
+                   visible (el .carril-items de la página activa,
+                   bloque puro que el flex NO estira) y el fin del
+                   scroll vuelve a cerrar con el último ítem de
+                   CADA chip. El vecino más alto se recorta en
+                   vuelo (el overflow-y hidden del carril) y al
+                   aterrizar manda la altura de la página activa.
+                   Quién avisa: irAPagina (pulso o mano — la altura
+                   se ajusta a la página DESTINO antes de viajar),
+                   el asentamiento y un ResizeObserver en el
+                   .carril-items de cada página (repintados, fotos
+                   que cobran al cargar, filtros de búsqueda).
                  · UNA SOLA LEY PARA TODOS LOS PUNTEROS: la pluma es
                    la ÚNICA mano del horizontal — ratón, dedo y pen
                    viajan el MISMO camino (axis lock: decide eje con
@@ -91,7 +110,7 @@ RESPONSABILIDAD: window.SwipeChips — el desplazamiento lateral del
                    NORMAL: el filtro vive en cada chip (Lista),
                    todas las páginas nacen filtradas y cambiar de
                    chip muestra el filtro de ESE chip.
-VERSIÓN:         3.8
+VERSIÓN:         3.9
 DEPENDENCIAS:    Core_CSS.html (.carril, .carril-pagina, .carril-items),
                  Chips_Script.html (window.Chips),
                  Seccion_Imagen_Script.html (window.SeccionImagen.poblarConL2),
@@ -165,12 +184,61 @@ DEPENDENCIAS:    Core_CSS.html (.carril, .carril-pagina, .carril-items),
     function irAPagina(i, suave, conLuz) {
       var c = carril();
       if (!c || i < 0) return;
+      _ajustarAlturaDe(i);   /* R210: la altura es la de la página DESTINO, ya */
       var left = i * c.clientWidth;
       if (!suave) { c.scrollLeft = left; return; }
       var pag = paginas()[i];
       if (pag && conLuz !== false) fijarLuz(pag.getAttribute('data-chip'));
       try { c.scrollTo({ left: left, behavior: 'smooth' }); }
       catch (_) { c.scrollLeft = left; }
+    }
+
+    /* ============================================================
+       R210 · LA ALTURA DEL CARRIL ES LA DE LA PÁGINA ACTIVA ·
+       El flex horizontal hace que la altura natural del carril
+       sea la de su página MÁS ALTA: con la grilla de Cursos
+       (cards altas) el documento crecía más que Servicios o
+       Ventas y el scroll vertical terminaba en un vacío grande
+       debajo del último ítem. La ley: el carril mide el
+       contenido de la página VISIBLE — nada más, nada menos.
+       · QUIÉN MIDE: el primer hijo de la página (.carril-items,
+         bloque puro que el flex NO estira) — su offsetHeight es
+         la altura natural del contenido con su padding.
+       · QUIÉN AVISA: irAPagina (pulso o mano: la altura se
+         ajusta a la página DESTINO antes de viajar — la página
+         llega entera, sin recortes al aterrizar), el
+         asentamiento y el ResizeObserver (repintados de Lista,
+         fotos que cobran al cargar, filtros de búsqueda).
+       · Sin ResizeObserver (equipos viejos): los mismos
+         momentos siguen ajustando; solo se pierde el aviso en
+         vivo del contenido que cambia solo.
+       ============================================================ */
+    var _roAltura = null;
+
+    function _ajustarAlturaDe(i) {
+      var c = carril();
+      if (!c || c.hidden || !c.classList.contains('carril')) return;
+      var pgs = paginas();
+      var pag = pgs[i >= 0 ? i : 0];
+      if (!pag) return;
+      var contenido = pag.firstElementChild;
+      if (!contenido) return;
+      var h = contenido.offsetHeight;
+      if (h > 0) c.style.height = h + 'px';
+    }
+
+    function _ajustarAltura() {
+      _ajustarAlturaDe(indiceActivo());
+    }
+
+    function _observarPaginas() {
+      if (typeof ResizeObserver !== 'function') return;
+      if (_roAltura) _roAltura.disconnect();
+      _roAltura = new ResizeObserver(_ajustarAltura);
+      var pgs = paginas();
+      for (var i = 0; i < pgs.length; i++) {
+        if (pgs[i].firstElementChild) _roAltura.observe(pgs[i].firstElementChild);
+      }
     }
 
     /* ============================================================
@@ -280,6 +348,9 @@ DEPENDENCIAS:    Core_CSS.html (.carril, .carril-pagina, .carril-items),
       }, { passive: false });
 
       _alVolar();
+
+      _observarPaginas();   /* R210: aviso en vivo de contenido que cambia */
+      _ajustarAltura();     /* R210: nacer midiendo la página activa */
 
       /* nacimiento: agenda el primer asentamiento — Lista repinta
          TODAS las páginas vencidas (nacen pintadas) en cuanto la
@@ -422,6 +493,7 @@ DEPENDENCIAS:    Core_CSS.html (.carril, .carril-pagina, .carril-items),
       document.dispatchEvent(new CustomEvent('carril:asentado', {
         detail: { idChip: idChip }
       }));
+      _ajustarAltura();   /* R210: reposo = altura de la página activa */
     }
 
     /* ============================================================
@@ -474,6 +546,7 @@ DEPENDENCIAS:    Core_CSS.html (.carril, .carril-pagina, .carril-items),
       document.dispatchEvent(new CustomEvent('carril:asentado', {
         detail: { idChip: idChip }
       }));
+      _ajustarAltura();   /* R210: reposo = altura de la página activa */
     }
 
     /* ============================================================
