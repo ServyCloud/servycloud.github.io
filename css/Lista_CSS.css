@@ -11,10 +11,11 @@ RESPONSABILIDAD: CSS del menú lista: botón volver, título de
                  cabecera de grupo,
                  grilla estilo Mercado Libre (el grid vive en el
                  contenedor de items de la página del carril:
-                 .carril-items.en-grilla),
+                 .carril-items.en-grilla, con fondo ML centralizado
+                 --color-grilla del Core),
                  botón "Compartir lista" alineado a la derecha,
                  avisos y skeletons de lista y detalle.
-VERSIÓN:         2.26
+VERSIÓN:         2.27
 DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
                  Index.html (estructura), Promo_CSS.html (regla
                  .badge re-estilizada)
@@ -700,28 +701,27 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
   }
 
   /* ============================================================
-     R140 · GRILLA (vista 'grilla' del chip) · patrón Mercado
-     Libre: 2 tarjetas por fila y la CARD ENTERA es el botón.
-     Imagen 1:1 cover con skeleton INDIVIDUAL (mismo shimmer del
-     sistema), badge overlay (la PÍLDORA COMPLETA vive en las
-     maestras .badgeNuevo/.badgeUsado del Core — aquí solo
-     posición/sombra),
-     título .textoPrimario a 2 líneas con ALTURA FIJA (slots
-     alineados entre cards) y slot único: precio / fecha (glifo
-     calendario) / "A consultar" — UNA SOLA LETRA para todo el
-     slot (maestra .subtitulo, ajuste del dueño: sin distorsión)
-     pintada en el COLOR OFICIAL CENTRALIZADO --color-primario.
-     Sin likes: la grilla invita con el precio.
+     GRILLA · vista 'grilla' del chip · patrón Mercado Libre:
+     2 cards por fila, la card ENTERA es el botón. La malla lleva
+     el fondo ML y las cards el borde ML, ambos CENTRALIZADOS en
+     Core_CSS (--color-grilla / --color-grilla-borde). Imagen 1:1
+     cover con skeleton individual, badge overlay en posición
+     propia (la píldora vive en las maestras .badgeNuevo/
+     .badgeUsado del Core), título .textoPrimario a 2 líneas con
+     altura fija (slots alineados) y slot único — precio / fecha
+     (calendario) / "A consultar" — en .subtitulo con
+     --color-primario.
      ============================================================ */
   .carril-items.en-grilla {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px 10px;
     padding: 12px 14px 24px;
+    background: var(--color-grilla);
   }
   .grilla-item {
     display: flex; flex-direction: column; padding: 0;
-    border: 1px solid #eef2f7; border-radius: 12px; background: #ffffff;
+    border: 1px solid var(--color-grilla-borde); border-radius: 12px; background: #ffffff;
     overflow: hidden; font-family: inherit; text-align: left; cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     transition: transform 0.12s ease;

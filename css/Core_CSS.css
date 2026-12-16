@@ -8,9 +8,11 @@ RESPONSABILIDAD: CSS núcleo. Dueño de variables, tipografía maestra
                  .precioPost y .badgeVentaNuevo/.badgeVentaUsado), voz
                  única de los placeholders, del modo móvil del
                  lienzo, de la notificación flotante centralizada
-                 (.notificacionFlotante, cristal 0.40) y del CARRIL
-                 de páginas del área de items (.carril).
-VERSIÓN:         2.29
+                 (.notificacionFlotante, cristal 0.40), del CARRIL
+                 de páginas del área de items (.carril) y del COLOR
+                 CENTRALIZADO de la grilla (--color-grilla y
+                 --color-grilla-borde).
+VERSIÓN:         2.30
 DEPENDENCIAS:    Ninguna (es la base de todos los CSS de la app)
 ════════════════════════════════════════════════════════════════════*/
 
@@ -42,6 +44,17 @@ DEPENDENCIAS:    Ninguna (es la base de todos los CSS de la app)
        lo sobrescribe AL VUELO sobre <html>. Consumidores:
        var(--color-primario) — nada de naranjas sueltos. */
     --color-primario: #EA580C;
+
+    /* GRILLA · los dos grises ML de la malla de cards,
+       CENTRALIZADOS con el mismo trato que el naranja:
+       --color-grilla es el fondo de la malla (.carril-items.en-grilla
+       — SOLO la grilla; la lista y el resto del lienzo no cambian) y
+       --color-grilla-borde el borde de las cards (.grilla-item — el
+       #eef2f7 anterior se moría sobre fondo gris). Consumidores:
+       var(--color-grilla) y var(--color-grilla-borde) — nada de
+       grises sueltos. */
+    --color-grilla: #F5F5F5;
+    --color-grilla-borde: #E6E6E6;
 
     /* CHIPS · letras propias de los dos carriles de chips.
        Color dinámico: cada chip conserva el suyo (gris reposo /
