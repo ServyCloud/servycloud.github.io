@@ -6,13 +6,14 @@ PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: CSS núcleo. Dueño de variables, tipografía maestra
                  (clases .tituloPost…badgeNuevo/badgeUsado, .precio,
                  .precioPost y .badgeVentaNuevo/.badgeVentaUsado), voz
-                 única de los placeholders, del modo móvil del
+                 única de los placeholders, del título del
+                 encabezado de la app (.titulo-header), del modo móvil del
                  lienzo, de la notificación flotante centralizada
                  (.notificacionFlotante, cristal 0.40), del CARRIL
                  de páginas del área de items (.carril) y del COLOR
                  CENTRALIZADO de la grilla (--color-grilla y
                  --color-grilla-borde).
-VERSIÓN:         2.30
+VERSIÓN:         2.31
 DEPENDENCIAS:    Ninguna (es la base de todos los CSS de la app)
 ════════════════════════════════════════════════════════════════════*/
 
@@ -462,9 +463,11 @@ DEPENDENCIAS:    Ninguna (es la base de todos los CSS de la app)
 
   .lienzo-wrap { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 
+  /* R212 · 27px (orden del dueño): los 30.6px anteriores
+     desbordaban a la segunda línea en varios teléfonos. */
   .titulo-header {
     flex: 1 1 auto; min-width: 0; margin: 0; padding: 2px 0 2px 8px;
-    font-size: 30.6px; font-weight: 300; line-height: 1.15; letter-spacing: -0.01em;
+    font-size: 27px; font-weight: 300; line-height: 1.15; letter-spacing: -0.01em;
     color: #1f2937; text-align: left;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }

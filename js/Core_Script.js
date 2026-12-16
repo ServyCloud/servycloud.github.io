@@ -30,12 +30,13 @@ RESPONSABILIDAD: El NÚCLEO de la página: coordinador y ciclo de
                  · LIENZO: inyección del template, esqueleto de
                  lista (en la página activa del carril), título del
                  encabezado y placeholder del buscador desde
-                 ROOTJSON, arranque de componentes y detección de
+                 ROOTJSON (re-sorteo del título al despertar — R212),
+                 arranque de componentes y detección de
                  móvil (is-mobile).
                  · ARRANQUE: sesión → estado del puente → entradas
                  compartidas (post abre su ad; lista aplica ciudad
                  y chip del enlace) / ciudad pendiente / lienzo.
-VERSIÓN:         1.45.4
+VERSIÓN:         1.45.5
 DEPENDENCIAS:    Global_Script.html (postBackend, asegurarSesion,
                  _mostrarErrorRed),
                  Core_Memoria_Script.html (window.CacheL2,
@@ -80,12 +81,13 @@ RESPONSABILIDAD: El NÚCLEO de la página: coordinador y ciclo de
                  · LIENZO: inyección del template, esqueleto de
                  lista (en la página activa del carril), título del
                  encabezado y placeholder del buscador desde
-                 ROOTJSON, arranque de componentes y detección de
+                 ROOTJSON (re-sorteo del título al despertar — R212),
+                 arranque de componentes y detección de
                  móvil (is-mobile).
                  · ARRANQUE: sesión → estado del puente → entradas
                  compartidas (post abre su ad; lista aplica ciudad
                  y chip del enlace) / ciudad pendiente / lienzo.
-VERSIÓN:         1.45.4
+VERSIÓN:         1.45.5
 DEPENDENCIAS:    Global_Script.html (postBackend, asegurarSesion,
                  _mostrarErrorRed),
                  Core_Memoria_Script.html (window.CacheL2,
@@ -822,6 +824,20 @@ DEPENDENCIAS:    Global_Script.html (postBackend, asegurarSesion,
 
     function onVisibilityChange() {
       if (document.visibilityState !== 'visible') return;
+
+      /* R212 · «FRASE NUEVA EN CADA REAPERTURA» (orden del dueño):
+         el título del header se sorteaba UNA vez al arrancar y
+         quedaba clavado si la app se reanudaba sin recargar — el
+         caso normal al «cerrar y volver a abrir» en móvil. El
+         despertar (oculto→visible) RE-SORTEA del vector ROOTJSON;
+         mientras la app sigue abierta NO cambia (el evento solo
+         dispara en transiciones reales). Con guardia: sin SISTEMA
+         cargado no se toca — el arranque aún no pintó y llamarlo
+         ocultaría el h1. El throttle de 60 s es SOLO del catálogo:
+         la frase se re-sortea en TODA reapertura. */
+      if (window.SISTEMA && window.SISTEMA.root) {
+        pintarTituloHeader();
+      }
 
       var ahora = Date.now();
       if (ahora - ULTIMO_REFRESH_MS < THROTTLE_REFRESH_MS) return;

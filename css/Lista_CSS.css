@@ -12,10 +12,11 @@ RESPONSABILIDAD: CSS del menú lista: botón volver, título de
                  grilla estilo Mercado Libre (el grid vive en el
                  contenedor de items de la página del carril:
                  .carril-items.en-grilla, con fondo ML centralizado
-                 --color-grilla del Core),
+                 --color-grilla del Core) y radios cuadrados de card
+                 (6px, 5px en ≤360px — R212, orden del dueño),
                  botón "Compartir lista" alineado a la derecha,
                  avisos y skeletons de lista y detalle.
-VERSIÓN:         2.27
+VERSIÓN:         2.28
 DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
                  Index.html (estructura), Promo_CSS.html (regla
                  .badge re-estilizada)
@@ -721,7 +722,7 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
   }
   .grilla-item {
     display: flex; flex-direction: column; padding: 0;
-    border: 1px solid var(--color-grilla-borde); border-radius: 12px; background: #ffffff;
+    border: 1px solid var(--color-grilla-borde); border-radius: 6px; background: #ffffff;
     overflow: hidden; font-family: inherit; text-align: left; cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     transition: transform 0.12s ease;
@@ -862,7 +863,7 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
 
   @media (max-width: 360px) {
     .carril-items.en-grilla { gap: 10px 8px; padding: 10px 12px 20px; }
-    .grilla-item { border-radius: 10px; }
+    .grilla-item { border-radius: 5px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
