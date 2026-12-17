@@ -8,12 +8,13 @@ RESPONSABILIDAD: Estilos del Open Ad de apertura (estilo App Open
                  9:16 es EL PROTAGONISTA: fondo de la capa TENUE
                  (velo oscuro suave que deja ver la app atenuada),
                  sin sombra en la imagen. La franja inferior del
-                 creativo lleva la FILA DE BOTONES del anuncio
-                 (R196): el par primario/secundario de la app.
-VERSIÓN:         1.8.1
+                 creativo lleva EL ÚNICO BOTÓN del anuncio (R215):
+                 «Ver detalles», vidrio que toma el color de la foto.
+VERSIÓN:         1.9
 DEPENDENCIAS:    Opend_Ad_Script.html (crea el nodo), Telefono.css
                  (.glass anfitrión), Core_CSS.html (variables
-                 .botonPrimario/.botonSecundario — R196), Index.html
+                 tipográficas del botón), Iconos.js (glifo «flecha»),
+                 Index.html
 ════════════════════════════════════════════════════════════════════*/
 
   /* ============================================================
@@ -100,13 +101,11 @@ DEPENDENCIAS:    Opend_Ad_Script.html (crea el nodo), Telefono.css
   }
 
   /* ============================================================
-     R196 · FILA DE BOTONES DEL ANUNCIO (orden del dueño): el MISMO
-     par primario/secundario de la app — réplica exacta de forma,
-     tipografía y estados; SOLO cambian el relleno (elección B del
-     dueño, 11-dic-2026) y el ancho (la fila reparte a la mitad).
-     Va anclada al fondo del creativo, DENTRO de la franja limpia
-     que trae la pieza (≈15-17% en los creativos reales 1080×1920
-     webp: 291px #0188E2 / 324px #F96402 medidos).
+     R215 · FILA DEL ANUNCIO (orden del dueño, 17-dic-2026): UN
+     SOLO BOTÓN a fila completa — el CTA del post SALIÓ del
+     anuncio. Va anclada al fondo del creativo, DENTRO de la
+     franja limpia que trae la pieza (≈15-17% en los creativos
+     reales 1080×1920 webp: 291px #0188E2 / 324px #F96402 medidos).
      ============================================================ */
   .openad-fila {
     position: absolute;
@@ -119,70 +118,79 @@ DEPENDENCIAS:    Opend_Ad_Script.html (crea el nodo), Telefono.css
     z-index: 1;                /* la X (arriba) manda con su 2 */
   }
 
-  /* SECUNDARIO «Ver detalles» · la píldora de la app (Global
-     .pwa-instalar / Reserva_Exito .exito-whatsapp / Partner .pf-wa:
-     borde fino, radio 999, letra .botonSecundario centrada y velo
-     tenue al activo) con su ÚNICO ajuste B: fondo BLANCO en lugar
-     de transparente — sobre la franja de color el gris #7A828A
-     transparente es invisible (1.05:1/1.27:1 medidos). */
-  .openad-detalle {
-    flex: 1 1 0;
-    min-width: 0;
-    padding: 14px 20px;
-    border: 1.5px solid rgba(15, 23, 42, 0.16);
-    border-radius: 999px;
-    background: #ffffff;
-    color: var(--color-botonSecundario);
-    font-family: inherit;
-    font-size: var(--size-botonSecundario);
-    font-weight: var(--weight-botonSecundario);
-    line-height: 1.2;
-    letter-spacing: -0.1px;
-    text-align: center;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
-  }
-  .openad-detalle:active {
-    background: rgba(15, 23, 42, 0.04);
-  }
-
-  /* PRIMARIO · el CTA del post: R197 · NEGRO TINTA #1f2937, el ink
-     de la app (orden del dueño, 11-dic-2026): un oscuro neutro se
-     ve bien sobre CUALQUIER franja — azul #0188E2, naranja #F96402
-     y las que vengan — y con la pastilla negra el borde blanco
-     sobra (sin borde: era el parche del naranja sobre naranja).
-     Letra .botonPrimario blanca, sombra neutra. Texto centrado,
-     SIN flecha: la fila reparte el ancho a la mitad. */
-  .openad-cta {
-    flex: 1 1 0;
-    min-width: 0;
-    padding: 14px 20px;
-    border: 0;
-    border-radius: 999px;
-    background: #1f2937;
+  /* ============================================================
+     R215 · EL ÚNICO BOTÓN «Ver detalles» (orden del dueño,
+     17-dic-2026). VIDRIO que absorbe el color de CADA imagen:
+     velo blanco 13% + blur(12px) — la foto se ve a través del
+     botón y su color NUNCA se pierde. Hairline interior
+     (contorno 0.75px + destello superior) para que el vidrio se
+     lea como vidrio; radio 14px (el del ejemplo del dueño) y
+     TIPOGRAFÍA CENTRALIZADA de la app (variables Core: mismo
+     tamaño y peso que el resto de los botones). Sin hover ni
+     nada que no exista en teléfono: el único estado es :active
+     (el vidrio se aclara al dedo). Flecha «flecha» del registro
+     Iconos (data-glifo → pintarGlifos la inyecta como SVG
+     inline), a la derecha del texto: continuidad, ir al post.
+     ============================================================ */
+  .openad-ver {
+    width: 100%;
+    padding: 15px 20px;
+    border: none;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.13);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow:
+      inset 0 0 0 0.75px rgba(255, 255, 255, 0.35),  /* contorno fino */
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.15),     /* destello superior */
+      0 4px 14px rgba(0, 0, 0, 0.08);                /* sombra exterior suave */
     color: #ffffff;
     font-family: inherit;
     font-size: var(--size-botonPrimario);
     font-weight: var(--weight-botonPrimario);
     line-height: 1.2;
     letter-spacing: -0.1px;
-    text-align: center;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.20), 0 3px 8px rgba(15, 23, 42, 0.10);
-    transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
   }
 
-  /* CTA INACTIVO · el tenue general del Core (:disabled de
-     .cta-reservar): negro apagado al 45% — visible sobre cualquier
-     franja sin dejar de leerse «off», sin sombra y sin acción. */
-  .openad-cta:disabled {
-    opacity: 0.45;
-    color: #ffffff;
-    -webkit-text-fill-color: #ffffff;
-    box-shadow: none !important;
-    cursor: default;
+  /* Al dedo (teléfono): el vidrio se aclara y el contorno responde. */
+  .openad-ver:active {
+    background: rgba(255, 255, 255, 0.22);
+    box-shadow:
+      inset 0 0 0 0.75px rgba(255, 255, 255, 0.55),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.15),
+      0 6px 18px rgba(0, 0, 0, 0.12);
+  }
+
+  /* Texto + flecha viajan JUNTOS centrados: una sola unidad de
+     llamada con continuidad a la derecha (la flecha es el SVG
+     inline que deja pintarGlifos dentro del span). */
+  .openad-ver-texto { text-align: center; }
+  .openad-ver-flecha {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .openad-ver-flecha svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* RESPALDO sin backdrop-filter (WebView viejo): el vidrio cae a
+     velo de tinta — el texto blanco sigue legible sobre cualquier
+     foto. Donde sí hay blur, @supports no pinta nada. */
+  @supports not ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+    .openad-ver { background: rgba(15, 23, 42, 0.38); }
   }
 
   /* ============================================================

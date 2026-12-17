@@ -12,34 +12,31 @@ RESPONSABILIDAD: Open Ad de apertura (estilo App Open Ad de Mercado
                  items[] }) y si HOY toca, monta la capa sobre la app
                  mientras termina de cargar: creativo 9:16
                  protagonista con fondo tenue detrás.
-                 · idPost lleno → FILA DE DOS BOTONES (R196) sobre la
-                   franja inferior del creativo: «Ver detalles» abre
-                   el post y el CTA lleva el texto y la acción del
-                   CTA real del post (espejo de las reglas de
-                   Core_Post: pronto apaga, modo whatsapp activa,
-                   cupos en cero apagan). La imagen NO es clic y es
-                   LA DEL ITEM (R198): PROMOJSON.imagen volvió a ser
-                   el creativo — el item decide QUÉ post, CUÁNDO y
-                   CON QUÉ imagen.
+                 · idPost lleno → UN SOLO BOTÓN «Ver detalles» (R215,
+                   orden del dueño 17-dic-2026: el CTA del post SALIÓ
+                   del anuncio). Vidrio que toma el color de la foto
+                   + flecha «flecha» del registro Iconos a la derecha
+                   (continuidad: ir al post). La fila NO depende del
+                   detalle ni del estado del post — el post, al
+                   abrirse, enseña SU CTA real con su estado. La
+                   imagen NO es clic y es LA DEL ITEM (R198):
+                   PROMOJSON.imagen es el creativo — el item decide
+                   QUÉ post, CUÁNDO y CON QUÉ imagen.
                  · idPost vacío → SIN botones: la imagen del item
                    ES el CTA y abre el WhatsApp del anuncio.
-                 R197 · EL ESTADO DEL CTA SALE DEL DETALLE
-                 (PostFull.obtener): el catálogo TABLAS no lleva
-                 postJson ni planJson — el cta, ctaInactivo,
-                 mensajeCta y los cupos viven SOLO en el PostDetalle
-                 del post. El texto del CTA es SIEMPRE el de la BD
-                 (meta.cta / meta.ctaInactivo); si ninguno resuelve,
-                 el anuncio NO se monta (nunca un CTA inventado).
-VERSIÓN:         2.2
+                 R215 · SIN ESPERA DE DETALLE: al no existir CTA que
+                 vestir, el anuncio se monta en cuanto precarga la
+                 imagen — PostFull dejó de ser dependencia (menos
+                 una red, menos un modo de fallo).
+VERSIÓN:         2.3
 DEPENDENCIAS:    Index.html (SISTEMA), Global_Script.js
                  (ventanaVigente, abrirWhatsapp, postBackend,
                  asegurarSesion), Seccion_Imagen_Script.js
                  (urlImagenDirecta), Chips_Script.js (getChipActivo,
                  seleccionar), Ciudad_Sheet_Script.js (getActual),
                  Compartir_Script.js (veredictoEntrante),
-                 Core_Memoria_Script.js (PostFull.obtener — R171),
-                 Core_CSS.html (variables .botonPrimario y
-                 .botonSecundario del par de botones — R196),
+                 Iconos.js (glifo «flecha» del botón — R215),
+                 Core_CSS.html (variables tipográficas del botón),
                  Telefono.css (.glass anfitrión), Opend_Ad_CSS.css
 ════════════════════════════════════════════════════════════════════*/
 
@@ -214,111 +211,30 @@ DEPENDENCIAS:    Index.html (SISTEMA), Global_Script.js
     }
 
     /* ============================================================
-       R196/R197 · EL CTA DEL POST EN EL ANUNCIO (orden del dueño,
-       11-dic-2026). La fila lleva el par de la app: «Ver detalles»
-       (secundario) y el CTA del post (primario). El estado del CTA
-       ES EL ESPEJO de Core_Post.actualizarTextoCTA — mismas reglas
-       y mismo orden: PRONTO apaga (texto de meta.ctaInactivo), el
-       modo whatsapp activa, la suma de cupos del planJson en cero
-       apaga.
-
-       R197 · LA FUENTE ES EL DETALLE: _estadoCtaDe(post, det) lee
-       el meta y el planJson del DETALLE que trae PostFull.obtener —
-       el catálogo TABLAS no los lleva (post solo aporta el estado
-       de la matriz, que sí viaja en el índice). EL TEXTO ES SIEMPRE
-       EL DE LA BD (meta.cta / meta.ctaInactivo): si ninguno
-       resuelve, _filaBotones devuelve vacío y la fila no se pinta —
-       sin texto inventado. El botón apagado no tiene acción (el
-       tenue general :disabled del Core).
+       R215 · EL ÚNICO BOTÓN DEL ANUNCIO (orden del dueño,
+       17-dic-2026): «Ver detalles». El CTA del post SALIÓ del
+       anuncio (antes R196/R197: el par secundario+primario con el
+       estado espejo de Core_Post) — ahora la fila existe SI el
+       item tiene idPost asignado, sin leer detalle ni estado: el
+       post, al abrirse, enseña SU CTA real (pronto apaga, whatsapp
+       activa, cupos en cero apagan — esas reglas siguen vivas en
+       Core_Post, no aquí). Texto literal del botón; la flecha es
+       el glifo «flecha» del registro Iconos (data-glifo, la pinta
+       pintarGlifos — cero SVG hardcodeado).
        ============================================================ */
-    function _esc(t) {
-      return String(t == null ? '' : t)
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-
-    function _ctaEsWhatsapp(meta) {
-      return String((meta || {}).mensajeCta || '').trim().length > 0;
-    }
-
-    function _ctaTotalCupos(planJson) {
-      if (!Array.isArray(planJson) || planJson.length === 0) return null;
-      var total = 0;
-      planJson.forEach(function (p) { total += Number(p.cupo || 0); });
-      return total;
-    }
-
-    function _estadoCtaDe(post, det) {
-      /* la fuente del meta y del plan es el DETALLE; el post
-         (catálogo o post:change enriquecido) aporta el estado. */
-      var fuente = (det && det.postJson) ? det : post;
-      if (!fuente) return null;
-      var meta = (fuente.postJson || {}).meta || {};
-      var estado = (post && post.estado) || _estadosPost().activo;
-      if (estado === _estadosPost().pronto) {
-        return { texto: meta.ctaInactivo || meta.cta || '', inactivo: true };
-      }
-      if (_ctaEsWhatsapp(meta)) {
-        return { texto: meta.cta || '', inactivo: false };
-      }
-      if (_ctaTotalCupos(fuente.planJson) === 0) {
-        return { texto: meta.ctaInactivo || meta.cta || '', inactivo: true };
-      }
-      return { texto: meta.cta || '', inactivo: false };
-    }
-
-    /* R196/R197 · FILA de dos botones (el par completo del dueño).
-       El texto del CTA viaja escapado: es texto de la BD. Sin texto
-       que pintar → fila vacía (sin botones, sin texto inventado). */
-    function _filaBotones(estadoCta) {
-      if (!estadoCta || !String(estadoCta.texto || '').trim()) return '';
+    function _filaBotones() {
       return '' +
         '<div class="openad-fila">' +
-          '<button type="button" class="openad-detalle">Ver detalles</button>' +
-          '<button type="button" class="openad-cta"' +
-            (estadoCta.inactivo ? ' disabled' : '') + '>' +
-            _esc(estadoCta.texto) +
+          '<button type="button" class="openad-ver">' +
+            '<span class="openad-ver-texto">Ver detalles</span>' +
+            '<span class="openad-ver-flecha" data-glifo="flecha"></span>' +
           '</button>' +
         '</div>';
     }
 
-    /* R196 · El CTA del anuncio DISPARA EL CTA REAL DEL POST: se
-       pide el post (la _irAPost de siempre) y cuando llega
-       (post:change con su id) se PULSA el botón .cta-reservar
-       activo de la publicación — el mismo click del usuario:
-       Core_Post avisa a Telegram y resuelve el modo whatsapp,
-       Reserva abre su hoja. Apagado o sin botón → no pasa nada
-       (la publicación quedó abierta). Guardia de 8 s. */
-    function _dispararCtaDelPost(idPost) {
-      var id = String(idPost || '').trim();
-      if (!id) return;
-
-      var listo = false;
-      var guardia = null;
-
-      function alLlegar(e) {
-        if (listo) return;
-        var d = (e && e.detail) || {};
-        if (String(d.idPost || '') !== id) return;
-        listo = true;
-        document.removeEventListener('post:change', alLlegar);
-        if (guardia) clearTimeout(guardia);
-        var estado = _estadoCtaDe(d.post);  /* post:change llega enriquecido */
-        if (!estado || estado.inactivo) return;
-        setTimeout(function () {
-          var btn = document.querySelector('.cta-reservar');
-          if (btn && !btn.disabled) btn.click();
-        }, 90);
-      }
-
-      guardia = setTimeout(function () {
-        if (listo) return;
-        listo = true;
-        document.removeEventListener('post:change', alLlegar);
-      }, 8000);
-
-      document.addEventListener('post:change', alLlegar);
-    }
+    /* R215 · el disparo del CTA real (.cta-reservar) vivía aquí
+       (R196) y SALIÓ con el CTA del anuncio: «Ver detalles» abre el
+       post y su propio CTA manda, como en cualquier visita. */
 
     /* ============================================================
        TIEMPOS DEL ANUNCIO · R122 (milisegundos, cada campaña es
@@ -356,14 +272,14 @@ DEPENDENCIAS:    Index.html (SISTEMA), Global_Script.js
        a lo que verá el teléfono; en un teléfono real el vidrio es
        pantalla completa (mismo camino de código). Sin vidrio,
        respaldo en el body con .openad-fijo (capa fija).
-       R196 · LA SALIDA: con idPost manda la FILA DE BOTONES
-       («Ver detalles» + CTA del post; la imagen NO es clic). Sin
+       R215 · LA SALIDA: con idPost manda EL ÚNICO BOTÓN
+       («Ver detalles», vidrio + flecha; la imagen NO es clic). Sin
        idPost y con teléfono, la imagen ES el CTA (WhatsApp) y cierra
        con fade-out; sin destino no es clic y la pieza queda con su
        X. La X nace OCULTA y aparece con fade-in
        tras esperaX (Ley de la X: siempre termina apareciendo).
        ============================================================ */
-    function montar(it, urlImagen, det) {
+    function montar(it, urlImagen) {
       var capa = document.createElement('div');
       capa.className = 'openad';
       capa.id = 'openad';
@@ -378,18 +294,15 @@ DEPENDENCIAS:    Index.html (SISTEMA), Global_Script.js
       var idOpenAd = String(it.idOpenAd || '').trim();
       var tiempos  = _tiemposDe(it);
 
-      /* R196/R197 · idPost lleno → PAR COMPLETO sobre la franja del
-         creativo («Ver detalles» + CTA del post); la imagen NO es
-         clic. El estado del CTA sale del DETALLE (det es el
-         PostFull del post; el catálogo aporta el estado).
-         idPost vacío → sin botones: la imagen ES el CTA (WhatsApp
-         del anuncio), como siempre. */
-      var estadoCta = idp ? _estadoCtaDe(_buscarPost(idp), det) : null;
-
+      /* R215 · idPost lleno → EL ÚNICO BOTÓN sobre la franja del
+         creativo («Ver detalles», vidrio + flecha); la imagen NO es
+         clic. Sin detalle ni estado: la fila solo pregunta si el
+         item tiene idPost. idPost vacío → sin botones: la imagen ES
+         el CTA (WhatsApp del anuncio), como siempre. */
       capa.innerHTML =
         '<figure class="openad-creativo">' +
           '<img class="openad-img" alt="" draggable="false">' +
-          (estadoCta ? _filaBotones(estadoCta) : '') +
+          (idp ? _filaBotones() : '') +
           '<button type="button" class="openad-cerrar" aria-label="Cerrar" data-glifo="close"></button>' +
         '</figure>';
 
@@ -426,13 +339,13 @@ DEPENDENCIAS:    Index.html (SISTEMA), Global_Script.js
       capa.querySelector('.openad-cerrar')
           .addEventListener('click', cerrar);
 
-      /* R196/R197 · LA FILA (solo con idPost y texto real del
-         post): «Ver detalles» abre el post; el CTA dispara el CTA
-         real del post. Si la fila no se pintó (sin texto que
-         resolver) no hay botones que amarrar. Telemetría y aviso de
-         Telegram de siempre. */
-      if (estadoCta && capa.querySelector('.openad-detalle')) {
-        capa.querySelector('.openad-detalle').addEventListener('click', function () {
+      /* R215 · EL ÚNICO BOTÓN (solo si el item tiene idPost):
+         «Ver detalles» abre el post — telemetría y aviso de
+         Telegram de siempre; el CTA real del post manda DENTRO del
+         post, no desde el anuncio. */
+      var btnVer = capa.querySelector('.openad-ver');
+      if (btnVer) {
+        btnVer.addEventListener('click', function () {
           try {
             if (window.Analitica) {
               window.Analitica.enviar('openad_click', { idOpenAd: idOpenAd });
@@ -440,20 +353,6 @@ DEPENDENCIAS:    Index.html (SISTEMA), Global_Script.js
           } catch (_) {}
           _avisarTelegram(idOpenAd);
           cerrar();
-          setTimeout(function () { _irAPost(idp); }, 80);
-        });
-
-        var btnCta = capa.querySelector('.openad-cta');
-        btnCta.addEventListener('click', function () {
-          if (btnCta.disabled) return;
-          try {
-            if (window.Analitica) {
-              window.Analitica.enviar('openad_click', { idOpenAd: idOpenAd });
-            }
-          } catch (_) {}
-          _avisarTelegram(idOpenAd);
-          cerrar();
-          _dispararCtaDelPost(idp);
           setTimeout(function () { _irAPost(idp); }, 80);
         });
       }
@@ -534,8 +433,8 @@ DEPENDENCIAS:    Index.html (SISTEMA), Global_Script.js
        es la promesa clicada). Lista compartida y carga normal →
        promo de siempre.
        Precarga con guardia: la imagen manda, el boot de la app
-       NUNCA espera. R197/R198: el promo con idPost pide el detalle
-       del post (PostFull) por el CTA — tampoco espera la app.
+       NUNCA espera. R215: sin CTA que vestir, el promo ya no pide
+       el detalle (PostFull) — menos una red antes de montar.
        ============================================================ */
     var esperaSesion = false;   /* reintento único (páginas GitHub) */
 
@@ -586,10 +485,10 @@ DEPENDENCIAS:    Index.html (SISTEMA), Global_Script.js
 
         /* R198 · LA IMAGEN VUELVE A PROMOJSON (orden del dueño,
            11-dic-2026): el creativo es SIEMPRE item.imagen, con o
-           sin idPost. El CTA (texto y estado) sigue saliendo del
-           DETALLE (PostFull) — TABLAS no trae postJson. Sin detalle
-           o sin cta que resuelva texto, el anuncio NO se monta:
-           nunca un CTA inventado. */
+           sin idPost. R215 · el anuncio ya NO espera el detalle
+           (PostFull): no hay CTA que vestir — la fila solo pregunta
+           si el item tiene idPost. Montaje en cuanto precarga la
+           imagen; el CTA real del post manda dentro del post. */
 
         /* Drive → lh3 directo (misma conversión de la app) */
         var url = String(it.imagen || '').trim();
@@ -598,21 +497,6 @@ DEPENDENCIAS:    Index.html (SISTEMA), Global_Script.js
           url = window.SeccionImagen.urlImagenDirecta(url);
         }
         if (!url) return;
-
-        var idp = String(it.idPost || '').trim();
-        if (idp) {
-          if (!(window.PostFull &&
-                typeof window.PostFull.obtener === 'function')) return;
-          window.PostFull.obtener(idp).then(function (det) {
-            var cta = _estadoCtaDe(_buscarPost(idp), det);
-            if (!cta || !String(cta.texto || '').trim()) return;
-            _precargar(url, function (ok) {
-              if (!ok) return;
-              montar(it, url, det);
-            });
-          }, function () {});
-          return;
-        }
 
         _precargar(url, function (ok) {
           if (!ok) return;
