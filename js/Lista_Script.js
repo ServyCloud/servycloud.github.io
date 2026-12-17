@@ -13,8 +13,11 @@ RESPONSABILIDAD: window.Lista — la fábrica de la vidriera de items
                  de cada post) evita remontar lo que ya está al día
                  — cero parpadeos al deslizar o al revalidar el
                  catálogo.
-                 · lista = avatar circular con la INICIAL DEL TÍTULO
-                 + título (.subtitulo) + estrella métrica pasiva +
+                 · lista = avatar CUADRADO (esquinas 12px, borde
+                 1px pastel del post — R216) en cascada partner →
+                 primera imagen del post con foto propia (flag
+                 tieneImagen) → INICIAL DEL NOMBRE DEL PARTNER +
+                 título (.subtitulo) + estrella métrica pasiva +
                  "Ver publicación"; grilla (la define el campo vista
                  del chip en CHIPSJSON) = tarjetas 2 por fila estilo
                  Mercado Libre — imagen 1:1 montada SIN src (data-l2
@@ -23,9 +26,8 @@ RESPONSABILIDAD: window.Lista — la fábrica de la vidriera de items
                  disco, sin red), badge .badgeNuevo/.badgeUsado,
                  título a 2 líneas y slot precio/fecha ("A
                  consultar" si no hay). Datos horneados en el
-                 catálogo. La búsqueda filtra DENTRO de cada chip
-                 (R173): con término, cada página muestra solo sus
-                 items que concuerdan.
+                 catálogo. La búsqueda sigue SIEMPRE en lista (y
+                 fija el carril en la página visible).
                  · La PRECARGA del primer post (PostFull) solo corre
                  en la página VISIBLE: la cuota no paga por páginas
                  que nadie mira.
@@ -33,29 +35,27 @@ RESPONSABILIDAD: window.Lista — la fábrica de la vidriera de items
                  'orden:change': recomendado, nombre, categoría (con
                  cabecera de grupo), más compartidos y mejor
                  valorados.
-                 · R161 · LAS PÁGINAS NACEN PINTADAS: cada cambio
-                 de catálogo, ciudad u orden repinta la TIRA
-                 COMPLETA (pintarTodo) — pintura local, cero
-                 llamadas al servidor; las fotos siguen cobrándose
-                 solo cuando una página se asoma. Nunca hay
-                 vecinos vacíos, ni estallido de remontes al
-                 aterrizar, ni alturas que cambien en pleno vuelo.
-                 'carril:asentado' repinta SOLO lo vencido (la
-                 FIRMA barre lo al día: en reposo no hay trabajo).
-                 El RESPIRO del scroll vertical es del PULSO del
-                 dueño (lo ordena el propio carril antes de
-                 viajar): cambiar de chip con un toque vuelve
-                 arriba; deslizar, jamás. 'chips:change' solo
-                 anota el chip activo — el chip en vuelo se
-                 ilumina sin trabajo y la llegada se avisa UNA
-                 vez, al asentarse. Escucha 'chips:change',
+                 · R160 · EL CARRIL MANDA EL RITMO: mientras el
+                 carril está EN VIAJE, los chips:change que llegan
+                 como consecuencia del deslizamiento NO pintan ni
+                 resetean (SwipeChips.enViaje) — pintar en pleno
+                 vuelo abortaba los viajes (pantalla cortada,
+                 saltos de dos chips, regreso contra el dedo). Al
+                 reposo, 'carril:asentado' repinta la página llegada
+                 SIN respiro vertical y PREPARA LOS VECINOS (solo
+                 texto: las fotos siguen a demanda) — alturas
+                 estables antes del próximo viaje. El RESPIRO de
+                 scroll vertical queda RESERVADO AL CLICK: cambiar
+                 de chip con un toque vuelve arriba; deslizar,
+                 jamás. La FIRMA hace que preparar un vecino ya al
+                 día no cueste nada. Escucha 'chips:change',
                  'carril:asentado', 'buscar:change',
                  'ciudad:change' y 'orden:change'.
                  · El detalle vive en window.ListaDetalle; las
                  puertas clásicas (abrirDetalle, cerrarDetalle,
                  partner, seleccionar, getModo, getPostActivo)
                  delegan ahí.
-VERSIÓN:         2.43
+VERSIÓN:         2.44
 DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
                  Global_Script.html (postBackend),
                  Core_Swipe_Script.html (window.SwipeChips · carril),
@@ -737,18 +737,30 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
 
         var titulo  = post.titulo || post.id;
         var color   = post.colorOficial || '#475569';
+        var pastel  = post.colorPastel || '';
         var claro   = post.colorClaro || '#f1f5f9';
         var like    = Number(post.like) || 0;
         var avatar  = partner ? String(partner.avatar || '').trim() : '';
         var nombreP = (partner && partner.nombre) ? String(partner.nombre).trim() : '';
 
-        /* AVATAR DEL ITEM: CÍRCULO PERFECTO (el CSS lo centra y
-           le da 52×52). Regla del avatar: con datos en AVATAR va
-           la IMAGEN del partner dentro del círculo; sin datos,
-           la INICIAL DEL NOMBRE del partner. La letra lleva la
-           tipografía .tituloPost y el colorOficial del post;
-           fondo colorClaro de siempre. */
+        /* AVATAR DEL ITEM: CUADRADO CASHEA (el CSS lo centra, le
+           da 52×52, esquinas 12px y borde 1px en el colorPastel
+           del post — R216, orden del dueño: el círculo muere).
+           CASCADA en 3 niveles, igual que la imagen de la grilla:
+           1º la IMAGEN del partner; 2º la PRIMERA IMAGEN del post
+           (post.imagen — la MISMA URL horneada de la grilla, mismo
+           carril L2: una descarga sirve a card, avatar y galería)
+           SOLO si el post tiene foto PROPIA — el flag tieneImagen
+           del índice (R216) lo sabe: sin él, un post mudo pintaría
+           la imagen genérica del Setup como si fuera suya; 3º la
+           INICIAL DEL NOMBRE del partner, la última y segura. La
+           letra lleva la tipografía .tituloPost y el colorOficial
+           del post; fondo colorClaro de siempre. */
         var inicial = nombreP ? nombreP.charAt(0).toUpperCase() : 'S';
+        var imgPost = (post.tieneImagen === true && post.imagen)
+          ? String(post.imagen) : '';
+        var conMemoria = !!(window.SeccionImagen &&
+          typeof window.SeccionImagen.poblarConL2 === 'function');
 
         var btn = document.createElement('button');
         btn.type = 'button';
@@ -756,13 +768,21 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
         btn.setAttribute('data-post', post.id);
 
         btn.style.setProperty('--post-color', color);
+        btn.style.setProperty('--post-pastel', pastel);
         btn.style.setProperty('--post-claro', claro);
 
         var html = '';
         html += '<span class="item-avatar" aria-hidden="true">' +
                 (avatar
-                  ? '<img class="item-avatar-img" src="' + escapeHtml(avatar) + '" alt="" />'
-                  : escapeHtml(inicial)) +
+                  ? '<img class="item-avatar-img" data-origen="partner" src="' +
+                    escapeHtml(avatar) + '" alt="" />'
+                  : (imgPost
+                      ? (conMemoria
+                          ? '<img class="item-avatar-img" data-origen="post" data-l2="' +
+                            escapeHtml(imgPost) + '" alt="" decoding="async">'
+                          : '<img class="item-avatar-img" data-origen="post" src="' +
+                            escapeHtml(imgPost) + '" alt="" loading="lazy" decoding="async">')
+                      : escapeHtml(inicial))) +
                 '</span>';
         html += '<span class="body">';
         html +=   '<span class="fila-titulo">';
@@ -786,6 +806,34 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
         html += '</span>';
 
         btn.innerHTML = html;
+
+        /* RED DE SEGURIDAD de la cascada (R216): la foto que
+           falle cede al siguiente eslabón — partner → primera
+           imagen del post → inicial (igual que la grilla cae a
+           la inicial cuando su card falla). El respaldo del
+           eslabón 2 va por src DIRECTO: la memoria L2 ya cobró
+           o no existe. Sin foto viva, la letra manda. */
+        var avImg = btn.querySelector('.item-avatar-img');
+        if (avImg) {
+          avImg.addEventListener('error', function () {
+            var caja = btn.querySelector('.item-avatar');
+            if (!caja) return;
+            if (avImg.getAttribute('data-origen') === 'partner' && imgPost) {
+              var img2 = document.createElement('img');
+              img2.className = 'item-avatar-img';
+              img2.setAttribute('data-origen', 'post');
+              img2.src = imgPost;
+              img2.alt = '';
+              img2.addEventListener('error', function () {
+                caja.textContent = inicial;   /* última y segura */
+              });
+              caja.textContent = '';
+              caja.appendChild(img2);
+            } else {
+              caja.textContent = inicial;     /* última y segura */
+            }
+          });
+        }
 
         if (typeof window.pintarGlifos === 'function') {
           window.pintarGlifos(btn);

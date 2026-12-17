@@ -9,8 +9,10 @@ RESPONSABILIDAD: Estilos del Open Ad de apertura (estilo App Open
                  (velo oscuro suave que deja ver la app atenuada),
                  sin sombra en la imagen. La franja inferior del
                  creativo lleva EL ÚNICO BOTÓN del anuncio (R215):
-                 «Ver detalles», vidrio que toma el color de la foto.
-VERSIÓN:         1.9
+                 «Ver detalles», vidrio que toma el color de la
+                 foto; flecha PINEADA al borde derecho con el texto
+                 centrado exacto (R216, orden del dueño).
+VERSIÓN:         1.10
 DEPENDENCIAS:    Opend_Ad_Script.html (crea el nodo), Telefono.css
                  (.glass anfitrión), Core_CSS.html (variables
                  tipográficas del botón), Iconos.js (glifo «flecha»),
@@ -133,6 +135,7 @@ DEPENDENCIAS:    Opend_Ad_Script.html (crea el nodo), Telefono.css
      inline), a la derecha del texto: continuidad, ir al post.
      ============================================================ */
   .openad-ver {
+    position: relative;
     width: 100%;
     padding: 15px 20px;
     border: none;
@@ -169,12 +172,18 @@ DEPENDENCIAS:    Opend_Ad_Script.html (crea el nodo), Telefono.css
       0 6px 18px rgba(0, 0, 0, 0.12);
   }
 
-  /* Texto + flecha viajan JUNTOS centrados: una sola unidad de
-     llamada con continuidad a la derecha (la flecha es el SVG
-     inline que deja pintarGlifos dentro del span). */
+  /* R216 · TEXTO CENTRADO EXACTO, flecha PINEADA a la derecha:
+     el texto centra solo (el justify-content del botón), la
+     flecha sale del flujo y queda clavada al borde derecho
+     (right 16px), centrada en vertical — el SVG inline que
+     deja pintarGlifos dentro del span. Orden del dueño: la
+     flecha señala la salida sin desplazar el centro del texto. */
   .openad-ver-texto { text-align: center; }
   .openad-ver-flecha {
-    flex-shrink: 0;
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
     width: 18px;
     height: 18px;
     display: flex;

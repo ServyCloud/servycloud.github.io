@@ -5,8 +5,10 @@ ESPEJO GITHUB:   github/css/Lista_CSS.css (subir a GitHub Pages; editar en GAS y
 PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: CSS del menú lista: botón volver, título de
                  categoría, alternancia lista ↔ detalle con fade,
-                 items con línea tenue (avatar circular del item
-                 con la inicial del título + título .subtitulo + estrella
+                 items con línea tenue (avatar CUADRADO del item —
+                 esquinas 12px, borde 1px pastel del post, cascada
+                 partner → primera imagen del post → inicial —
+                 R216 + título .subtitulo + estrella
                  métrica + fila con "Ver publicación" naranja),
                  cabecera de grupo,
                  grilla estilo Mercado Libre (el grid vive en el
@@ -16,7 +18,7 @@ RESPONSABILIDAD: CSS del menú lista: botón volver, título de
                  (6px, 5px en ≤360px — R212, orden del dueño),
                  botón "Compartir lista" alineado a la derecha,
                  avisos y skeletons de lista y detalle.
-VERSIÓN:         2.28
+VERSIÓN:         2.29
 DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
                  Index.html (estructura), Promo_CSS.html (regla
                  .badge re-estilizada)
@@ -390,14 +392,19 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
   }
 
   /* ============================================================
-     AVATAR DEL ITEM · CÍRCULO PERFECTO de 52×52 px
+     AVATAR DEL ITEM · CUADRADO CASHEA de 52×52 px
      (44×44 en ≤360px), centrado verticalmente en el item —
-     nunca se estira con el alto de la fila. Con datos en
-     AVATAR va la IMAGEN del partner dentro del círculo (cover,
-     bordes redondos); sin datos, la INICIAL DEL NOMBRE del
-     partner. LETRA con la tipografía de la maestra .tituloPost
-     (las mismas variables del Core) y el COLOR OFICIAL del post
-     (--post-color); fondo colorClaro de siempre (--post-claro).
+     nunca se estira con el alto de la fila. Esquinas 12px y
+     BORDE 1px en el colorPastel del post (R216, orden del
+     dueño: el círculo muere — el marco fino delimita la foto
+     sin ruido; sin pastel horneado, cae al colorClaro). La
+     FOTO va por la cascada del script (R216): 1º imagen del
+     partner; 2º primera imagen del post con foto propia
+     (flag tieneImagen del índice); 3º, última y segura, la
+     INICIAL DEL NOMBRE del partner. LETRA con la tipografía
+     de la maestra .tituloPost (las mismas variables del Core)
+     y el COLOR OFICIAL del post (--post-color); fondo
+     colorClaro de siempre (--post-claro).
      ============================================================ */
   .lista-item .item-avatar {
     position: relative;
@@ -406,7 +413,8 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
     width: 52px;
     height: 52px;
     margin-right: 12px;
-    border-radius: 50%;
+    border-radius: 12px;
+    border: 1px solid var(--post-pastel, var(--post-claro, #f1f5f9));
     overflow: hidden;
     background: var(--post-claro, #f1f5f9);
     color: var(--post-color, #475569);
@@ -419,12 +427,12 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
     justify-content: center;
   }
 
-  /* La imagen del avatar llena el círculo (regla del avatar:
-     con datos en AVATAR, foto; sin datos, la inicial). */
+  /* La imagen llena el cuadrado (la cascada del script decide
+     qué foto: partner → post → inicial). */
   .lista-item .item-avatar .item-avatar-img {
     width: 100%;
     height: 100%;
-    border-radius: 50%;
+    border-radius: 12px;
     object-fit: cover;
     display: block;
   }
@@ -623,7 +631,7 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
   .lista-skeleton-line.long   { width: 90%; }
   .lista-skeleton-line.ver    { width: 110px; flex: 0 0 auto; }
 
-  /* Espejo del item real: avatar circular de 52×52 a
+  /* Espejo del item real: avatar cuadrado de 52×52 a
    la izquierda + barras del título, el NOMBRE DEL PARTNER y el
    "Ver publicación" a la derecha. */
   .lista-skeleton-pie {
@@ -638,7 +646,7 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
     width: 52px;
     height: 52px;
     margin-right: 12px;
-    border-radius: 50%;
+    border-radius: 12px;   /* R216: espejo del avatar cuadrado real */
     background: rgba(15, 23, 42, 0.06);
   }
 
