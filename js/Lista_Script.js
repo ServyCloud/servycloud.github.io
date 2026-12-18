@@ -48,7 +48,7 @@ RESPONSABILIDAD: window.Lista — la fábrica de la vidriera de items
                  vive en window.ListaDetalle; las puertas clásicas
                  (abrirDetalle, cerrarDetalle, partner, seleccionar,
                  getModo, getPostActivo) delegan ahí.
-VERSIÓN:         2.45
+VERSIÓN:         2.46
 DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
                  Global_Script.html (postBackend),
                  Core_Swipe_Script.html (window.SwipeChips · carril),
@@ -325,7 +325,9 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
       var badge   = badgeDePost(post);
       var titulo  = post.titulo || post.id;
       var inicial = String(titulo).charAt(0).toUpperCase() || 'S';
-      var esChipCurso = idChip === 'cu';   /* anatomía de curso */
+      /* R218 · PARTNER EN CURSOS Y SERVICIOS (orden del dueño): la
+         fila de «quién lo da» ya no es exclusiva de cursos. */
+      var esChipPartner = (idChip === 'cu' || idChip === 'se');
       var esChipVenta = idChip === 've';   /* «Artículo» solo en venta */
       var nombreP = '';
       var partner = buscarPartner(post.idPartner);
@@ -355,10 +357,10 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
       html += '</span>';
       html += '<span class="grilla-titulo textoPrimario">' + escapeHtml(titulo) + '</span>';
 
-      if (esChipCurso) {
-        /* CURSOS · título + quién da el curso + badge; sin slot de
-           precio/fecha (orden del dueño: por ahora no muestra
-           fecha). La línea viste la maestra .cita (HTML). */
+      if (esChipPartner) {
+        /* CURSOS Y SERVICIOS · título + quién lo da + badge; sin
+           slot de precio/fecha (orden del dueño: por ahora no
+           muestra fecha). La línea viste la maestra .cita (HTML). */
         if (nombreP) {
           html += '<span class="grilla-partner cita">' + escapeHtml(nombreP) + '</span>';
         }
@@ -584,6 +586,8 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
             ':' + String(p.precioVenta || '') +
             ':' + String(p.monedaVenta || '') +
             ':' + String(p.fechaEvento || '') +
+            ':' + String(p.fechaInicio || '') +  /* R218: el criterio NUEVOS ordena — si cambia, la página remonta */
+            ':' + (Number(p.nImagenes) || 0) +   /* R218: la cuenta de fotos también ordena (3er criterio) */
             ':' + String(p.imagen || '') +
             ':' + String(p.colorOficial || '') +
             ':' + String(p.colorClaro || '') +

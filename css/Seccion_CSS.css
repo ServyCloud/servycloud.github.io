@@ -13,7 +13,7 @@ RESPONSABILIDAD: Estilos del lienzo del post: título encima, hero
                  bloque asesor, los puntos del carrusel y la
                  infraestructura de sheets .mk-sheet-* (leída por el
                  sheet de descripción y por Pregunta).
-VERSIÓN:         2.19
+VERSIÓN:         2.20
 DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
                  Pregunta_CSS.html (reutiliza .mk-sheet-*)
 ════════════════════════════════════════════════════════════════════*/
@@ -282,15 +282,24 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
     transition: transform 0.15s ease; display: flex; flex-direction: column;
   }
   .mk-cross-top {
+    /* R218 · LA FOTO ES 1:1 (orden del dueño): el ancho manda y la
+       altura lo sigue por aspect-ratio — la MISMA anatomía de la
+       fila 1 de la card de la grilla (.grilla-foto). position y
+       overflow son para el skeleton absoluto (el MISMO de la
+       grilla, Lista_CSS). Mientras carga, el clarito del banner
+       hace de fondo. */
     background: var(--post-claro, #f1f5f9);
     background: color-mix(in srgb, var(--post-color) 15%, #ffffff);
-    height: 60px; display: flex; align-items: center; justify-content: center;
+    position: relative; width: 100%;
+    aspect-ratio: 1 / 1; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
   }
   .mk-cross-img {
-    /* R217 · la FOTO cubre la franja superior (la MISMA anatomía
-       de la card de la grilla). Mientras carga, el clarito del
-       banner hace de fondo. */
-    width: 100%; height: 100%; object-fit: cover; display: block;
+    /* R218 · igual que .grilla-img: absoluta y cubriendo TODO el
+       cuadro 1:1. El skeleton (absoluto, primero en el DOM) brilla
+       debajo hasta que la foto llega o cede al avatar. */
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; display: block;
   }
   .mk-cross-avatar {
     /* R84: fondo BLANCO e inicial en el color PASTEL del post
@@ -310,13 +319,47 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
     text-overflow: ellipsis; margin: 0;
   }
   .mk-cross-card .grilla-badge-card {
-    /* R217 · el MISMO slot del badge de la grilla (Lista_CSS:
-       inline-flex, gap 5px, glifo 12px, maestras del Core) cierra
-       la card al pie; el -6px de tirón es del clúster precio→badge
-       y aquí no aplica. Sin badge (post sin idBadge o apagado), el
-       título respira y las cards igualan altura por el stretch. */
-    margin-top: auto;
+    /* R218 · con la FILA 3 de la grilla encima (partner o slot), el
+       badge recupera el -6px del clúster compacto de la grilla: el
+       tirón devora parte del colchón inferior de esa fila y deja
+       4px de aire. Sin fila 3 (badge solo, curso sin nombre), queda
+       pegado al título — la misma anatomía que la grilla sin
+       nombre de partner. */
+    margin-top: -6px;
   }
+
+  /* R218 · FILA 3 DE LA GRILLA EN LA MINICARD · partner (cursos y
+     servicios) y slot precio→fecha→«A consultar» con LAS MISMAS
+     clases que la card de la grilla. Lista_CSS las scopea a
+     .grilla-item: aquí el contexto es .mk-cross-card — mismo
+     carril (4px arriba, lateral 6px, 10px abajo), ellipsis a una
+     fila en el partner, y el slot anclado al pie con margin-top
+     auto para armar el clúster con el badge (-6px), igual que la
+     grilla. Las maestras (moneda/centavos menores, glifo de
+     calendario 15px, tinta primaria de la fecha) se espejan de
+     Lista_CSS tal cual. */
+  .mk-cross-card .grilla-partner {
+    display: block;
+    padding: 4px 6px 10px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .mk-cross-card .grilla-precio,
+  .mk-cross-card .grilla-fecha,
+  .mk-cross-card .grilla-consulta { margin-top: auto; padding: 4px 6px 10px; }
+  .mk-cross-card .grilla-fecha,
+  .mk-cross-card .grilla-consulta { font-weight: 600 !important; }
+  .mk-cross-card .grilla-precio .precio-moneda { font-size: 0.72em; margin-right: 2px; }
+  .mk-cross-card .grilla-precio .precio-centavos { font-size: 0.6em; vertical-align: 0.45em; margin-left: 1px; }
+  .mk-cross-card .grilla-fecha {
+    display: flex; align-items: center; gap: 5px;
+    color: var(--color-primario, #EA580C) !important;
+    white-space: nowrap; overflow: hidden;
+  }
+  .mk-cross-card .grilla-fecha .grilla-fecha-glifo {
+    flex: 0 0 auto; width: 15px; height: 15px; display: block;
+    color: var(--color-primario, #EA580C);
+  }
+  .mk-cross-card .grilla-fecha .grilla-fecha-glifo svg { width: 100%; height: 100%; display: block; }
 
   /* IN COMPANY Y SERVY PUBLICIDAD (R83): viven DENTRO de la
      sección pintada, sobre blanco para respirar en el gris.

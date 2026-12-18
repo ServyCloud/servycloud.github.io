@@ -15,7 +15,7 @@ RESPONSABILIDAD: Módulo window.Secciones. Pinta el lienzo del post: título en 
                  «Artículo», título .cita a una fila, 3 por fila),
                  In Company y bloque asesor. La sección Q&A la
                  aporta window.Pregunta.
-VERSIÓN:         2.30
+VERSIÓN:         2.31
 DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
                  (SISTEMA, TABLAS), Iconos.html (pintarGlifos),
                  Seccion_Imagen_Script.html, Pregunta_Script.html
@@ -718,12 +718,17 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
        relacionadas es EL DEL POST ABIERTO: el activo si el post
        vive en él y, si no, el primero del post — la MISMA regla
        con la que irAPost sincroniza la tira de chips. */
-    function vistaDelChipDelPost(post) {
+    function chipVistoDelPost(post) {
       var chipsPost = (post && Array.isArray(post.idChips)) ? post.idChips : [];
-      if (!chipsPost.length) return 'lista';
+      if (!chipsPost.length) return '';
       var activo = (window.Chips && typeof window.Chips.getChipActivo === 'function')
         ? window.Chips.getChipActivo() : null;
-      var chipVisto = (activo && chipsPost.indexOf(activo) !== -1) ? activo : chipsPost[0];
+      return (activo && chipsPost.indexOf(activo) !== -1) ? activo : chipsPost[0];
+    }
+
+    function vistaDelChipDelPost(post) {
+      var chipVisto = chipVistoDelPost(post);
+      if (!chipVisto) return 'lista';
       var chips = (window.SISTEMA && window.SISTEMA.chips) || [];
       for (var i = 0; i < chips.length; i++) {
         if (chips[i] && chips[i].idChip === chipVisto) {
@@ -760,60 +765,159 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
       return '';
     }
 
+    /* ============================================================
+       R218 · LA MINICARD ÚNICA — LA CARD DE LA GRILLA dentro de una
+       card de 3 por fila. ÚNICA FUENTE de la anatomía: la usa el
+       cross-sell del post (buildCrossSellHTML) y el PERFIL DEL
+       VENDEDOR (Partner_Script la pide por window.Secciones).
+       LAS 3 FILAS + badge, exactamente como la card de la grilla:
+       · FILA 1 · la FOTO 1:1 con skeleton (el ancho manda: aspect-
+         ratio 1/1 en el CSS) — la MISMA cascada por vista del chip
+         del post (R217): LISTA → partner → imagen[0] → inicial;
+         GRILLA → imagen[0] → default del Setup.
+       · FILA 2 · título .cita a UNA fila (orden R217).
+       · FILA 3 · LA DEL CHIP (el MISMO chip que decide la cascada):
+         CURSOS Y SERVICIOS ('cu'/'se') → nombre del partner (.cita,
+         solo si hay nombre — igual que la grilla, orden del dueño
+         R218); el resto → slot de precio → fecha del evento → «A
+         consultar» (las clases de la grilla: moneda + entero +
+         centavos, glifo de calendario).
+       · BADGE · el del post SIN «Artículo» (orden del dueño), con
+         el -6px del clúster compacto ahora que hay fila 3 encima.
+       ============================================================ */
+
+    /* El MISMO slot de la grilla (Lista_Script.slotPrecioFecha es
+       privado de su módulo): aquí viven las mismas piezas, con las
+       MISMAS clases de la grilla para pintar igual. */
+    function slotPrecioFechaMinicard(p) {
+      var precio = partesPrecio(p.precioVenta);
+      if (precio) {
+        var html = '<span class="grilla-precio precio">' +
+          '<span class="precio-moneda">' + escapeHtml(p.monedaVenta || '$') + '</span>' +
+          '<span class="precio-entero">' + escapeHtml(precio.entero) + '</span>';
+        if (precio.centavos) {
+          html += '<span class="precio-centavos">' + escapeHtml(precio.centavos) + '</span>';
+        }
+        return html + '</span>';
+      }
+
+      var fecha = textoFechaEvento(p.fechaEvento);
+      if (fecha) {
+        return '<span class="grilla-fecha subtitulo">' +
+               '<span class="grilla-fecha-glifo" data-glifo="calendario" aria-hidden="true"></span>' +
+               escapeHtml(fecha) +
+               '</span>';
+      }
+
+      return '<span class="grilla-consulta subtitulo">A consultar</span>';
+    }
+
+    /* FILA 3 según el CHIP del post: partner para CURSOS Y
+       SERVICIOS (R218, orden del dueño — la misma regla que la
+       grilla), slot de precio/fecha para todos los demás chips.
+       Sin nombre de partner → sin fila, igual que la grilla. */
+    function filaTresMinicard(p) {
+      var chip = chipVistoDelPost(p);
+      if (chip === 'cu' || chip === 'se') {
+        var partner = buscarPartner(p.idPartner);
+        var nombreP = (partner && partner.nombre) ? String(partner.nombre).trim() : '';
+        return nombreP
+          ? '<span class="grilla-partner cita">' + escapeHtml(nombreP) + '</span>'
+          : '';
+      }
+      return slotPrecioFechaMinicard(p);
+    }
+
+    /* El CUERPO de la minicard (las 3 filas + badge, SIN el botón:
+       el botón lo arma cada módulo con su atributo de navegación).
+       Devuelve también la inicial y los colores para que el botón
+       viaje con data-inicial (la red de seguridad) y las variables
+       del banner tintado. */
+    function minicardPost(p) {
+      var esGrillaRel = vistaDelChipDelPost(p) === 'grilla';
+      var titulo  = p.titulo || p.id;
+      var inicial = (titulo.charAt(0) || '?').toUpperCase();
+      var partner = buscarPartner(p.idPartner);
+      var avatar  = (partner && partner.avatar) ? String(partner.avatar).trim() : '';
+      var imgPost = (p.tieneImagen === true && p.imagen) ? String(p.imagen) : '';
+
+      var src = '', origen = '';
+      if (!esGrillaRel) {
+        src = avatar || imgPost;            /* cascada LISTA */
+        origen = avatar ? 'partner' : 'post';
+      } else {
+        var appF = (window.SISTEMA && window.SISTEMA.root && window.SISTEMA.root.app) || {};
+        src = p.imagen || String(appF.imagenPostDefault || '').trim();  /* cascada GRILLA */
+        origen = 'post';
+      }
+
+      var html = '<div class="mk-cross-top">';
+      if (src) {
+        html += '<span class="grilla-foto-skeleton" aria-hidden="true"></span>';
+        html += '<img class="mk-cross-img" data-origen="' + origen + '"' +
+                ((!esGrillaRel && avatar && imgPost) ? ' data-img-post="' + escapeHtml(imgPost) + '"' : '') +
+                ' src="' + escapeHtml(src) + '" alt="" loading="lazy" decoding="async">';
+      } else {
+        html += '<div class="mk-cross-avatar">' + escapeHtml(inicial) + '</div>';
+      }
+      html += '</div>';
+      html += '<div class="mk-cross-name cita">' + escapeHtml(titulo) + '</div>';
+      html += filaTresMinicard(p);
+      html += badgeRelacionada(p);
+
+      return {
+        inicial: inicial,
+        color:   p.colorOficial || '#475569',
+        claro:   p.colorClaro   || '#f1f5f9',
+        pastel:  p.colorPastel  || (p.colorClaro || '#f1f5f9'),
+        html:    html
+      };
+    }
+
+    /* RED DE SEGURIDAD de la cascada (la MISMA de la lista y la
+       grilla): la foto que llega retira el skeleton; la que falla
+       cede al siguiente eslabón — partner → imagen del post →
+       inicial del título (data-inicial del botón). La llaman el
+       cross-sell del post y el perfil del vendedor. */
+    function engancharFotosMinicard(root) {
+      root.querySelectorAll('.mk-cross-img').forEach(function (img) {
+        var retirar = function () {
+          var top = img.parentNode; if (!top) return;
+          var sk = top.querySelector('.grilla-foto-skeleton');
+          if (sk && sk.parentNode) sk.parentNode.removeChild(sk);
+        };
+        img.addEventListener('load', retirar);
+        img.addEventListener('error', function () {
+          var top = img.parentNode; if (!top) return;
+          var card = img.closest('.mk-cross-card');
+          var inicial = card ? (card.getAttribute('data-inicial') || '?') : '?';
+          if (img.getAttribute('data-origen') === 'partner' && img.getAttribute('data-img-post')) {
+            img.setAttribute('data-origen', 'post');
+            img.src = img.getAttribute('data-img-post');
+          } else {
+            retirar();
+            top.innerHTML = '<div class="mk-cross-avatar">' + escapeHtml(inicial) + '</div>';
+          }
+        });
+      });
+    }
+
     function buildCrossSellHTML(ids) {
       if (!ids || !ids.length) return '';
       /* R83: devuelve solo la cabeza y las tarjetas — el wrapper
          de la sección pintada lo arma buildCrossSell para abrigar
-         también a In Company y Servy publicidad. R217 · LAS TARJETAS
-         COCINAN COMO SU CHIP (el ancho NO cambia: 3 por fila). La
-         IMAGEN de cada card es la MISMA cascada de su vista, y la
-         vista la define EL CHIP DEL POST ABIERTO:
-         · LISTA → imagen del partner → primera imagen del post
-           (foto propia, flag tieneImagen) → INICIAL DEL TÍTULO (el
-           MISMO efecto pastel del avatar de la lista).
-         · GRILLA → imagen[0] del post (la fila ya viaja con el
-           default del Setup horneado) → imagen default.
-         El cuerpo viste la card de la grilla: título .cita a UNA
-         fila (antes clamp de 2) y el badge del post SIN «Artículo». */
-      var appF = (window.SISTEMA && window.SISTEMA.root && window.SISTEMA.root.app) || {};
-      var imgDef = String(appF.imagenPostDefault || '').trim();
+         también a In Company y Servy publicidad. R217/R218 · LAS
+         TARJETAS COCINAN COMO SU CHIP (el ancho NO cambia: 3 por
+         fila) y el cuerpo ES LA CARD DE LA GRILLA (minicardPost:
+         foto 1:1 + título .cita + fila 3 del chip + badge sin
+         «Artículo»). */
       var html = '<div class="mk-section mk-rel-cabeza"><h2 class="titulo" style="margin:0;">Publicaciones relacionadas</h2></div>';
       html += '<div class="mk-cross-row">';
       ids.forEach(function (id) {
         var p = buscarPost(id);
         if (!p) return;
-        var esGrillaRel = vistaDelChipDelPost(p) === 'grilla';
-        var titulo  = p.titulo || p.id;
-        var inicial = (titulo.charAt(0) || '?').toUpperCase();
-        var color   = p.colorOficial || '#475569';
-        var claro   = p.colorClaro   || '#f1f5f9';
-        var pastel  = p.colorPastel  || claro;
-        var partner = buscarPartner(p.idPartner);
-        var avatar  = (partner && partner.avatar) ? String(partner.avatar).trim() : '';
-        var imgPost = (p.tieneImagen === true && p.imagen) ? String(p.imagen) : '';
-
-        var src = '', origen = '';
-        if (!esGrillaRel) {
-          src = avatar || imgPost;            /* cascada LISTA */
-          origen = avatar ? 'partner' : 'post';
-        } else {
-          src = p.imagen || imgDef;           /* cascada GRILLA · imagen[0] → default */
-          origen = 'post';
-        }
-
-        html += '<button type="button" class="mk-cross-card" data-post-solicitado="' + escapeHtml(p.id) + '" data-inicial="' + escapeHtml(inicial) + '" style="--post-color:' + escapeHtml(color) + '; --post-claro:' + escapeHtml(claro) + '; --post-pastel:' + escapeHtml(pastel) + ';">';
-        html += '<div class="mk-cross-top">';
-        if (src) {
-          html += '<img class="mk-cross-img" data-origen="' + origen + '"' +
-                  ((!esGrillaRel && avatar && imgPost) ? ' data-img-post="' + escapeHtml(imgPost) + '"' : '') +
-                  ' src="' + escapeHtml(src) + '" alt="" loading="lazy" decoding="async">';
-        } else {
-          html += '<div class="mk-cross-avatar">' + escapeHtml(inicial) + '</div>';
-        }
-        html += '</div>';
-        html += '<div class="mk-cross-name cita">' + escapeHtml(titulo) + '</div>';
-        html += badgeRelacionada(p);
-        html += '</button>';
+        var mc = minicardPost(p);
+        html += '<button type="button" class="mk-cross-card" data-post-solicitado="' + escapeHtml(p.id) + '" data-inicial="' + escapeHtml(mc.inicial) + '" style="--post-color:' + escapeHtml(mc.color) + '; --post-claro:' + escapeHtml(mc.claro) + '; --post-pastel:' + escapeHtml(mc.pastel) + ';">' + mc.html + '</button>';
       });
       html += '</div>';
       return html;
@@ -1441,22 +1545,10 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
 
     function engacharCrossSell(root) {
       root.querySelectorAll('.mk-cross-card[data-post-solicitado]').forEach(function (btn) { btn.addEventListener('click', function () { var id = this.getAttribute('data-post-solicitado'); if (id) irAPost(id); }); });
-      /* R217 · RED DE SEGURIDAD de la cascada (la MISMA de la lista):
-         la foto que falle cede al siguiente eslabón — partner →
-         imagen del post → inicial del título (la de la card). */
-      root.querySelectorAll('.mk-cross-img').forEach(function (img) {
-        img.addEventListener('error', function () {
-          var top = img.parentNode; if (!top) return;
-          var card = img.closest('.mk-cross-card');
-          var inicial = card ? (card.getAttribute('data-inicial') || '?') : '?';
-          if (img.getAttribute('data-origen') === 'partner' && img.getAttribute('data-img-post')) {
-            img.setAttribute('data-origen', 'post');
-            img.src = img.getAttribute('data-img-post');
-          } else {
-            top.innerHTML = '<div class="mk-cross-avatar">' + escapeHtml(inicial) + '</div>';
-          }
-        });
-      });
+      /* R218 · la RED DE SEGURIDAD de la cascada vive compartida en
+         engancharFotosMinicard (skeleton + ceder eslabón); el
+         PERFIL DEL VENDEDOR la llama igual para sus cards. */
+      engancharFotosMinicard(root);
     }
     function engacharInCompany(root) { root.querySelectorAll('.cross-incompany[data-post-incompany]').forEach(function (btn) { btn.addEventListener('click', function () { var id = this.getAttribute('data-post-incompany'); if (id) irAPost(id); }); }); }
     function engacharBloqueAsesor(root) {
@@ -1477,5 +1569,6 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
       irAInicio();
     });
 
-    return { pintar: pintar, irAInicio: irAInicio, irAPost: irAPost };
+    return { pintar: pintar, irAInicio: irAInicio, irAPost: irAPost,
+             minicardPost: minicardPost, engancharFotosMinicard: engancharFotosMinicard };
   })();

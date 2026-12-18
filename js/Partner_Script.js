@@ -4,7 +4,7 @@ ARCHIVO:         Partner_Script.html
 ESPEJO GITHUB:   github/js/Partner_Script.js (subir a GitHub Pages; editar en GAS y pegar el contenido)
 PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: Módulo window.Partner. LIENZO propio del partner
-VERSIÓN:         1.4
+VERSIÓN:         1.5
 DEPENDENCIAS:    Index.html (SISTEMA, TABLAS, .secciones-wrap),
                  Lista_Script.html (abrirPartner/cerrarPartner/
                  getModo), Iconos.html (pintarGlifos),
@@ -288,11 +288,25 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS, .secciones-wrap),
       '</div>';
     }
 
-    /* Tarjeta del partner · EXACTAMENTE la misma del cross-sell
-       del post (.mk-cross-card con banner tintado + avatar blanco
-       e inicial pastel + nombre .textoPrimario). El nombre de la
-       card es el tituloPost del post. */
+    /* Tarjeta del partner · R218 · EXACTAMENTE LA CARD DE LAS
+       RELACIONADAS: el cuerpo lo cocina window.Secciones.minicardPost
+       (la ÚNICA fuente de la anatomía) — foto 1:1 con skeleton y
+       cascada por vista del chip del post, título .cita a una fila,
+       fila 3 del chip (partner en cursos/servicios; precio/fecha en
+       ventas) y badge sin «Artículo». Antes era la pintura vieja
+       (avatar + nombre sin foto). El nombre de la card es el
+       tituloPost del post. Sin Secciones cargado, respaldo mínimo:
+       la card vieja sin foto. */
     function celdaCard(p) {
+      if (window.Secciones && typeof window.Secciones.minicardPost === 'function') {
+        var mc = window.Secciones.minicardPost(p);
+        return '<button type="button" class="mk-cross-card" data-pf-post="' + escapeHtml(p.id) + '" ' +
+                  'data-inicial="' + escapeHtml(mc.inicial) + '" ' +
+                  'style="--post-color:' + escapeHtml(mc.color) + '; --post-claro:' + escapeHtml(mc.claro) + '; --post-pastel:' + escapeHtml(mc.pastel) + ';">' +
+                  mc.html +
+                '</button>';
+      }
+      /* Respaldo (Secciones ausente): la card vieja, sin foto. */
       var nombre  = p.titulo || p.id;
       var inicial = (nombre.charAt(0) || '?').toUpperCase();
       var color   = p.colorOficial || '#475569';
@@ -300,9 +314,10 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS, .secciones-wrap),
       var pastel  = p.colorPastel  || claro;
 
       return '<button type="button" class="mk-cross-card" data-pf-post="' + escapeHtml(p.id) + '" ' +
+                'data-inicial="' + escapeHtml(inicial) + '" ' +
                 'style="--post-color:' + escapeHtml(color) + '; --post-claro:' + escapeHtml(claro) + '; --post-pastel:' + escapeHtml(pastel) + ';">' +
                 '<div class="mk-cross-top"><div class="mk-cross-avatar">' + escapeHtml(inicial) + '</div></div>' +
-                '<div class="mk-cross-name textoPrimario">' + escapeHtml(nombre) + '</div>' +
+                '<div class="mk-cross-name cita">' + escapeHtml(nombre) + '</div>' +
               '</button>';
     }
 
@@ -382,6 +397,12 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS, .secciones-wrap),
           if (idPost) irAPost(idPost);
         });
       });
+      /* R218 · las cards del perfil cocinan con foto: la MISMA red
+         de seguridad de la cascada (skeleton + ceder eslabón) que
+         usan las relacionadas. */
+      if (window.Secciones && typeof window.Secciones.engancharFotosMinicard === 'function') {
+        window.Secciones.engancharFotosMinicard(track);
+      }
     }
 
     function engancharVerTodas() {
