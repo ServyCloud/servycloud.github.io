@@ -7,8 +7,8 @@ RESPONSABILIDAD: CSS del menú lista: botón volver, título de
                  categoría, alternancia lista ↔ detalle con fade,
                  items con línea tenue (avatar CUADRADO del item —
                  esquinas 12px, borde 1px pastel del post, cascada
-                 partner → primera imagen del post → inicial —
-                 R216 + título .subtitulo + estrella
+                 partner → primera imagen del post → inicial del
+                 TÍTULO — R216/R217 + título .subtitulo + estrella
                  métrica + fila con "Ver publicación" naranja),
                  cabecera de grupo,
                  grilla estilo Mercado Libre (el grid vive en el
@@ -18,7 +18,7 @@ RESPONSABILIDAD: CSS del menú lista: botón volver, título de
                  (6px, 5px en ≤360px — R212, orden del dueño),
                  botón "Compartir lista" alineado a la derecha,
                  avisos y skeletons de lista y detalle.
-VERSIÓN:         2.29
+VERSIÓN:         2.30
 DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
                  Index.html (estructura), Promo_CSS.html (regla
                  .badge re-estilizada)
@@ -401,7 +401,8 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
      FOTO va por la cascada del script (R216): 1º imagen del
      partner; 2º primera imagen del post con foto propia
      (flag tieneImagen del índice); 3º, última y segura, la
-     INICIAL DEL NOMBRE del partner. LETRA con la tipografía
+     INICIAL DEL TÍTULO del post (R217: antes la del
+     partner). LETRA con la tipografía
      de la maestra .tituloPost (las mismas variables del Core)
      y el COLOR OFICIAL del post (--post-color); fondo
      colorClaro de siempre (--post-claro).

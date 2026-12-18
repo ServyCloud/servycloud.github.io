@@ -6,16 +6,17 @@ PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: Estilos del lienzo del post: título encima, hero
                  full-bleed 1:1 sin esquinas con carrusel,
                  info y descripción, fila del partner, CTA,
-                 ubicación, cross-sell, In Company, bloque asesor,
-                 los puntos del carrusel y la infraestructura de
-                 sheets .mk-sheet-* (leída por el sheet de
-                 descripción y por Pregunta).
-VERSIÓN:         2.18
+                 ubicación, cross-sell cocinado (R217: la card de la
+                 grilla dentro del lienzo — imagen en cascada según
+                 la vista del chip del post abierto, título .cita a
+                 una fila, badge de grilla al pie), In Company,
+                 bloque asesor, los puntos del carrusel y la
+                 infraestructura de sheets .mk-sheet-* (leída por el
+                 sheet de descripción y por Pregunta).
+VERSIÓN:         2.19
 DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
                  Pregunta_CSS.html (reutiliza .mk-sheet-*)
 ════════════════════════════════════════════════════════════════════*/
-
-  /* [Todo el CSS de Seccion_CSS se mantiene igual] */
 
   /* ============================================================
      CONTENEDOR DE SECCIONES
@@ -285,6 +286,12 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
     background: color-mix(in srgb, var(--post-color) 15%, #ffffff);
     height: 60px; display: flex; align-items: center; justify-content: center;
   }
+  .mk-cross-img {
+    /* R217 · la FOTO cubre la franja superior (la MISMA anatomía
+       de la card de la grilla). Mientras carga, el clarito del
+       banner hace de fondo. */
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
   .mk-cross-avatar {
     /* R84: fondo BLANCO e inicial en el color PASTEL del post
        (--post-pastel la manda la tarjeta desde el índice);
@@ -295,10 +302,20 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
     font-weight: 700; font-size: 16px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
   }
   .mk-cross-name {
+    /* R217 · UNA fila, viste la maestra .cita del Core (la MISMA
+       voz del pie de las cards de la grilla — antes clamp de 2).
+       Lateral 6px: MISMA x del badge, criterio ML/Yummy (R202). */
     background: #ffffff;
-    padding: 8px 10px; display: -webkit-box; -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical; overflow: hidden; margin: 0;
-    line-height: 1.3; min-height: 50px;
+    padding: 8px 6px 4px; white-space: nowrap; overflow: hidden;
+    text-overflow: ellipsis; margin: 0;
+  }
+  .mk-cross-card .grilla-badge-card {
+    /* R217 · el MISMO slot del badge de la grilla (Lista_CSS:
+       inline-flex, gap 5px, glifo 12px, maestras del Core) cierra
+       la card al pie; el -6px de tirón es del clúster precio→badge
+       y aquí no aplica. Sin badge (post sin idBadge o apagado), el
+       título respira y las cards igualan altura por el stretch. */
+    margin-top: auto;
   }
 
   /* IN COMPANY Y SERVY PUBLICIDAD (R83): viven DENTRO de la

@@ -5,57 +5,50 @@ ESPEJO GITHUB:   github/js/Lista_Script.js (subir a GitHub Pages; editar en GAS 
 PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: window.Lista — la fábrica de la vidriera de items
                  (modos LISTA y GRILLA) y el pintado de las páginas
-                 del carril:
-                 · Cada página del carril (una por chip, las crea
-                 Core_Swipe) tiene su contenedor de items: pintar
-                 alimenta LA página de su chip; la FIRMA de la
-                 página (chip, orden, ciudad, modo y datos visibles
-                 de cada post) evita remontar lo que ya está al día
-                 — cero parpadeos al deslizar o al revalidar el
-                 catálogo.
-                 · lista = avatar CUADRADO (esquinas 12px, borde
-                 1px pastel del post — R216) en cascada partner →
+                 del carril (una por chip, las crea Core_Swipe):
+                 · La FIRMA de cada página (chip, orden, ciudad,
+                 modo y datos visibles de cada post) evita remontar
+                 lo que ya está al día — cero parpadeos al deslizar
+                 o al revalidar el catálogo.
+                 · LISTA = avatar CUADRADO (esquinas 12px, borde 1px
+                 pastel del post) en cascada: imagen del partner →
                  primera imagen del post con foto propia (flag
-                 tieneImagen) → INICIAL DEL NOMBRE DEL PARTNER +
-                 título (.subtitulo) + estrella métrica pasiva +
-                 "Ver publicación"; grilla (la define el campo vista
-                 del chip en CHIPSJSON) = tarjetas 2 por fila estilo
-                 Mercado Libre — imagen 1:1 montada SIN src (data-l2
-                 y el carril la cobra al verse: la MEMORIA DE FOTOS
-                 de la app baja cada foto UNA vez y repinta desde
-                 disco, sin red), badge .badgeNuevo/.badgeUsado,
-                 título a 2 líneas y slot precio/fecha ("A
-                 consultar" si no hay). Datos horneados en el
-                 catálogo. La búsqueda sigue SIEMPRE en lista (y
-                 fija el carril en la página visible).
+                 tieneImagen, carril L2 de la memoria de fotos) →
+                 INICIAL DEL TÍTULO del post (R217). Título +
+                 estrella métrica pasiva + «Ver publicación».
+                 · GRILLA = la define el campo vista del chip en
+                 CHIPSJSON: tarjetas 2 por fila estilo Mercado
+                 Libre — imagen 1:1 montada SIN src (data-l2: cada
+                 foto baja UNA vez y repinta desde disco, sin red),
+                 badge del post, título a 2 líneas y slot
+                 precio/fecha («A consultar» si no hay). Datos
+                 horneados en el catálogo. La búsqueda filtra
+                 DENTRO de cada chip (R173) y SIEMPRE lista.
+                 · ORDEN (R217 · universal para todos los chips y
+                 para la búsqueda): 'recomendado' = 3 NIVELES
+                 computados EN EL TELÉFONO con reloj fresco por
+                 render — 1º los NUEVOS (FECHAINICIO + 5 días, los
+                 más recientes primero), 2º los que tengan más
+                 likes, 3º los que tengan más imágenes; desempate
+                 final, el orden de la hoja. Menú 'orden:change':
+                 recomendado, nombre, categoría (con cabecera de
+                 grupo), más compartidos y mejor valorados.
+                 · EL CARRIL MANDA EL RITMO: en vuelo no se pinta ni
+                 se resetea (SwipeChips.enViaje); al reposo,
+                 'carril:asentado' repinta SOLO lo vencido (la FIRMA
+                 barre lo al día) y prepara los vecinos (solo
+                 texto: las fotos siguen a demanda). Cambiar de chip
+                 con un toque vuelve arriba; deslizar, jamás.
+                 Escucha 'chips:change', 'carril:asentado',
+                 'buscar:change', 'ciudad:change' y 'orden:change'.
                  · La PRECARGA del primer post (PostFull) solo corre
                  en la página VISIBLE: la cuota no paga por páginas
                  que nadie mira.
-                 · Compartir lista con cantidad de items. Orden por
-                 'orden:change': recomendado, nombre, categoría (con
-                 cabecera de grupo), más compartidos y mejor
-                 valorados.
-                 · R160 · EL CARRIL MANDA EL RITMO: mientras el
-                 carril está EN VIAJE, los chips:change que llegan
-                 como consecuencia del deslizamiento NO pintan ni
-                 resetean (SwipeChips.enViaje) — pintar en pleno
-                 vuelo abortaba los viajes (pantalla cortada,
-                 saltos de dos chips, regreso contra el dedo). Al
-                 reposo, 'carril:asentado' repinta la página llegada
-                 SIN respiro vertical y PREPARA LOS VECINOS (solo
-                 texto: las fotos siguen a demanda) — alturas
-                 estables antes del próximo viaje. El RESPIRO de
-                 scroll vertical queda RESERVADO AL CLICK: cambiar
-                 de chip con un toque vuelve arriba; deslizar,
-                 jamás. La FIRMA hace que preparar un vecino ya al
-                 día no cueste nada. Escucha 'chips:change',
-                 'carril:asentado', 'buscar:change',
-                 'ciudad:change' y 'orden:change'.
-                 · El detalle vive en window.ListaDetalle; las
-                 puertas clásicas (abrirDetalle, cerrarDetalle,
-                 partner, seleccionar, getModo, getPostActivo)
-                 delegan ahí.
-VERSIÓN:         2.44
+                 · Compartir lista con cantidad de items. El detalle
+                 vive en window.ListaDetalle; las puertas clásicas
+                 (abrirDetalle, cerrarDetalle, partner, seleccionar,
+                 getModo, getPostActivo) delegan ahí.
+VERSIÓN:         2.45
 DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
                  Global_Script.html (postBackend),
                  Core_Swipe_Script.html (window.SwipeChips · carril),
@@ -422,14 +415,77 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
       return a.localeCompare(b, 'es', { sensitivity: 'base' });
     }
 
+    /* R217 · RECOMENDADO · vela de los NUEVOS: la FECHAINICIO viaja
+       cruda en el catálogo (misma gramática de expira) y el límite
+       de los 5 primeros días se computa AQUÍ, con el reloj local
+       del teléfono, en CADA render — reloj fresco, nunca congelado
+       en la caché de 6h. Sin fecha o ilegible → nunca es nuevo (cae
+       al bloque de likes). Comparación por TEXTO, como expira:
+       cero zonas horarias raras de JS. */
+    function _dos_(n) { return (n < 10 ? '0' : '') + n; }
+
+    function _ahoraVivo_() {
+      var d = new Date();
+      return d.getFullYear() + '-' + _dos_(d.getMonth() + 1) + '-' + _dos_(d.getDate())
+        + ' ' + _dos_(d.getHours()) + ':' + _dos_(d.getMinutes());
+    }
+
+    function _limiteNuevo_(fechaInicio) {
+      var m = String(fechaInicio || '').trim()
+        .match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+      if (!m) return '';   /* sin fecha o ilegible: no es nuevo */
+      var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]),
+                       m[4] ? Number(m[4]) : 0, m[5] ? Number(m[5]) : 0,
+                       m[6] ? Number(m[6]) : 0);
+      if (isNaN(d.getTime())) return '';
+      d.setDate(d.getDate() + 5);   /* los 5 primeros días de vida */
+      return d.getFullYear() + '-' + _dos_(d.getMonth() + 1) + '-' + _dos_(d.getDate())
+        + ' ' + _dos_(d.getHours()) + ':' + _dos_(d.getMinutes());
+    }
+
+    function _fechaCorta_(f) { return String(f || '').trim().slice(0, 16); }
+
     /* ============================================================
        ORDENAMIENTO · aplica el orden activo a lo que llegue del
        filtro (chip o búsqueda). El array original NUNCA se muta
-       (se ordena una copia) y 'recomendado' devuelve el orden tal
-       cual (el de la hoja).
+       (se ordena una copia). R217 · 'recomendado' ES el orden de
+       3 NIVELES, universal para todos los chips y para la búsqueda
+       (el sort vive en el teléfono, reloj fresco por render):
+       1º los NUEVOS — dentro de la ventana FECHAINICIO + 5 días,
+          los más recientes primero;
+       2º los que tengan más likes (los contadores que ya muestra
+          la estrella);
+       3º los que tengan más imágenes en la galería cocinada
+          (nImagenes del índice).
+       Desempate final: el orden de la hoja (decorate-sort con la
+       posición original — determinista en cualquier motor).
        ============================================================ */
     function aplicarOrden(arr) {
       if (!arr || arr.length < 2) return arr;
+
+      if (ordenActual === 'recomendado') {
+        var ahora = _ahoraVivo_();
+        return arr.slice()
+          .map(function (p, ix) {
+            var limite = _limiteNuevo_(p.fechaInicio);
+            return {
+              p:     p,
+              ix:    ix,
+              nuevo: !!limite && ahora <= limite,   /* nivel 1 · ventana de 5 días viva */
+              fecha: _fechaCorta_(p.fechaInicio),
+              like:  Number(p.like) || 0,           /* nivel 2 */
+              imgs:  Number(p.nImagenes) || 0       /* nivel 3 */
+            };
+          })
+          .sort(function (x, y) {
+            if (x.nuevo !== y.nuevo) return x.nuevo ? -1 : 1;
+            if (x.nuevo && x.fecha !== y.fecha) return (x.fecha > y.fecha) ? -1 : 1;
+            if (x.like !== y.like) return y.like - x.like;
+            if (x.imgs !== y.imgs) return y.imgs - x.imgs;
+            return x.ix - y.ix;   /* hoja · última y segura */
+          })
+          .map(function (d) { return d.p; });
+      }
 
       if (ordenActual === 'nombre-asc' || ordenActual === 'nombre-desc') {
         var dir = (ordenActual === 'nombre-asc') ? 1 : -1;
@@ -462,7 +518,7 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
         });
       }
 
-      return arr;   /* recomendado · el orden de la hoja */
+      return arr;   /* orden desconocido · el de la hoja */
     }
 
     /* B6 · R10: escapado HTML para el contenido que viene de la
@@ -753,10 +809,11 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
            SOLO si el post tiene foto PROPIA — el flag tieneImagen
            del índice (R216) lo sabe: sin él, un post mudo pintaría
            la imagen genérica del Setup como si fuera suya; 3º la
-           INICIAL DEL NOMBRE del partner, la última y segura. La
-           letra lleva la tipografía .tituloPost y el colorOficial
-           del post; fondo colorClaro de siempre. */
-        var inicial = nombreP ? nombreP.charAt(0).toUpperCase() : 'S';
+           INICIAL DEL TÍTULO del post (R217: antes la del partner),
+           la última y segura. La letra lleva la tipografía
+           .tituloPost y el colorOficial del post; fondo colorClaro
+           de siempre. */
+        var inicial = String(titulo).charAt(0).toUpperCase() || 'S';
         var imgPost = (post.tieneImagen === true && post.imagen)
           ? String(post.imagen) : '';
         var conMemoria = !!(window.SeccionImagen &&

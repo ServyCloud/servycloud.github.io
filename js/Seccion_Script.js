@@ -5,14 +5,17 @@ ESPEJO GITHUB:   github/js/Seccion_Script.js (subir a GitHub Pages; editar en GA
 PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: Módulo window.Secciones. Pinta el lienzo del post: título en la fila
                  encima del hero (R199), hero con carrusel y
-                 etiqueta de ciudad (la imagen del post SIEMPRE
-                 ORIGINAL: la default del Setup sin tenue),
-                 info (promo del post y descripción) con su
-                 sheet, CTA, fila del partner, ubicación, Q&A,
-                 publicaciones relacionadas (sección pintada),
-                 In Company y bloque asesor.
-                 La sección Q&A la aporta window.Pregunta.
-VERSIÓN:         2.29
+                 etiqueta de ciudad, bloque de bienvenida para
+                 posts sin foto, info (promo del post y
+                 descripción) con su sheet, CTA, fila del
+                 partner, ubicación, Q&A, publicaciones relacionadas
+                 — cada card con la MISMA anatomía de la grilla del
+                 chip del post abierto (R217: imagen en cascada
+                 según la vista del chip, badge del post sin
+                 «Artículo», título .cita a una fila, 3 por fila),
+                 In Company y bloque asesor. La sección Q&A la
+                 aporta window.Pregunta.
+VERSIÓN:         2.30
 DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
                  (SISTEMA, TABLAS), Iconos.html (pintarGlifos),
                  Seccion_Imagen_Script.html, Pregunta_Script.html
@@ -708,27 +711,109 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
       return '';
     }
 
+    /* R217 · VISTA DEL CHIP DEL POST ABIERTO — la MISMA gramática
+       de vistaDeChip de Lista, replicada aquí (Seccion no depende
+       de Lista): el campo vista del chip en CHIPSJSON manda; sin
+       chip o desconocido → 'lista'. El chip que gobierna las
+       relacionadas es EL DEL POST ABIERTO: el activo si el post
+       vive en él y, si no, el primero del post — la MISMA regla
+       con la que irAPost sincroniza la tira de chips. */
+    function vistaDelChipDelPost(post) {
+      var chipsPost = (post && Array.isArray(post.idChips)) ? post.idChips : [];
+      if (!chipsPost.length) return 'lista';
+      var activo = (window.Chips && typeof window.Chips.getChipActivo === 'function')
+        ? window.Chips.getChipActivo() : null;
+      var chipVisto = (activo && chipsPost.indexOf(activo) !== -1) ? activo : chipsPost[0];
+      var chips = (window.SISTEMA && window.SISTEMA.chips) || [];
+      for (var i = 0; i < chips.length; i++) {
+        if (chips[i] && chips[i].idChip === chipVisto) {
+          return String(chips[i].vista || '').trim().toLowerCase() === 'grilla'
+            ? 'grilla'
+            : 'lista';
+        }
+      }
+      return 'lista';
+    }
+
+    /* R217 · BADGE DE LA RELACIONADA — el MISMO badge de la card de
+       la grilla (maestras del Core por idBadge, glifo 12px, gap
+       5px: el slot .grilla-badge-card de Lista_CSS pinta igual en
+       el lienzo), pero SIN el prefijo «Artículo»: por el tamaño de
+       la card, el texto va solo, orden del dueño. La fila del
+       catálogo ya viaja con idBadge horneado (R205); apagado en la
+       BD o sin mapa de glifo → sin badge. */
+    function badgeRelacionada(p) {
+      var id = String((p && p.idBadge) || '').trim();
+      if (!id) return '';
+      var badges = (window.SISTEMA && window.SISTEMA.badges) || [];
+      for (var i = 0; i < badges.length; i++) {
+        if (badges[i] && badges[i].idBadge === id) {
+          if (badges[i].estado === false) return '';
+          var cfg = claseGlifoDeBadgeLienzo(id);
+          if (!cfg) return '';
+          return '<span class="grilla-badge-card ' + cfg.clase + '">' +
+                   '<span class="grilla-badge-glifo" data-glifo="' + cfg.glifo + '" aria-hidden="true"></span>' +
+                   escapeHtml(badges[i].titulo) +
+                 '</span>';
+        }
+      }
+      return '';
+    }
+
     function buildCrossSellHTML(ids) {
       if (!ids || !ids.length) return '';
       /* R83: devuelve solo la cabeza y las tarjetas — el wrapper
          de la sección pintada lo arma buildCrossSell para abrigar
-         también a In Company y Servy publicidad. Banner clarito
-         (tinte 15%) y avatar BLANCO con la inicial en el color
-         PASTEL del post (R84). */
+         también a In Company y Servy publicidad. R217 · LAS TARJETAS
+         COCINAN COMO SU CHIP (el ancho NO cambia: 3 por fila). La
+         IMAGEN de cada card es la MISMA cascada de su vista, y la
+         vista la define EL CHIP DEL POST ABIERTO:
+         · LISTA → imagen del partner → primera imagen del post
+           (foto propia, flag tieneImagen) → INICIAL DEL TÍTULO (el
+           MISMO efecto pastel del avatar de la lista).
+         · GRILLA → imagen[0] del post (la fila ya viaja con el
+           default del Setup horneado) → imagen default.
+         El cuerpo viste la card de la grilla: título .cita a UNA
+         fila (antes clamp de 2) y el badge del post SIN «Artículo». */
+      var appF = (window.SISTEMA && window.SISTEMA.root && window.SISTEMA.root.app) || {};
+      var imgDef = String(appF.imagenPostDefault || '').trim();
       var html = '<div class="mk-section mk-rel-cabeza"><h2 class="titulo" style="margin:0;">Publicaciones relacionadas</h2></div>';
       html += '<div class="mk-cross-row">';
       ids.forEach(function (id) {
         var p = buscarPost(id);
         if (!p) return;
-        var nombre  = p.titulo || p.id;
-        var inicial = (nombre.charAt(0) || '?').toUpperCase();
+        var esGrillaRel = vistaDelChipDelPost(p) === 'grilla';
+        var titulo  = p.titulo || p.id;
+        var inicial = (titulo.charAt(0) || '?').toUpperCase();
         var color   = p.colorOficial || '#475569';
         var claro   = p.colorClaro   || '#f1f5f9';
         var pastel  = p.colorPastel  || claro;
-        html += '<button type="button" class="mk-cross-card" data-post-solicitado="' + escapeHtml(p.id) + '" style="--post-color:' + escapeHtml(color) + '; --post-claro:' + escapeHtml(claro) + '; --post-pastel:' + escapeHtml(pastel) + ';">' +
-                  '<div class="mk-cross-top"><div class="mk-cross-avatar">' + escapeHtml(inicial) + '</div></div>' +
-                  '<div class="mk-cross-name textoPrimario">' + escapeHtml(nombre) + '</div>' +
-                '</button>';
+        var partner = buscarPartner(p.idPartner);
+        var avatar  = (partner && partner.avatar) ? String(partner.avatar).trim() : '';
+        var imgPost = (p.tieneImagen === true && p.imagen) ? String(p.imagen) : '';
+
+        var src = '', origen = '';
+        if (!esGrillaRel) {
+          src = avatar || imgPost;            /* cascada LISTA */
+          origen = avatar ? 'partner' : 'post';
+        } else {
+          src = p.imagen || imgDef;           /* cascada GRILLA · imagen[0] → default */
+          origen = 'post';
+        }
+
+        html += '<button type="button" class="mk-cross-card" data-post-solicitado="' + escapeHtml(p.id) + '" data-inicial="' + escapeHtml(inicial) + '" style="--post-color:' + escapeHtml(color) + '; --post-claro:' + escapeHtml(claro) + '; --post-pastel:' + escapeHtml(pastel) + ';">';
+        html += '<div class="mk-cross-top">';
+        if (src) {
+          html += '<img class="mk-cross-img" data-origen="' + origen + '"' +
+                  ((!esGrillaRel && avatar && imgPost) ? ' data-img-post="' + escapeHtml(imgPost) + '"' : '') +
+                  ' src="' + escapeHtml(src) + '" alt="" loading="lazy" decoding="async">';
+        } else {
+          html += '<div class="mk-cross-avatar">' + escapeHtml(inicial) + '</div>';
+        }
+        html += '</div>';
+        html += '<div class="mk-cross-name cita">' + escapeHtml(titulo) + '</div>';
+        html += badgeRelacionada(p);
+        html += '</button>';
       });
       html += '</div>';
       return html;
@@ -1354,7 +1439,25 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
       setTimeout(function () { document.dispatchEvent(new CustomEvent('post:solicitar', { detail: { idPost: idPost } })); }, 80);
     }
 
-    function engacharCrossSell(root) { root.querySelectorAll('.mk-cross-card[data-post-solicitado]').forEach(function (btn) { btn.addEventListener('click', function () { var id = this.getAttribute('data-post-solicitado'); if (id) irAPost(id); }); }); }
+    function engacharCrossSell(root) {
+      root.querySelectorAll('.mk-cross-card[data-post-solicitado]').forEach(function (btn) { btn.addEventListener('click', function () { var id = this.getAttribute('data-post-solicitado'); if (id) irAPost(id); }); });
+      /* R217 · RED DE SEGURIDAD de la cascada (la MISMA de la lista):
+         la foto que falle cede al siguiente eslabón — partner →
+         imagen del post → inicial del título (la de la card). */
+      root.querySelectorAll('.mk-cross-img').forEach(function (img) {
+        img.addEventListener('error', function () {
+          var top = img.parentNode; if (!top) return;
+          var card = img.closest('.mk-cross-card');
+          var inicial = card ? (card.getAttribute('data-inicial') || '?') : '?';
+          if (img.getAttribute('data-origen') === 'partner' && img.getAttribute('data-img-post')) {
+            img.setAttribute('data-origen', 'post');
+            img.src = img.getAttribute('data-img-post');
+          } else {
+            top.innerHTML = '<div class="mk-cross-avatar">' + escapeHtml(inicial) + '</div>';
+          }
+        });
+      });
+    }
     function engacharInCompany(root) { root.querySelectorAll('.cross-incompany[data-post-incompany]').forEach(function (btn) { btn.addEventListener('click', function () { var id = this.getAttribute('data-post-incompany'); if (id) irAPost(id); }); }); }
     function engacharBloqueAsesor(root) {
       var btn = root.querySelector('#bloqueAsesor'); if (!btn) return;
