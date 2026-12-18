@@ -485,7 +485,7 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
          catálogo, así que la línea pinta AL INSTANTE (skeleton
          incluido), sin esperar el detalle. El título largo del
          post sigue vivo donde su texto importa: el sheet de la
-         descripción completa. */
+          completa. */
       var categoria = categoriaDePost(post);
       var markdown = String(meta.markdown  || '').trim();
       var html = '';
@@ -518,9 +518,9 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
        debajo. R201 · la línea divisoria que iba antes MURIÓ (no
        se veía bien, orden del dueño): el aire vertical se
        mantiene con el margen propio de la fila (26px).
-       · Descripción → abre el sheet de la descripción completa
+       ·  → abre el sheet de la  completa
          (abrirSheetDesc): SOLO si el post trae markdown, igual
-         que el enlace «Ver descripción completa» que reemplaza.
+         que el enlace «Ver  completa» que reemplaza.
        · Horarios    → abre el sheet de HORARIOS DISPONIBLES
          (abrirSheetHorarios, R204): SOLO si el post trae
          PLANJSON con al menos una fila de cupos > 0. Filas en
@@ -536,7 +536,7 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
        · Promoción   → abre el sheet de PROMOCIONES ACTIVAS
          (abrirSheetPromos, R205): SOLO si el POSTJSON trae el
          bloque promocion como ARRAY con al menos una entrada con
-         contenido real (título o descripción). La regla R202 se
+         contenido real (título o ). La regla R202 se
          conserva en espíritu — el blob de la plantilla del editor
          (strings vacíos) no cuenta — y el chequeo viejo del
          OBJETO único murió con la reestructuración: ahora es un
@@ -547,7 +547,7 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
        ============================================================ */
     /* R205 · FILTRO DE PROMOCIONES VÁLIDAS (compartido por el
        botón y el sheet): el bloque promocion es un ARRAY y una
-       entrada cuenta solo si trae título o descripción con
+       entrada cuenta solo si trae título o  con
        contenido. Devuelve el array de válidas o null si ninguna
        queda — la misma honestidad de planConCupos (R204). */
     function promoValidas(promocion) {
@@ -574,7 +574,7 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
       if (markdown) {
         botones += '<button type="button" class="mk-accion" id="postVerMas">' +
                      '<span class="mk-accion-glifo" data-glifo="descripcion" aria-hidden="true"></span>' +
-                     '<span class="mk-accion-texto textoPrimario">Descripción</span>' +
+                     '<span class="mk-accion-texto textoPrimario">Más info</span>' +
                    '</button>';
       }
       if (plan) {
