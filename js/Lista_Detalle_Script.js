@@ -29,7 +29,7 @@ RESPONSABILIDAD: window.ListaDetalle — la vida del DETALLE abierto
                  · Los cierres corren por sus propios receptores de
                  chips:change, ciudad:change, orden:change,
                  post:solicitar, #btnVolver y popstate.
-VERSIÓN:         1.4
+VERSIÓN:         1.5
 DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
                  Global_Script.html (postBackend via PostFull),
                  Lista_Script.html (window.Lista · fábrica de items),
@@ -38,6 +38,7 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
                  Seccion_Script.html (window.Secciones, detalle),
                  Partner_Script.html (window.Partner)
 ════════════════════════════════════════════════════════════════════*/
+
 
   window.ListaDetalle = (function () {
 
@@ -95,7 +96,7 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
        Skeleton del detalle — la ANATOMÍA REAL del post de hoy
        (R201): foto 1:1 full-bleed, título DEBAJO de la foto
        (.textoPrimario), precio, etiqueta «Artículo …» DEBAJO del
-       precio, fila de botones (Descripción / Horarios /
+       precio, fila de botones (Más info / Horarios /
        Promoción — cajas de un tercio), CTA píldora sin flecha y
        fila del partner. Sin línea divisoria: murió con la del
        post real (R201) y su aire lo pone el margen de la fila.
@@ -158,20 +159,31 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
        si el usuario dio (o quitó) like con el corazón flotante,
        el número de la fila queda IGUAL al que dejó el corazón.
        Mismo dato, cero descuadre.
+       R219 · LA VALORACIÓN VIVE EN MÁS SUPERFICIES (orden del
+       dueño): la fila de la lista (.estrella-col), la fila de la
+       grilla y de la minicard (.grilla-likes), el banner de la
+       promo (.promo-likes) y la fila del lienzo (.mk-likes-lienzo)
+       — todas llevan data-post propio, así que cada una re-lee su
+       post de TABLAS y repinta número y visibilidad. Sin likes la
+       fila desaparece: la prueba social nunca se muestra vacía.
        ============================================================ */
     function sincronizarEstrellas() {
-      var items = document.querySelectorAll('#listaWrap .lista-item');
-      for (var i = 0; i < items.length; i++) {
-        var post = buscarPost(items[i].getAttribute('data-post'));
+      var cols = document.querySelectorAll(
+        '.estrella-col, .grilla-likes, .promo-likes, .mk-likes-lienzo');
+      for (var i = 0; i < cols.length; i++) {
+        /* R219 · la minicard viaja en data-post-solicitado (su
+           atributo de navegación, R218); las demás superficies en
+           data-post. closest() acepta ambos. */
+        var host = cols[i].closest('[data-post], [data-post-solicitado]');
+        if (!host) continue;
+        var post = buscarPost(host.getAttribute('data-post'));
         if (!post) continue;
 
-        var col = items[i].querySelector('.estrella-col');
-        if (!col) continue;
-
         var like = Number(post.like) || 0;
-        var num  = col.querySelector('.estrella-num');
+        var num  = cols[i].querySelector(
+          '.estrella-num, .grilla-likes-num, .promo-likes-num, .mk-likes-num');
         if (num) num.textContent = String(like);
-        col.hidden = like <= 0;
+        cols[i].hidden = like <= 0;
       }
     }
 

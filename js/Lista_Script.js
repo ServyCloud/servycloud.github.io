@@ -367,6 +367,22 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
       } else {
         html += slotPrecioFecha(post);
       }
+      /* R219 · LA VALORACIÓN SON LOS LIKES (orden del dueño): fila
+         en TODAS las cards de cualquier chip, entre el contenido
+         (partner o slot de venta) y el badge — misma gramática
+         métrica→estado que el precio. Estrella sólida (la de los
+         likes de siempre) + contador ENTERO en .cita, en entero
+         crudo como la lista. Promo incluida: la regla «la promo
+         no lleva estrella» murió (R219, todos por igual). Sin
+         likes la fila NO nace: la prueba social nunca se muestra
+         vacía. */
+      var likeGrilla = Number(post.like) || 0;
+      if (likeGrilla > 0) {
+        html += '<span class="grilla-likes">' +
+                  '<span class="grilla-likes-glifo" data-glifo="estrella" aria-hidden="true"></span>' +
+                  '<span class="grilla-likes-num cita">' + likeGrilla + '</span>' +
+                '</span>';
+      }
       if (badge && badge.titulo) {
         html += htmlBadgeCard(badge, esChipVenta);
       }

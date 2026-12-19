@@ -467,6 +467,32 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
       return html;
     }
 
+    /* ============================================================
+       R219 · LA VALORACIÓN SON LOS LIKES (orden del dueño): la
+       estrella sólida de siempre + el contador ENTERO en la
+       maestra .cita — la misma gramática métrica de la lista
+       (estrella ámbar #fbbf24, contador en voz suave que no
+       opaca). El dueño pidió buscarle lugar en el lienzo: la fila
+       vive ENTRE la venta y las acciones — métrica en la zona de
+       datos, acción en su fila, el mismo orden métrica→estado que
+       la card de la grilla (precio → likes → badge). El número
+       sale del post del detalle si lo trae y, si no, de la fila
+       horneada del catálogo (R140) — la misma filosofía de
+       buildVentaLienzo. Sin likes la fila NO nace: la prueba
+       social nunca se muestra vacía. Viaja con data-post para que
+       la sincronización de estrellas la repinte al cerrar.
+       ============================================================ */
+    function buildLikesLienzo(post) {
+      var fila = buscarPost(post && post.id);
+      var like = Number((post && post.like) || (fila && fila.like)) || 0;
+      if (like <= 0) return '';
+      return '<div class="mk-likes-lienzo" id="lienzoLikes" data-post="' +
+             escapeHtml(post.id) + '">' +
+               '<span class="mk-likes-glifo" data-glifo="estrella" aria-hidden="true"></span>' +
+               '<span class="mk-likes-num cita">' + like + '</span>' +
+             '</div>';
+    }
+
     function buildPresentacion() {
       var post = postActivo;
       if (!post) return '';
@@ -485,7 +511,7 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
          catálogo, así que la línea pinta AL INSTANTE (skeleton
          incluido), sin esperar el detalle. El título largo del
          post sigue vivo donde su texto importa: el sheet de la
-          completa. */
+         descripción completa. */
       var categoria = categoriaDePost(post);
       var markdown = String(meta.markdown  || '').trim();
       var html = '';
@@ -501,6 +527,9 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
       /* R142/R200 · la venta del post (etiqueta, precio y/o fecha
          es-VE) vive debajo del título. */
       html += buildVentaLienzo(post);
+      /* R219 · la VALORACIÓN (likes) entre la venta y las acciones:
+         métrica → acción, el mismo orden de la card de la grilla. */
+      html += buildLikesLienzo(post);
       /* R200 · fila de acciones del post. La CAJA DE PROMO MURIÓ
          (orden del dueño): la promo del post no se pinta más en
          el lienzo. La línea divisoria y la fila van juntas: la
@@ -518,9 +547,13 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
        debajo. R201 · la línea divisoria que iba antes MURIÓ (no
        se veía bien, orden del dueño): el aire vertical se
        mantiene con el margen propio de la fila (26px).
-       ·  → abre el sheet de la  completa
+       R219 · «Más info» → abre el sheet de la descripción completa
          (abrirSheetDesc): SOLO si el post trae markdown, igual
-         que el enlace «Ver  completa» que reemplaza.
+         que el enlace «Ver descripción completa» que reemplaza.
+         El texto dejó de decir «Descripción» (orden del dueño):
+         el botón promete el RESULTADO («más información»), no el
+         tipo de contenido — el sheet puede traer más que la
+         descripción cruda. El glifo y el id no cambian.
        · Horarios    → abre el sheet de HORARIOS DISPONIBLES
          (abrirSheetHorarios, R204): SOLO si el post trae
          PLANJSON con al menos una fila de cupos > 0. Filas en
@@ -536,7 +569,7 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
        · Promoción   → abre el sheet de PROMOCIONES ACTIVAS
          (abrirSheetPromos, R205): SOLO si el POSTJSON trae el
          bloque promocion como ARRAY con al menos una entrada con
-         contenido real (título o ). La regla R202 se
+         contenido real (título o descripción). La regla R202 se
          conserva en espíritu — el blob de la plantilla del editor
          (strings vacíos) no cuenta — y el chequeo viejo del
          OBJETO único murió con la reestructuración: ahora es un
@@ -547,7 +580,7 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
        ============================================================ */
     /* R205 · FILTRO DE PROMOCIONES VÁLIDAS (compartido por el
        botón y el sheet): el bloque promocion es un ARRAY y una
-       entrada cuenta solo si trae título o  con
+       entrada cuenta solo si trae título o descripción con
        contenido. Devuelve el array de válidas o null si ninguna
        queda — la misma honestidad de planConCupos (R204). */
     function promoValidas(promocion) {
@@ -863,6 +896,18 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
       html += '</div>';
       html += '<div class="mk-cross-name cita">' + escapeHtml(titulo) + '</div>';
       html += filaTresMinicard(p);
+      /* R219 · la VALORACIÓN (likes) hereda la fila de la grilla:
+         la minicard es la card de la grilla en miniatura (R218) y
+         ahora también en su métrica — estrella sólida + contador
+         ENTERO en .cita, entre la fila del chip y el badge. Sin
+         likes la fila NO nace. */
+      var likeRel = Number(p.like) || 0;
+      if (likeRel > 0) {
+        html += '<span class="grilla-likes">' +
+                  '<span class="grilla-likes-glifo" data-glifo="estrella" aria-hidden="true"></span>' +
+                  '<span class="grilla-likes-num cita">' + likeRel + '</span>' +
+                '</span>';
+      }
       html += badgeRelacionada(p);
 
       return {

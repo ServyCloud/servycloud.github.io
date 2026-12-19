@@ -119,11 +119,41 @@ DEPENDENCIAS:    Global_Script.html (postBackend, getDeviceId),
     /* ============================================================
        LIKE
        ============================================================ */
+    /* R219 · REPINTAR LA VALORACIÓN DEL LIENZO: cada cambio del
+       corazón (ida, vuelta, servidor y rollback) lleva la fila del
+       lienzo y su fila del catálogo al MISMO número — así la
+       estrella del lienzo, el corazón y las cards al cerrar el
+       detalle nunca descuadran. */
+    function repintarLikesLienzo(idPost, valor) {
+      var fila = document.getElementById('lienzoLikes');
+      if (fila && fila.getAttribute('data-post') === idPost) {
+        var num = fila.querySelector('.mk-likes-num');
+        if (num) num.textContent = String(valor);
+        fila.hidden = valor <= 0;
+      }
+      var posts = (window.TABLAS && window.TABLAS.posts) || [];
+      for (var i = 0; i < posts.length; i++) {
+        if (posts[i].id === idPost) { posts[i].like = valor; break; }
+      }
+    }
+
     function onLikeClick(e) {
       if (e && e.stopPropagation) e.stopPropagation();
 
       var post = postActivoObj;
       if (!post || !post.id) return;
+
+      /* R219 · SEMILLA desde el catálogo horneado: si el detalle
+         llegó sin like, el primer toque arrancaría de 1 aunque el
+         post ya trajera likes en TABLAS — el corazón siempre parte
+         del valor real. */
+      var postsCat = (window.TABLAS && window.TABLAS.posts) || [];
+      for (var i = 0; i < postsCat.length; i++) {
+        if (postsCat[i].id === post.id) {
+          if (typeof post.like !== 'number') post.like = Number(postsCat[i].like) || 0;
+          break;
+        }
+      }
 
       haptic([15, 10, 15]);
 
@@ -135,10 +165,12 @@ DEPENDENCIAS:    Global_Script.html (postBackend, getDeviceId),
       if (yaDio) {
         setLikes(likes.filter(function (k) { return k !== post.id; }));
         post.like = Math.max(0, (post.like || 0) - 1);
+        repintarLikesLienzo(post.id, post.like);
       } else {
         likes.push(post.id);
         setLikes(likes);
         post.like = (post.like || 0) + 1;
+        repintarLikesLienzo(post.id, post.like);
 
         /* GA4 (R12): like nuevo del usuario (solo frontend;
            quitar like no dispara evento) */
@@ -152,16 +184,21 @@ DEPENDENCIAS:    Global_Script.html (postBackend, getDeviceId),
 
       postBackend('like', { idPost: post.id, delta: delta })
         .then(function (data) {
-          if (data && typeof data.like === 'number') post.like = data.like;
+          if (data && typeof data.like === 'number') {
+            post.like = data.like;
+            repintarLikesLienzo(post.id, data.like);
+          }
         })
         .catch(function (err) {
           if (delta === 1) {
             setLikes(getLikes().filter(function (k) { return k !== post.id; }));
             post.like = Math.max(0, (post.like || 0) - 1);
+            repintarLikesLienzo(post.id, post.like);
           } else {
             var ls = getLikes();
             if (ls.indexOf(post.id) === -1) { ls.push(post.id); setLikes(ls); }
             post.like = (post.like || 0) + 1;
+            repintarLikesLienzo(post.id, post.like);
           }
           aplicarEstadoCorazon();
           console.error('[Social] Error al dar like:', err.message);

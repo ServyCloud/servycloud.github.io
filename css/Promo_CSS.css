@@ -28,6 +28,7 @@ RESPONSABILIDAD: Estilos de la marquesina de promoción destacada.
                  vive SOLO aquí y en el post. Vive fuera del
                  scroll en modo lista. Se oculta en modo detalle.
 VERSIÓN:         3.1
+════════════════════════════════════════════════════════════════════*/
 
   /* ============================================================
      SLOT · contenedor de la marquesina
@@ -291,6 +292,35 @@ VERSIÓN:         3.1
     stroke-width: 2.2;
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+
+  /* R219 · LA ESTRELLA EN LA PROMO TAMBIÉN (orden del dueño: la
+     regla «la promo no lleva estrella» de los comienzos murió —
+     todos llevan la estrella por igual). Al pie del banner,
+     izquierda (la flecha circular no se toca, derecha): estrella
+     ámbar de siempre y contador en BLANCO — el degradado del
+     banner es naranja fijo y el gris de la lista no contrasta
+     sobre él. Sin likes la fila no nace. */
+  .lista-item.promo-item .promo-likes {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 3px;
+  }
+  .lista-item.promo-item .promo-likes .promo-likes-glifo {
+    flex: 0 0 auto;
+    width: 14px;
+    height: 14px;
+    display: block;
+    color: #fbbf24;
+  }
+  .lista-item.promo-item .promo-likes .promo-likes-glifo svg { width: 100%; height: 100%; display: block; }
+  .lista-item.promo-item .promo-likes .promo-likes-num {
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.95);
+    font-variant-numeric: tabular-nums;
   }
 
   /* ============================================================

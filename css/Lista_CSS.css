@@ -371,8 +371,11 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
   /* La estrella vive en la esquina (absolute): la fila del
      título reserva su espacio para que el texto nunca corra por
      debajo (glifo 16px + hueco 4px + contador hasta 3 dígitos).
-     La promo no reserva: ella no lleva estrella. */
-  .lista-item:not(.promo-item) .fila-titulo {
+     R219 · la excepción de la promo MURIÓ (orden del dueño: la
+     regla vieja de los comienzos ya no es válida — todos llevan
+     la estrella por igual). El selector cae sin el :not(): la
+     fila del título reserva en todos los items. */
+  .lista-item .fila-titulo {
     padding-right: 44px;
   }
 
@@ -817,6 +820,31 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
     padding: 4px 6px 10px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
+
+  /* R219 · LA VALORACIÓN SON LOS LIKES (orden del dueño): fila en
+     TODAS las cards de cualquier chip, entre el contenido (partner
+     o slot de venta) y el badge. La estrella sólida de los likes
+     de siempre (ámbar #fbbf24, la gramática métrica de la lista)
+     y el contador ENTERO crudo en la maestra .cita (HTML) — la
+     voz suave que no opaca al título ni compite con el badge.
+     Carril espejo del partner: 4px arriba, lateral 6px (MISMA x
+     del título), 10px abajo de colchón — el badge que cierra la
+     card entra con -6px y deja 4px de aire. La regla va SIN
+     scope de .grilla-item para que la minicard la comparta
+     (Seccion_CSS la espeja en .mk-cross-card). Sin likes la fila
+     NO nace: la prueba social nunca se muestra vacía (misma
+     regla de la lista). */
+  .grilla-likes {
+    display: flex; align-items: center; gap: 5px;
+    padding: 4px 6px 10px;
+  }
+  .grilla-likes .grilla-likes-glifo {
+    flex: 0 0 auto; width: 14px; height: 14px; display: block;
+    color: #fbbf24;
+  }
+  .grilla-likes .grilla-likes-glifo svg { width: 100%; height: 100%; display: block; }
+  .grilla-likes .grilla-likes-num { font-variant-numeric: tabular-nums; }
+  .grilla-likes[hidden] { display: none; }
 
   /* TÍTULO · la letra la manda la maestra .textoPrimario (en el
      HTML); aquí el carril.

@@ -343,6 +343,23 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
     padding: 4px 6px 10px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
+  /* R219 · LA VALORACIÓN (likes) TAMBIÉN EN LA MINICARD (orden del
+     dueño): la minicard es la card de la grilla (R218) y hereda su
+     fila de métrica — estrella ámbar sólida + contador ENTERO en
+     .cita, entre la fila 3 y el badge (-6px come del colchón de
+     esta fila: 4px de aire). Espejo del carril de Lista_CSS,
+     scopeado a .mk-cross-card como sus hermanas. */
+  .mk-cross-card .grilla-likes {
+    display: flex; align-items: center; gap: 5px;
+    padding: 4px 6px 10px;
+  }
+  .mk-cross-card .grilla-likes .grilla-likes-glifo {
+    flex: 0 0 auto; width: 14px; height: 14px; display: block;
+    color: #fbbf24;
+  }
+  .mk-cross-card .grilla-likes .grilla-likes-glifo svg { width: 100%; height: 100%; display: block; }
+  .mk-cross-card .grilla-likes .grilla-likes-num { font-variant-numeric: tabular-nums; }
+  .mk-cross-card .grilla-likes[hidden] { display: none; }
   .mk-cross-card .grilla-precio,
   .mk-cross-card .grilla-fecha,
   .mk-cross-card .grilla-consulta { margin-top: auto; padding: 4px 6px 10px; }
@@ -528,6 +545,26 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
      la BD el bloque ni nace (el «A consultar» es de la card).
      ============================================================ */
   .lienzo-venta { margin: 0 0 2px 0; }
+
+  /* R219 · LA VALORACIÓN EN EL LIENZO (orden del dueño): la
+     estrella sólida de los likes + el contador ENTERO en la
+     maestra .cita (HTML), como fila propia ENTRE la venta y las
+     acciones — la métrica vive en la zona de datos, la acción
+     sigue en su fila (mismo orden métrica→estado que la card).
+     Estrella ámbar #fbbf24, la gramática métrica de la lista;
+     el número, la voz suave de .cita que no opaca al título ni
+     al precio. Sin likes la fila NO nace. */
+  .mk-likes-lienzo {
+    display: flex; align-items: center; gap: 5px;
+    margin: 10px 0 0;
+  }
+  .mk-likes-lienzo .mk-likes-glifo {
+    flex: 0 0 auto; width: 16px; height: 16px; display: block;
+    color: #fbbf24;
+  }
+  .mk-likes-lienzo .mk-likes-glifo svg { width: 100%; height: 100%; display: block; }
+  .mk-likes-lienzo .mk-likes-num { font-variant-numeric: tabular-nums; }
+  .mk-likes-lienzo[hidden] { display: none; }
   /* R199: color y peso del precio manda la maestra .precio. */
   .lienzo-venta .lv-precio .precio-moneda { font-size: 0.72em; margin-right: 2px; }
   .lienzo-venta .lv-precio .precio-centavos { font-size: 0.6em; vertical-align: 0.45em; margin-left: 1px; }
@@ -574,7 +611,7 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
        de 26px) y la fila pierde el padding lateral — vivía
        DENTRO de .mk-info y sumaba 5% sobre 5%: los botones
        quedaban a DOBLE margen de los textos. Ahora el borde del
-       botón Descripción arranca en la MISMA x que precio y
+       botón «Más info» arranca en la MISMA x que precio y
        textos (alineación mandatoria, orden del dueño).
      ============================================================ */
   .lienzo-venta .lv-etiqueta-fila { margin: 0 0 8px; }

@@ -389,6 +389,21 @@ DEPENDENCIAS:    Index.html (SISTEMA.promo, SISTEMA.badges, #promoSlot,
               '<span class="promo-flecha-glifo" data-glifo="flechaVer"></span>' +
               '</span>';
 
+      /* R219 · LA ESTRELLA EN LA PROMO TAMBIÉN (orden del dueño:
+         la regla «la promo no lleva estrella» de los comienzos
+         murió — todos llevan la estrella por igual). Al pie del
+         banner, alineada a la izquierda: la flecha circular vive
+         abajo a la derecha y no se toca. Contador ENTERO en
+         blanco — el banner es un degradado naranja fijo y el gris
+         de la lista no contrasta sobre él. Sin likes no nace. */
+      var likePromo = Number(post.like) || 0;
+      if (likePromo > 0) {
+        html += '<span class="promo-likes">' +
+                  '<span class="promo-likes-glifo" data-glifo="estrella" aria-hidden="true"></span>' +
+                  '<span class="promo-likes-num">' + likePromo + '</span>' +
+                '</span>';
+      }
+
       return html;
     }
 
