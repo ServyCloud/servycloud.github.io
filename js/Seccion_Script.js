@@ -522,14 +522,21 @@ DEPENDENCIAS:    Global_Script.html (postBackend), Core_Script.html
          .textoPrimario tal cual — nada mezclado con otra
          tipografía. */
       if (hero) { html += '<div class="app-hero-wrap">' + hero + '</div>'; }
+      /* R220 · EL GRUPO Y SU ESTRELLA EN LA MISMA FILA (orden del
+         dueño, P6): el título/grupo (primera fila de texto bajo la
+         imagen) a la izquierda y la VALORACIÓN (likes) a la
+         DERECHA del mismo renglón (.mk-fila-grupo). La fila de
+         likes SALIÓ de .mk-info — ya no es fila propia entre la
+         venta y las acciones. Sin likes la fila no nace (R219) y
+         el renglón queda como el título de siempre. */
+      html += '<div class="mk-fila-grupo">';
       if (categoria) { html += '<h1 class="mk-titulo-post textoPrimario">' + escapeHtml(categoria) + '</h1>'; }
+      html += buildLikesLienzo(post);
+      html += '</div>';
       html += '<div class="mk-info">';
       /* R142/R200 · la venta del post (etiqueta, precio y/o fecha
          es-VE) vive debajo del título. */
       html += buildVentaLienzo(post);
-      /* R219 · la VALORACIÓN (likes) entre la venta y las acciones:
-         métrica → acción, el mismo orden de la card de la grilla. */
-      html += buildLikesLienzo(post);
       /* R200 · fila de acciones del post. La CAJA DE PROMO MURIÓ
          (orden del dueño): la promo del post no se pinta más en
          el lienzo. La línea divisoria y la fila van juntas: la

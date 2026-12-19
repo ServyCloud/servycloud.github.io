@@ -182,27 +182,17 @@ DEPENDENCIAS:    Global_Script.html (postBackend, getDeviceId),
       aplicarEstadoCorazon();
       if (!yaDio) lanzarCorazon();
 
-      postBackend('like', { idPost: post.id, delta: delta })
-        .then(function (data) {
-          if (data && typeof data.like === 'number') {
-            post.like = data.like;
-            repintarLikesLienzo(post.id, data.like);
-          }
-        })
-        .catch(function (err) {
-          if (delta === 1) {
-            setLikes(getLikes().filter(function (k) { return k !== post.id; }));
-            post.like = Math.max(0, (post.like || 0) - 1);
-            repintarLikesLienzo(post.id, post.like);
-          } else {
-            var ls = getLikes();
-            if (ls.indexOf(post.id) === -1) { ls.push(post.id); setLikes(ls); }
-            post.like = (post.like || 0) + 1;
-            repintarLikesLienzo(post.id, post.like);
-          }
-          aplicarEstadoCorazon();
-          console.error('[Social] Error al dar like:', err.message);
-        });
+      /* R220 · EL PAPELITO VA A LA CAJITA (Core_Script): NADA de
+         llamada por toque — el like viaja POR LOTE al juntar 5,
+         al abrir la app o al irse a segundo plano, y la
+         consolidación nocturna (3am) lo baja a la hoja en UN
+         pase. Cero cuotas de GAS por like. El contador pintado
+         ya está en el valor del teléfono (horneado + pendientes ±
+         este toque); la respuesta del lote corrige sola si el
+         servidor descarta el papelito por dedup (marca
+         persistente) — sin consultas y sin rollback: si la red
+         falla, el papelito queda en el disco y reintenta. */
+      if (window.LikesCajita) window.LikesCajita.anotar(post.id, delta);
     }
 
     function aplicarEstadoCorazon() {
@@ -211,6 +201,25 @@ DEPENDENCIAS:    Global_Script.html (postBackend, getDeviceId),
       var activo = !!(postActivoObj && postActivoObj.id && postTieneLike(postActivoObj.id));
       btn.classList.toggle('activo', activo);
     }
+
+    /* R220 · el número del corazón vive en TABLAS (horneado +
+       pendientes); cuando la cajita aplica pendientes al cargar
+       TABLAS, calza un neto del lote o repone las marcas del
+       servidor, el post abierto se repinta al valor real sin
+       consultas. */
+    document.addEventListener('likes-actualizados', function (e) {
+      var ids = (e && e.detail && e.detail.ids) || [];
+      if (!postActivoObj || ids.indexOf(postActivoObj.id) === -1) return;
+      var posts = (window.TABLAS && window.TABLAS.posts) || [];
+      for (var i = 0; i < posts.length; i++) {
+        if (posts[i].id === postActivoObj.id) {
+          postActivoObj.like = posts[i].like;
+          repintarLikesLienzo(postActivoObj.id, postActivoObj.like);
+          break;
+        }
+      }
+      aplicarEstadoCorazon();
+    });
 
     /* ============================================================
        Corazón volador (desde el botón del hero)

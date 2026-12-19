@@ -33,12 +33,31 @@ DEPENDENCIAS:    Index.html (SISTEMA, TOKEN_SESION, URL_EXEC)
     try { id = localStorage.getItem(KEY); } catch (_) {}
     if (id) return id;
 
+    /* R220 · SEGUNDA CÁSCARA: la cookie. El iOS borra el
+       localStorage escribible tras 7 días sin uso — y con él el
+       id del dispositivo. Si la cookie sobrevive, el dispositivo
+       CONSERVA su id y el servidor puede repintarle el corazón
+       desde sus marcas persistentes (misLikes, 04 Pizarra.gs).
+       Se lee de la cookie y se repone al localStorage; el id
+       nuevo se guarda en AMBAS superficies. */
+    try {
+      var m = document.cookie.match(/(?:^|;\s*)app_deviceid=([A-Za-z0-9]+)/);
+      if (m && m[1]) {
+        try { localStorage.setItem(KEY, m[1]); } catch (_) {}
+        return m[1];
+      }
+    } catch (_) {}
+
     var chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
     var nuevo = '';
     for (var i = 0; i < 12; i++) {
       nuevo += chars.charAt(Math.floor(Math.random() * chars.length));
     }
     try { localStorage.setItem(KEY, nuevo); } catch (_) {}
+    try {
+      document.cookie = 'app_deviceid=' + nuevo +
+        '; Max-Age=31536000; Path=/; SameSite=Lax';
+    } catch (_) { /* modo privado: queda solo en localStorage */ }
     return nuevo;
   }
 

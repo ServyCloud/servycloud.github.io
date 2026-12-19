@@ -274,7 +274,13 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
   .mk-cross-row { display: flex; gap: 8px; padding: 0 var(--pad-lienzo, 16px) 4px; overflow-x: auto; scrollbar-width: none; }
   .mk-cross-row::-webkit-scrollbar { display: none; }
   .mk-cross-card {
-    flex: 0 0 calc((100% - 16px) / 3); min-width: 0; padding: 0;
+    /* R220 · MISMA REGLA DE ESPACIADO que la grilla: gap fijo de
+       6px entre filas, padding vertical por fila en cero y el
+       anclaje al pie muerto — en una card 1:1 tan chica los
+       colchones individuales se veían gigantes (orden del dueño:
+       «se ven feas, muy separadas»). */
+    flex: 0 0 calc((100% - 16px) / 3); min-width: 0;
+    padding: 0 0 6px; gap: 6px;
     background: #ffffff; border: 1px solid rgba(0, 0, 0, 0.06);
     border-radius: 10px; overflow: hidden;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
@@ -315,18 +321,12 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
        voz del pie de las cards de la grilla — antes clamp de 2).
        Lateral 6px: MISMA x del badge, criterio ML/Yummy (R202). */
     background: #ffffff;
-    padding: 8px 6px 4px; white-space: nowrap; overflow: hidden;
+    padding: 0 6px; white-space: nowrap; overflow: hidden;   /* R220 · el aire lo manda el gap de la card */
     text-overflow: ellipsis; margin: 0;
   }
-  .mk-cross-card .grilla-badge-card {
-    /* R218 · con la FILA 3 de la grilla encima (partner o slot), el
-       badge recupera el -6px del clúster compacto de la grilla: el
-       tirón devora parte del colchón inferior de esa fila y deja
-       4px de aire. Sin fila 3 (badge solo, curso sin nombre), queda
-       pegado al título — la misma anatomía que la grilla sin
-       nombre de partner. */
-    margin-top: -6px;
-  }
+  /* R220 · el tirón de -6px del badge MURIÓ en la minicard igual
+     que en la grilla: el gap fijo de 6px ya da el aire uniforme
+     entre todas las filas. */
 
   /* R218 · FILA 3 DE LA GRILLA EN LA MINICARD · partner (cursos y
      servicios) y slot precio→fecha→«A consultar» con LAS MISMAS
@@ -340,7 +340,7 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
      Lista_CSS tal cual. */
   .mk-cross-card .grilla-partner {
     display: block;
-    padding: 4px 6px 10px;
+    padding: 0 6px;   /* R220 · el aire lo manda el gap de la card */
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   /* R219 · LA VALORACIÓN (likes) TAMBIÉN EN LA MINICARD (orden del
@@ -351,7 +351,7 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
      scopeado a .mk-cross-card como sus hermanas. */
   .mk-cross-card .grilla-likes {
     display: flex; align-items: center; gap: 5px;
-    padding: 4px 6px 10px;
+    padding: 0 6px;   /* R220 · el aire lo manda el gap de la card */
   }
   .mk-cross-card .grilla-likes .grilla-likes-glifo {
     flex: 0 0 auto; width: 14px; height: 14px; display: block;
@@ -362,7 +362,7 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
   .mk-cross-card .grilla-likes[hidden] { display: none; }
   .mk-cross-card .grilla-precio,
   .mk-cross-card .grilla-fecha,
-  .mk-cross-card .grilla-consulta { margin-top: auto; padding: 4px 6px 10px; }
+  .mk-cross-card .grilla-consulta { padding: 0 6px; }   /* R220 · anclaje al pie muerto, igual que la grilla */
   .mk-cross-card .grilla-fecha,
   .mk-cross-card .grilla-consulta { font-weight: 600 !important; }
   .mk-cross-card .grilla-precio .precio-moneda { font-size: 0.72em; margin-right: 2px; }
@@ -555,8 +555,12 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
      el número, la voz suave de .cita que no opaca al título ni
      al precio. Sin likes la fila NO nace. */
   .mk-likes-lienzo {
+    /* R220 · vivía como fila propia dentro de .mk-info (10px
+       arriba); ahora vive en el RENGLÓN DEL GRUPO
+       (.mk-fila-grupo, orden del dueño) y va sin margen propio —
+       el aire lo da la fila, anclada a la derecha. */
     display: flex; align-items: center; gap: 5px;
-    margin: 10px 0 0;
+    margin: 0;
   }
   .mk-likes-lienzo .mk-likes-glifo {
     flex: 0 0 auto; width: 16px; height: 16px; display: block;
@@ -620,6 +624,33 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
   .lienzo-venta .lv-precio { margin: 0 0 2px; line-height: 1.1 !important; }
 
   .secciones-track .mk-titulo-post { margin: 0 var(--pad-lienzo, 16px) 2px; padding: 0; line-height: 1.35 !important; }
+
+  /* ============================================================
+     R220 · EL GRUPO Y SU ESTRELLA EN LA MISMA FILA (orden del
+     dueño, P6): el título/grupo (primera fila de texto bajo la
+     imagen) queda a la IZQUIERDA y la fila de likes a la
+     DERECHA del mismo renglón — flex con espacio entre ambos.
+     Sin likes la fila no nace (R219) y el título ocupa el
+     renglón completo; sin categoría, la estrella sola a la
+     derecha. El renglón carga los márgenes que tenía el título
+     (.mk-likes-lienzo dentro va sin margen propio). La regla del
+     título va DESPUÉS de .secciones-track .mk-titulo-post para
+     ganarle la cascada en ese contexto.
+     ============================================================ */
+  .mk-fila-grupo {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px;
+    margin: 0 var(--pad-lienzo, 16px) 2px;
+  }
+  .mk-fila-grupo .mk-titulo-post {
+    margin: 0; padding: 0; min-width: 0;
+    flex: 1 1 auto;
+    line-height: 1.35 !important;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .mk-fila-grupo .mk-likes-lienzo {
+    flex: 0 0 auto; margin: 0 0 0 auto;   /* anclada a la derecha del renglón */
+  }
 
   .mk-acciones { display: flex; gap: 12px; margin-top: 26px; }
   .mk-accion {

@@ -733,7 +733,17 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
     background: var(--color-grilla);
   }
   .grilla-item {
-    display: flex; flex-direction: column; padding: 0;
+    /* R220 · UNA SOLA REGLA DE ESPACIADO: gap fijo de 6px entre
+       TODAS las filas del cuerpo (título, partner/slot, likes,
+       badge) — cada fila dejó su margen propio. Si una fila no
+       nace (card sin likes), la siguiente queda pegada a la
+       anterior con el MISMO gap: nunca un hueco vacío (captura 1,
+       «Carro de Perro Caliente»). El margin-top:auto del slot
+       MURIÓ con esta regla: el sobrante de la card queda bajo la
+       última fila, ya no se acumula entre título y precio. El
+       padding-bottom 6px es el aire de cierre, igual al gap. */
+    display: flex; flex-direction: column; gap: 6px;
+    padding: 0 0 6px;
     border: 1px solid var(--color-grilla-borde); border-radius: 6px; background: #ffffff;
     overflow: hidden; font-family: inherit; text-align: left; cursor: pointer;
     -webkit-tap-highlight-color: transparent;
@@ -801,9 +811,10 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
      de la card (criterio Mercado Libre/Yummy). Los bordes
      izquierdos (título, precio, badge) siguen en la MISMA x. */
   .grilla-badge-venta,
-  .grilla-badge-card { display: inline-flex; align-items: center; gap: 5px; margin: 0 6px 10px; align-self: flex-start; }
-  .grilla-item .grilla-badge-venta,
-  .grilla-item .grilla-badge-card { margin-top: -6px; }
+  .grilla-badge-card { display: inline-flex; align-items: center; gap: 5px; margin: 0 6px; align-self: flex-start; }
+  /* R220 · el tirón de -6px que devoraba el colchón de la fila
+     anterior MURIÓ: el gap fijo de 6px de la card ya da el aire
+     uniforme entre todas las filas. */
   .grilla-badge-venta .grilla-badge-glifo,
   .grilla-badge-card .grilla-badge-glifo { width: 12px; height: 12px; display: block; }
   .grilla-badge-venta .grilla-badge-glifo svg,
@@ -811,13 +822,12 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
 
   /* R203 · QUIÉN DA EL CURSO (card de la grilla de Cursos): la
      letra la manda la maestra .cita del Core (en el HTML); aquí
-     solo el carril: 4px arriba, lateral 6px (MISMA x del título),
-     una línea con ellipsis — igual recorte que el título. Los
-     10px de abajo son el mismo colchón del slot: el badge que
-     cierra la card entra con -6px y deja 4px de aire. */
+     solo el carril: una línea con ellipsis — igual recorte que
+     el título. R220 · el carril vertical lo manda el GAP fijo de
+     la card: padding vertical 0, lateral 6px. */
   .grilla-item .grilla-partner {
     display: block;
-    padding: 4px 6px 10px;
+    padding: 0 6px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
 
@@ -836,7 +846,7 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
      regla de la lista). */
   .grilla-likes {
     display: flex; align-items: center; gap: 5px;
-    padding: 4px 6px 10px;
+    padding: 0 6px;   /* R220 · el aire lo manda el gap de la card */
   }
   .grilla-likes .grilla-likes-glifo {
     flex: 0 0 auto; width: 14px; height: 14px; display: block;
@@ -854,15 +864,17 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
      con «…» antes del desborde. Misma técnica en la card de lista
      (ver .lista-item .subtitulo). La altura la da la propia línea
      (8px de entrada + 1 × 14px × 1.35). */
-  .grilla-item .grilla-titulo { padding: 8px 6px 0; line-height: 1.35 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .grilla-item .grilla-titulo { padding: 0 6px; line-height: 1.35 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* R220 · el aire superior lo manda el gap de la card */
 
-  /* SLOT · precio → fecha → "A consultar" · anclado al pie con
-     margin-top:auto: card alta o corta, el slot siempre abajo.
-     R202 · lateral 10px → 6px (pegado al borde, criterio
-     ML/Yummy). */
+  /* SLOT · precio → fecha → "A consultar". R202 · lateral 10px →
+     6px (pegado al borde, criterio ML/Yummy).
+     R220 · EL ANCLAJE AL PIE MURIÓ (margin-top:auto): era el que
+     armaba el hueco fantasma entre título y precio en las cards
+     con menos filas — el orden es de apilado con el gap fijo de
+     la card y el sobrante de altura queda bajo la última fila. */
   .grilla-item .grilla-precio,
   .grilla-item .grilla-fecha,
-  .grilla-item .grilla-consulta { margin-top: auto; padding: 4px 6px 10px; }
+  .grilla-item .grilla-consulta { padding: 0 6px; }
 
   /* R199 · el precio ya NO lleva peso ni color locales: todo lo
      pinta la maestra .precio (Core_CSS, centralizada). El 600 del

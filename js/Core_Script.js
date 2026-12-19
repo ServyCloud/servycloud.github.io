@@ -350,6 +350,7 @@ DEPENDENCIAS:    Global_Script.html (postBackend, asegurarSesion,
       var l2 = window.CacheL2.leerCatalogo();
       if (l2) {
         window.TABLAS.posts    = _postExpiraVivo_(l2.data.posts);
+        if (window.LikesCajita) window.LikesCajita.aplicarPendientes();   /* R220 */
         window.TABLAS.partners = l2.data.partners;
         datosListos = true;
         _revalidarCatalogo(l2.raw);
@@ -359,6 +360,7 @@ DEPENDENCIAS:    Global_Script.html (postBackend, asegurarSesion,
       return postBackend('catalogo')
         .then(function (data) {
           window.TABLAS.posts    = _postExpiraVivo_((data && Array.isArray(data.posts)) ? data.posts : []);
+          if (window.LikesCajita) window.LikesCajita.aplicarPendientes();   /* R220 */
           window.TABLAS.partners = (data && Array.isArray(data.partners)) ? data.partners : [];
           datosListos = true;
           window.CacheL2.guardarCatalogo(data);
@@ -378,6 +380,7 @@ DEPENDENCIAS:    Global_Script.html (postBackend, asegurarSesion,
               !Array.isArray(data.partners)) return;
 
           window.TABLAS.posts    = _postExpiraVivo_(data.posts);
+          if (window.LikesCajita) window.LikesCajita.aplicarPendientes();   /* R220 */
           window.TABLAS.partners = data.partners;
           var rawNuevo = window.CacheL2.guardarCatalogo(data);
 
@@ -805,6 +808,7 @@ DEPENDENCIAS:    Global_Script.html (postBackend, asegurarSesion,
       return postBackend('catalogo', null, { mudo: true })
         .then(function (data) {
           if (data && Array.isArray(data.posts))     window.TABLAS.posts    = _postExpiraVivo_(data.posts);
+          if (window.LikesCajita) window.LikesCajita.aplicarPendientes();   /* R220 */
           if (data && Array.isArray(data.partners))  window.TABLAS.partners = data.partners;
           window.CacheL2.guardarCatalogo(data);
         })
@@ -983,3 +987,253 @@ DEPENDENCIAS:    Global_Script.html (postBackend, asegurarSesion,
     };
   })();
 
+  /* ============================================================
+     R220 · LIKES · LA CAJITA DE LOS LIKES
+     El corazón de Social pinta y anota LOCAL, y el papelito
+     {p, d} cae aquí. NADA de llamadas por toque (antes cada
+     like hacía lectura completa de la hoja + setValue en el
+     GAS): papelitos en localStorage — disco, offline incluido —
+     y envío POR LOTE al juntar 5, al abrir la app o al irse a
+     segundo plano (NUNCA al cierre), la misma disciplina de
+     window.Vistas. El GAS los deja en like_pizarra (04
+     Pizarra.gs) y la consolidación nocturna (3am) baja el neto
+     a la columna LIKE en UN pase.
+
+     EL CONTADOR DEL TELÉFONO = horneado (TABLAS) + pendientes
+     (likes aceptados que la hoja todavía no refleja porque se
+     consolidan de noche). Los pendientes viven en localStorage
+     {id: {d, base, t}} — d = neto pendiente, base = horneado al
+     crearlos, t = fecha — y se aplican sobre posts.like al
+     cargar TABLAS: una sola voz para la grilla, la minicard, la
+     promo, el lienzo y el corazón. Un pendiente se desahucia
+     cuando el horneado ya NO coincide con su base (la
+     consolidación corrió y lo horneó) o a las 26 h — red de
+     seguridad de la consolidación diaria más la descarga
+     defensiva de la pizarra.
+
+     La respuesta del lote trae el NETO aceptado por post: si el
+     servidor descartó un +1 por dedup (marca persistente), el
+     contador pintado se corrige al instante, sin consultas.
+     ============================================================ */
+  window.LikesCajita = (function () {
+
+    var KEY_COLA     = 'likes_cola';
+    var KEY_PEND     = 'likes_pendientes';
+    var LOTE_LIKES   = 5;
+    var EDAD_TOPE_MS = 26 * 60 * 60 * 1000;
+    var enviando     = false;
+
+    function _leer(clave, porDefecto) {
+      try { var c = localStorage.getItem(clave); return c ? JSON.parse(c) : porDefecto; }
+      catch (_) { return porDefecto; }
+    }
+    function _guardar(clave, valor) {
+      try { localStorage.setItem(clave, JSON.stringify(valor)); } catch (_) {}
+    }
+
+    /* ---- cola de papelitos {p, d, f} ------------------------- */
+    function leerCola() { var a = _leer(KEY_COLA, []); return Array.isArray(a) ? a : []; }
+    function guardarCola(a) { _guardar(KEY_COLA, a); }
+
+    /* ---- pendientes {id: {d, base, t}} ----------------------- */
+    function leerPendientes() {
+      var o = _leer(KEY_PEND, {});
+      return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+    }
+    function guardarPendientes(o) { _guardar(KEY_PEND, o); }
+
+    /* Aplica los pendientes sobre el horneado recién llegado (se
+       llama SOLO tras asignar TABLAS, cuando posts.like es el
+       valor limpio de la hoja). */
+    function aplicarPendientes() {
+      var posts = (window.TABLAS && window.TABLAS.posts) || [];
+      if (!posts.length) return;
+      var pend = leerPendientes();
+      var ids  = Object.keys(pend);
+      if (!ids.length) return;
+      var tocados = [];
+      var ahora   = Date.now();
+
+      for (var i = 0; i < posts.length; i++) {
+        var p = pend[posts[i].id];
+        if (!p) continue;
+        var horneado = Number(posts[i].like) || 0;
+        if (p.base !== null && p.base !== undefined && horneado !== p.base) {
+          /* La consolidación ya lo horneó (el horneado se movió
+             de su base): fuera — el número del post ya trae todo. */
+          delete pend[posts[i].id];
+          continue;
+        }
+        if (p.t && ahora - p.t > EDAD_TOPE_MS) {
+          delete pend[posts[i].id];   /* red de seguridad de las 26 h */
+          continue;
+        }
+        posts[i].like = horneado + (Number(p.d) || 0);
+        tocados.push(posts[i].id);
+      }
+      guardarPendientes(pend);
+      avisar(tocados);
+    }
+
+    function avisar(ids) {
+      if (ids.length && typeof CustomEvent === 'function') {
+        try {
+          document.dispatchEvent(new CustomEvent('likes-actualizados',
+            { detail: { ids: ids } }));
+        } catch (_) {}
+      }
+    }
+
+    /* ---- anotar un toque (lo llama Social tras pintar) ------- */
+    function anotar(idPost, delta) {
+      var id = String(idPost || '').trim();
+      if (!id || (delta !== 1 && delta !== -1)) return;
+
+      var pend = leerPendientes();
+      if (pend[id]) {
+        pend[id].d = (Number(pend[id].d) || 0) + delta;
+        pend[id].t = Date.now();          /* el uso mantiene vivo el papelito */
+      } else {
+        /* base = horneado ANTES del toque: Social ya repintó el
+           post (TABLAS = horneado + delta), así que a este valor
+           se le resta el delta de este toque. Si el post no está
+           en TABLAS (aún carga), base queda nula y aplicar-
+           Pendientes le pone el número cuando aparezca. */
+        var base  = null;
+        var posts = (window.TABLAS && window.TABLAS.posts) || [];
+        for (var i = 0; i < posts.length; i++) {
+          if (posts[i].id === id) { base = (Number(posts[i].like) || 0) - delta; break; }
+        }
+        pend[id] = { d: delta, base: base, t: Date.now() };
+      }
+      guardarPendientes(pend);
+
+      var cola = leerCola();
+      cola.push({ p: id, d: delta, f: new Date().toISOString() });
+      guardarCola(cola);
+
+      if (cola.length >= LOTE_LIKES) enviar();
+    }
+
+    /* ---- envío del lote -------------------------------------- */
+    function enviar() {
+      if (enviando) return;
+      var cola = leerCola();
+      if (!cola.length) return;
+      if (typeof window.postBackend !== 'function') return;
+
+      var lote  = [];
+      var porId = {};   /* delta local enviado por post, para calzar el neto */
+      for (var i = 0; i < cola.length; i++) {
+        if (cola[i] && cola[i].p) {
+          var d = Number(cola[i].d) || 0;
+          lote.push({ p: cola[i].p, d: d });
+          porId[cola[i].p] = (Number(porId[cola[i].p]) || 0) + d;
+        }
+      }
+      if (!lote.length) return;
+
+      enviando = true;
+      postBackend('likeLote', { lote: lote })
+        .then(function (r) {
+          enviando = false;
+          if (r && r.ok) {
+            var enviados = {};
+            for (var j = 0; j < lote.length; j++) enviados[lote[j].p] = true;
+
+            /* fuera SOLO los papelitos que viajaron en ESTE
+               lote — los anotados mientras volaba siguen. */
+            guardarCola(leerCola().filter(function (x) {
+              return !(x && enviados[x.p]);
+            }));
+
+            /* neto aceptado por post → el pendiente se calza al
+               valor REAL (un +1 descartado por dedup baja el
+               contador pintado al instante) y TABLAS se repinta
+               desde la base del pendiente, sin leer la hoja. */
+            var pend    = leerPendientes();
+            var tocados = [];
+            var neto    = (r.neto && typeof r.neto === 'object') ? r.neto : {};
+            Object.keys(porId).forEach(function (id) {
+              if (!(id in neto)) return;
+              if (pend[id]) {
+                pend[id].d = (Number(pend[id].d) || 0) - porId[id] + (Number(neto[id]) || 0);
+              } else {
+                pend[id] = { d: Number(neto[id]) || 0, base: null, t: Date.now() };
+              }
+              tocados.push(id);
+            });
+            guardarPendientes(pend);
+            repintarTocados(tocados, pend);
+          }
+        })
+        .catch(function () {
+          enviando = false;   /* los papelitos quedan: reintenta al abrir o al irse a segundo plano */
+        });
+    }
+
+    /* Repinte directo (sin pasar por aplicarPendientes: TABLAS
+       quedó tocada por los toques optimistas y el horneado real
+       no es legible aquí — la base del pendiente lo sabe). */
+    function repintarTocados(ids, pend) {
+      var posts = (window.TABLAS && window.TABLAS.posts) || [];
+      for (var i = 0; i < posts.length; i++) {
+        var p = pend[posts[i].id];
+        if (ids.indexOf(posts[i].id) !== -1 && p &&
+            p.base !== null && p.base !== undefined) {
+          posts[i].like = (Number(p.base) || 0) + (Number(p.d) || 0);
+        }
+      }
+      avisar(ids);
+    }
+
+    /* ---- marcas del servidor → el corazón vuelve a pintarse -- */
+    function pedirMarcas() {
+      if (typeof window.postBackend !== 'function') return;
+      postBackend('misLikes')
+        .then(function (r) {
+          var ids = (r && Array.isArray(r.ids)) ? r.ids : [];
+          if (!ids.length) return;
+          /* La lista local ('post_likes', Social_Script) es la
+             memoria del corazón; si el teléfono la perdió (borrado
+             del iOS, limpieza del sistema) el servidor la repone
+             de SUS marcas persistentes: unión, nunca resta —
+             quitar el like sigue siendo decisión local. */
+          var locales = _leer('post_likes', []);
+          if (!Array.isArray(locales)) locales = [];
+          var faltan = [];
+          for (var i = 0; i < ids.length; i++) {
+            if (locales.indexOf(ids[i]) === -1) { locales.push(ids[i]); faltan.push(ids[i]); }
+          }
+          if (faltan.length) {
+            _guardar('post_likes', locales);
+            avisar(faltan);
+          }
+        })
+        .catch(function () { /* sin marcas: la app sigue */ });
+    }
+
+    /* ---- arranque + segundo plano ---------------------------- */
+    /* Igual que las vistas: el arranque drena la cola y pide las
+       marcas (1 llamada de properties, gratis); el pase a
+       segundo plano drena lo acumulado. */
+    function arranque() {
+      enviar();
+      pedirMarcas();
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') enviar();
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', arranque);
+    } else {
+      arranque();
+    }
+
+    return {
+      anotar: anotar,
+      enviar: enviar,
+      aplicarPendientes: aplicarPendientes
+    };
+  })();
