@@ -21,16 +21,46 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
                  Pregunta_CSS.html (reutiliza .mk-sheet-*),
                  Seccion_Imagen_Script.html (consume el lightbox)
 ════════════════════════════════════════════════════════════════════*/
-
   /* ============================================================
-     CONTENEDOR DE SECCIONES
+     R222 · EL MARCO Y LAS PANTALLAS CON SCROLL PROPIO
+     .secciones-wrap DEJA DE SCROLLEAR: es el lienzo fijo donde se
+     apilan las pantallas — la grilla (.lista-screen), el post
+     (.secciones-track) y el perfil del vendedor (#partnerTrack,
+     que viste .secciones-track). Cada pantalla scrollea lo suyo
+     y está SIEMPRE en layout (position:absolute): dormidas por
+     VISIBILIDAD, nunca por display — el scroll de cada una
+     sobrevive al sueño. La grilla no pierde jamás su lugar al
+     volver del post (el efecto ML pedido por el dueño); el post
+     conserva el suyo al visitar el perfil. El carril lateral
+     (Core_CSS) NO se toca: su touch-action pan-y delega el dedo
+     vertical al scroller más cercano — hoy la pantalla de la
+     grilla, con el mismo tacto de siempre.
      ============================================================ */
   .secciones-wrap {
     flex: 1 1 auto; min-height: 0; position: relative;
-    overflow-y: auto; overflow-x: hidden;
-    -webkit-overflow-scrolling: touch; scrollbar-width: none; background: transparent;
+    overflow: hidden; background: transparent;
   }
-  .secciones-wrap::-webkit-scrollbar { display: none; }
+
+  .secciones-wrap > .lista-screen,
+  .secciones-wrap > .secciones-track {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    overflow-y: auto; overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    overscroll-behavior: contain;
+  }
+  .secciones-wrap > .lista-screen::-webkit-scrollbar,
+  .secciones-wrap > .secciones-track::-webkit-scrollbar { display: none; }
+
+  /* R222 · DORMIDA = invisible pero EN LAYOUT: no se ve, no
+     recibe dedo y no se puede recorrer — y conserva el scroll
+     que lleva dentro. Las tres pantallas duermen con esta
+     clase; despierta quien se la quita. */
+  .pantalla-dormida {
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
   /* R201 · PADDING LATERAL DEL POST: 16px fijos (antes 5% ≈ 21px
      en un 414px — muy adentro, orden del dueño: criterio ML/Yummy,
      el contenido más pegado a los bordes). Lo consumen título,

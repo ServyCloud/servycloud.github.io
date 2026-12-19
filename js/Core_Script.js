@@ -36,7 +36,7 @@ RESPONSABILIDAD: El NÚCLEO de la página: coordinador y ciclo de
                  · ARRANQUE: sesión → estado del puente → entradas
                  compartidas (post abre su ad; lista aplica ciudad
                  y chip del enlace) / ciudad pendiente / lienzo.
-VERSIÓN:         1.45.5
+VERSIÓN:         1.45.6
 DEPENDENCIAS:    Global_Script.html (postBackend, asegurarSesion,
                  _mostrarErrorRed),
                  Core_Memoria_Script.html (window.CacheL2,
@@ -87,7 +87,58 @@ RESPONSABILIDAD: El NÚCLEO de la página: coordinador y ciclo de
                  · ARRANQUE: sesión → estado del puente → entradas
                  compartidas (post abre su ad; lista aplica ciudad
                  y chip del enlace) / ciudad pendiente / lienzo.
-VERSIÓN:         1.45.5
+VERSIÓN:         1.45.6
+DEPENDENCIAS:    Global_Script.html (postBackend, asegurarSesion,
+                 _mostrarErrorRed),
+                 Core_Memoria_Script.html (window.CacheL2,
+                 window.PostFull),
+                 Index.html (SISTEMA, TOKEN, URL_EXEC),
+                 Lista_Script.html (window.Lista),
+                 Lista_Detalle_Script.html (window.ListaDetalle),
+                 Seccion_Script.html
+                 (window.Secciones), Chips_Script.html,
+                 Pregunta_Script.html (window.Pregunta),
+                 Reserva_Script.html y hojas de reserva, Iconos.html
+════════════════════════════════════════════════════════════════════*/
+/*════════════════════════════════════════════════════════════════════
+
+ARCHIVO:         Core_Script.html
+ESPEJO GITHUB:   github/js/Core_Script.js (subir a GitHub Pages; editar en GAS y pegar el contenido)
+PROYECTO:        INGeniusCloud | ServyCloud
+RESPONSABILIDAD: El NÚCLEO de la página: coordinador y ciclo de
+                 vida. Los empleados viven en sus propios módulos
+                 (Core_Memoria la memoria, Core_Aviso el aviso,
+                 Core_Post el post abierto, Core_Swipe el
+                 desplazamiento).
+                 · window.Puente — persistencia de preferencias vía
+                 puente: pedirEstado/aplicarEstado/guardar con
+                 la ventana contenedora (postMessage), ciudad y
+                 vista.
+                 · window.Analitica — Capa 1 GA4: eventos blancos,
+                 con puente se retransmite y sin él van directos a
+                 gtag de la página.
+                 · window.Vistas — LA CAJITA DE AHORRO: contador de
+                 vistas en el teléfono (1 por post por sesión,
+                 papelitos en localStorage con su fecha) y envío
+                 por lote al GAS (al juntar 5, al abrir la app o
+                 al irse a segundo plano — nunca al cierre); la
+                 pizarra del backend vive en 04 Pizarra.gs.
+                 · DATOS: cargarTablas (L2 primero, backend
+                 después, stale-while-revalidate), la VIDA del post
+                 en el teléfono (_postExpiraVivo_: la ventana
+                 meta.expira se filtra en vivo con el reloj local),
+                 refrescar catálogo al volver la app a primer plano
+                 (throttle 60 s) y revalidación muda del catálogo.
+                 · LIENZO: inyección del template, esqueleto de
+                 lista (en la página activa del carril), título del
+                 encabezado y placeholder del buscador desde
+                 ROOTJSON (re-sorteo del título al despertar — R212),
+                 arranque de componentes y detección de
+                 móvil (is-mobile).
+                 · ARRANQUE: sesión → estado del puente → entradas
+                 compartidas (post abre su ad; lista aplica ciudad
+                 y chip del enlace) / ciudad pendiente / lienzo.
+VERSIÓN:         1.45.6
 DEPENDENCIAS:    Global_Script.html (postBackend, asegurarSesion,
                  _mostrarErrorRed),
                  Core_Memoria_Script.html (window.CacheL2,
@@ -609,9 +660,10 @@ DEPENDENCIAS:    Global_Script.html (postBackend, asegurarSesion,
 
       _ultimoPost = post;
 
-      if (window.Secciones && typeof window.Secciones.irAInicio === 'function') {
-        window.Secciones.irAInicio();
-      }
+      /* R222 · el irAInicio MURIÓ aquí: el post nace arriba en SU
+         propia pantalla (lo hace ListaDetalle al abrir) y al
+         cerrar, la grilla despierta con el scroll que NUNCA
+         perdió — nadie vuelve a pisar el scroll ajeno. */
     });
 
     document.addEventListener('chips:change', function (e) {
@@ -1237,3 +1289,4 @@ DEPENDENCIAS:    Global_Script.html (postBackend, asegurarSesion,
       aplicarPendientes: aplicarPendientes
     };
   })();
+

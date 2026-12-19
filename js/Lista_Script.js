@@ -48,7 +48,71 @@ RESPONSABILIDAD: window.Lista — la fábrica de la vidriera de items
                  vive en window.ListaDetalle; las puertas clásicas
                  (abrirDetalle, cerrarDetalle, partner, seleccionar,
                  getModo, getPostActivo) delegan ahí.
-VERSIÓN:         2.46
+VERSIÓN:         2.47
+DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
+                 Global_Script.html (postBackend),
+                 Core_Swipe_Script.html (window.SwipeChips · carril),
+                 Core_Memoria_Script.html (window.PostFull),
+                 Lista_Detalle_Script.html
+                 (window.ListaDetalle · detalle),
+                 Seccion_Imagen_Script.html (window.SeccionImagen),
+                 Iconos.html (pintarGlifos),
+                 Chips_Script.html, Buscar_Script.html,
+                 Ciudad_Script (window.Ciudad), Compartir_Script.html
+                 (window.Compartir), Orden_Sheet_Script.html,
+                 Core_CSS.html, Lista_CSS.html, Promo_CSS.html
+════════════════════════════════════════════════════════════════════*/
+/*════════════════════════════════════════════════════════════════════
+
+ARCHIVO:         Lista_Script.html
+ESPEJO GITHUB:   github/js/Lista_Script.js (subir a GitHub Pages; editar en GAS y pegar el contenido)
+PROYECTO:        INGeniusCloud | ServyCloud
+RESPONSABILIDAD: window.Lista — la fábrica de la vidriera de items
+                 (modos LISTA y GRILLA) y el pintado de las páginas
+                 del carril (una por chip, las crea Core_Swipe):
+                 · La FIRMA de cada página (chip, orden, ciudad,
+                 modo y datos visibles de cada post) evita remontar
+                 lo que ya está al día — cero parpadeos al deslizar
+                 o al revalidar el catálogo.
+                 · LISTA = avatar CUADRADO (esquinas 12px, borde 1px
+                 pastel del post) en cascada: imagen del partner →
+                 primera imagen del post con foto propia (flag
+                 tieneImagen, carril L2 de la memoria de fotos) →
+                 INICIAL DEL TÍTULO del post (R217). Título +
+                 estrella métrica pasiva + «Ver publicación».
+                 · GRILLA = la define el campo vista del chip en
+                 CHIPSJSON: tarjetas 2 por fila estilo Mercado
+                 Libre — imagen 1:1 montada SIN src (data-l2: cada
+                 foto baja UNA vez y repinta desde disco, sin red),
+                 badge del post, título a 2 líneas y slot
+                 precio/fecha («A consultar» si no hay). Datos
+                 horneados en el catálogo. La búsqueda filtra
+                 DENTRO de cada chip (R173) y SIEMPRE lista.
+                 · ORDEN (R217 · universal para todos los chips y
+                 para la búsqueda): 'recomendado' = 3 NIVELES
+                 computados EN EL TELÉFONO con reloj fresco por
+                 render — 1º los NUEVOS (FECHAINICIO + 5 días, los
+                 más recientes primero), 2º los que tengan más
+                 likes, 3º los que tengan más imágenes; desempate
+                 final, el orden de la hoja. Menú 'orden:change':
+                 recomendado, nombre, categoría (con cabecera de
+                 grupo), más compartidos y mejor valorados.
+                 · EL CARRIL MANDA EL RITMO: en vuelo no se pinta ni
+                 se resetea (SwipeChips.enViaje); al reposo,
+                 'carril:asentado' repinta SOLO lo vencido (la FIRMA
+                 barre lo al día) y prepara los vecinos (solo
+                 texto: las fotos siguen a demanda). Cambiar de chip
+                 con un toque vuelve arriba; deslizar, jamás.
+                 Escucha 'chips:change', 'carril:asentado',
+                 'buscar:change', 'ciudad:change' y 'orden:change'.
+                 · La PRECARGA del primer post (PostFull) solo corre
+                 en la página VISIBLE: la cuota no paga por páginas
+                 que nadie mira.
+                 · Compartir lista con cantidad de items. El detalle
+                 vive en window.ListaDetalle; las puertas clásicas
+                 (abrirDetalle, cerrarDetalle, partner, seleccionar,
+                 getModo, getPostActivo) delegan ahí.
+VERSIÓN:         2.47
 DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
                  Global_Script.html (postBackend),
                  Core_Swipe_Script.html (window.SwipeChips · carril),
@@ -711,7 +775,8 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
     /* ============================================================
        COMPARTIR LISTA · BLOQUE DE ITEMS
        El botón vive encima de la lista (dentro de
-       .secciones-wrap): visible SIEMPRE que la lista traiga
+       .lista-screen — la pantalla de la grilla desde R222):
+       visible SIEMPRE que la lista traiga
        items (chip o búsqueda, da igual el modo) y con la
        CANTIDAD al lado (pedido del dueño: "agréle la cantidad
        de items, ahora sí"). Con la lista vacía se apaga. El
@@ -738,8 +803,10 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
        re-evalúa su scroll.
        ============================================================ */
     function respirarScroll() {
-      var wrap = document.querySelector('.secciones-wrap');
-      if (wrap) wrap.scrollTop = 0;
+      /* R222 · el scroll de la grilla vive en SU pantalla propia:
+         .lista-screen. El wrap es el marco y ya no scrollea. */
+      var pantalla = document.querySelector('.lista-screen');
+      if (pantalla) pantalla.scrollTop = 0;
     }
 
     /* ============================================================

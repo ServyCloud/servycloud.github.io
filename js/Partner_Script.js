@@ -4,7 +4,12 @@ ARCHIVO:         Partner_Script.html
 ESPEJO GITHUB:   github/js/Partner_Script.js (subir a GitHub Pages; editar en GAS y pegar el contenido)
 PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: Módulo window.Partner. LIENZO propio del partner
-VERSIÓN:         1.5
+                 R222 · SCROLL PROPIO: el perfil scrollea en SU
+                 pantalla (#partnerTrack, apilada en el marco); nace
+                 arriba al abrir y duerme por VISIBILIDAD — el
+                 save/restore del scroll del post (scrollPostPrevio)
+                 murió: el post conserva el suyo solo.
+VERSIÓN:         1.6
 DEPENDENCIAS:    Index.html (SISTEMA, TABLAS, .secciones-wrap),
                  Lista_Script.html (abrirPartner/cerrarPartner/
                  getModo), Iconos.html (pintarGlifos),
@@ -13,8 +18,6 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS, .secciones-wrap),
                  Partner_CSS.html, Seccion_CSS.html (clases
                  .mk-partner-*, .mk-location-*, .mk-cross-*)
 ════════════════════════════════════════════════════════════════════*/
-
-
   window.Partner = (function () {
 
     var LIMITE_VER = 6;
@@ -25,7 +28,8 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS, .secciones-wrap),
     var verTodos     = false;
     var chipActivo   = null;
     var track        = null;
-    var scrollPostPrevio = 0;
+    /* R222 · scrollPostPrevio MURIÓ: el post scrollea en SU
+       pantalla y conservar el lugar es de la casa, no un acuerdo. */
 
     function haptic(v) {
       if (navigator.vibrate) { try { navigator.vibrate(v); } catch (e) {} }
@@ -174,7 +178,7 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS, .secciones-wrap),
       track = document.createElement('div');
       track.id = 'partnerTrack';
       track.className = 'partner-track secciones-track';
-      track.hidden = true;
+      track.classList.add('pantalla-dormida');
       wrap.appendChild(track);
       return true;
     }
@@ -536,9 +540,6 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS, .secciones-wrap),
       pintar();
       abierto = true;
 
-      var wrap = document.querySelector('.secciones-wrap');
-      if (wrap) scrollPostPrevio = wrap.scrollTop;
-
       /* El modo, el título y el historial los lleva Lista. */
       if (window.Lista && typeof window.Lista.abrirPartner === 'function') {
         window.Lista.abrirPartner();
@@ -546,10 +547,13 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS, .secciones-wrap),
 
       var detalle = document.getElementById('seccionesTrack');
 
-      /* Intercambio en un solo tick: cero frames intermedios. */
-      if (wrap) wrap.scrollTop = 0;
-      if (detalle) detalle.hidden = true;
-      track.hidden = false;
+      /* R222 · Intercambio en un solo tick: cero frames
+         intermedios. Scroll PROPIO: el partner nace arriba en SU
+         pantalla y el post duerme — su scroll se conserva solo,
+         sin guardarlo ni restaurarlo. */
+      track.scrollTop = 0;
+      if (detalle) detalle.classList.add('pantalla-dormida');
+      track.classList.remove('pantalla-dormida');
     }
 
     function cerrar() {
@@ -570,21 +574,21 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS, .secciones-wrap),
 
       if (!track) return;
 
-      /* Intercambio en un solo tick (R88: sin fades). */
-      track.hidden = true;
+      /* Intercambio en un solo tick (R88: sin fades).
+         R222 · el partner duerme por VISIBILIDAD. */
+      track.classList.add('pantalla-dormida');
 
       /* Volver al POST solo si seguimos en modo detalle (si el
          cierre vino de un cambio de chip/ciudad ya se fue a la
-         lista y no hay que resucitar el detalle). */
+         lista y no hay que resucitar el detalle). El post
+         despierta con el scroll que nunca perdió. */
       var enDetalle = window.Lista && typeof window.Lista.getModo === 'function'
         ? window.Lista.getModo() === 'detalle'
         : false;
 
       if (enDetalle) {
         var detalle = document.getElementById('seccionesTrack');
-        if (detalle) detalle.hidden = false;
-        var wrap = document.querySelector('.secciones-wrap');
-        if (wrap) wrap.scrollTop = scrollPostPrevio;
+        if (detalle) detalle.classList.remove('pantalla-dormida');
       }
     }
 
@@ -596,7 +600,7 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS, .secciones-wrap),
       var post = e.detail ? e.detail.post : null;
       if (!post && abierto) {
         abierto = false;
-        if (track) track.hidden = true;
+        if (track) track.classList.add('pantalla-dormida');
       }
     });
 

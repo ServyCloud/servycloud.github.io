@@ -10,15 +10,20 @@ RESPONSABILIDAD: window.ListaDetalle — la vida del DETALLE abierto
                  las clases del body y el volver del encabezado. El
                  modo es de ListaDetalle; window.Lista lo consulta
                  por la puerta getModo.
-                 · abrirDetalle: guarda el scroll de la lista, esqueleto
-                 con la anatomía real del post, fade de entrada,
-                 historial (pushState/popstate) y el post:change que
-                 despierta al post con su detalle (PostFull: memoria
-                 en vivo → L2 → backend).
+                 · abrirDetalle: esqueleto con la anatomía real del
+                 post, fade de entrada, historial (pushState/popstate)
+                 y el post:change que despierta al post con su
+                 detalle (PostFull: memoria en vivo → L2 → backend).
+                 El post nace arriba en SU propia pantalla.
                  · cerrarDetalle: fade de salida, estrellas
                  re-leídas de TABLAS (el corazón y la fila quedan
-                 IGUALES), scroll de la lista restaurado y el post
-                 emitido como cerrado.
+                 IGUALES) y el post emitido como cerrado.
+                 · R222 · SCROLL PROPIO POR PANTALLA: la grilla, el
+                 post y el perfil del vendedor son pantallas apiladas
+                 que cada una scrollea lo suyo. Dormir es VISIBILIDAD
+                 (nunca display) — el scroll de la grilla no se
+                 guarda ni se restaura porque NUNCA se pierde. El
+                 save/restore (scrollListaPrevio) murió.
                  · abrirPartner / cerrarPartner: el perfil del
                  vendedor como lienzo propio, hijo del detalle (el
                  contenido lo pinta window.Partner en #partnerTrack);
@@ -29,7 +34,7 @@ RESPONSABILIDAD: window.ListaDetalle — la vida del DETALLE abierto
                  · Los cierres corren por sus propios receptores de
                  chips:change, ciudad:change, orden:change,
                  post:solicitar, #btnVolver y popstate.
-VERSIÓN:         1.5
+VERSIÓN:         1.6
 DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
                  Global_Script.html (postBackend via PostFull),
                  Lista_Script.html (window.Lista · fábrica de items),
@@ -38,8 +43,6 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
                  Seccion_Script.html (window.Secciones, detalle),
                  Partner_Script.html (window.Partner)
 ════════════════════════════════════════════════════════════════════*/
-
-
   window.ListaDetalle = (function () {
 
     var _popstateEsperado = false;   /* popstate propio de history.back() */
@@ -47,7 +50,10 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
     var postActivoId = null;
     var modo = 'lista';
 
-    var scrollListaPrevio = 0;
+    /* R222 · el save/restore del scroll de la lista MURIÓ: la
+       grilla scrollea en SU pantalla (.lista-screen) y dormir no
+       le borra el lugar — visibilidad conserva layout y scroll.
+       Nada que guardar, nada que restaurar, nada que pisar. */
 
     var DURACION_FADE_MS = 200;
 
@@ -194,10 +200,10 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
       var post = buscarPost(idPost);
       if (!post) return;
 
-      var wrap = document.querySelector('.secciones-wrap');
-      scrollListaPrevio = wrap ? wrap.scrollTop : 0;
-
-      var lista = document.getElementById('listaWrap');
+      /* R222 · sin guardar scroll: la grilla conserva el suyo
+         mientras duerme. La pantalla de la grilla es la que se
+         viste y desviste (el carril vive dentro, intacto). */
+      var lista = document.getElementById('listaScreen');
       var detalle = document.getElementById('seccionesTrack');
       if (!lista || !detalle) return;
 
@@ -227,10 +233,13 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
       lista.classList.add('fade-out');
 
       setTimeout(function () {
-        lista.hidden = true;
+        /* R222 · dormir por VISIBILIDAD: la grilla conserva su
+           scroll dormida (display:none lo borra — la razón de
+           toda la gimnasia anterior). */
+        lista.classList.add('pantalla-dormida');
         lista.classList.remove('fade-out');
 
-        detalle.hidden = false;
+        detalle.classList.remove('pantalla-dormida');
         detalle.classList.add('fade-in');
 
         setTimeout(function () {
@@ -238,7 +247,10 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
         }, DURACION_FADE_MS);
       }, DURACION_FADE_MS);
 
-      if (wrap) wrap.scrollTop = 0;
+      /* R222 · el post nace arriba EN SU PROPIA pantalla. El
+         irAInicio del Core y del núcleo murieron con el wrap
+         scrolleable: nadie vuelve a pisar el scroll ajeno. */
+      if (detalle) detalle.scrollTop = 0;
 
       try { history.pushState({ sv: 'detalle' }, ''); } catch (e) {}
 
@@ -273,7 +285,7 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
     function cerrarDetalle(desdePopstate) {
       if (modo !== 'detalle') return;
 
-      var lista = document.getElementById('listaWrap');
+      var lista = document.getElementById('listaScreen');
       var detalle = document.getElementById('seccionesTrack');
       if (!lista || !detalle) return;
 
@@ -290,9 +302,8 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
       setModo('lista');
       sincronizarEstrellas();
 
-      var wrap = document.querySelector('.secciones-wrap');
-      if (wrap) wrap.scrollTop = scrollListaPrevio;
-
+      /* R222 · la grilla despierta con el scroll que NUNCA
+         perdió: nada que restaurar. */
       emitirCambio(null);
 
       detalle.classList.add('fade-out');
@@ -303,11 +314,11 @@ DEPENDENCIAS:    Index.html (SISTEMA, TABLAS),
            el borrado para no vaciar el post nuevo. */
         if (modo !== 'lista') return;
 
-        detalle.hidden = true;
+        detalle.classList.add('pantalla-dormida');
         detalle.classList.remove('fade-out');
         detalle.innerHTML = '';
 
-        lista.hidden = false;
+        lista.classList.remove('pantalla-dormida');
         lista.classList.add('fade-in');
 
         setTimeout(function () {

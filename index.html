@@ -233,12 +233,20 @@ DEPENDENCIAS:    css/*.css + js/*.js (misma carpeta), manifest.json,
           <div id="filtros" class="filtros" role="tablist" aria-label="Filtros"></div>
         </div>
 
-        <!-- CONTENEDOR DE LISTA Y DETALLE -->
+        <!-- CONTENEDOR DE LISTA Y DETALLE · R222: pantallas con
+             scroll propio apiladas en el marco (.secciones-wrap ya
+             no scrollea). La grilla vive en .lista-screen (su
+             pantalla); el post en .secciones-track, que nace
+             DORMIDO por visibilidad — dormir no borra el scroll,
+             display:none sí. El perfil del vendedor (#partnerTrack)
+             lo crea vivo Partner_Script dentro del marco. -->
         <div class="secciones-wrap">
-          <button type="button" class="btn-compartir" id="btnCompartir" aria-label="Compartir lista" hidden disabled>Compartir lista</button>
-          <div id="buscarVacio" class="buscar-vacio" hidden></div>
-          <div class="lista-wrap" id="listaWrap"></div>
-          <div class="secciones-track" id="seccionesTrack" hidden></div>
+          <div class="lista-screen" id="listaScreen">
+            <button type="button" class="btn-compartir" id="btnCompartir" aria-label="Compartir lista" hidden disabled>Compartir lista</button>
+            <div id="buscarVacio" class="buscar-vacio" hidden></div>
+            <div class="lista-wrap" id="listaWrap"></div>
+          </div>
+          <div class="secciones-track pantalla-dormida" id="seccionesTrack"></div>
         </div>
 
       </div>

@@ -10,15 +10,18 @@ DEPENDENCIAS:    Seccion_CSS.html (.mk-partner-*, .mk-location-*,
                  .mk-rel-section, .mk-cross-*), Core_CSS.html
                  (variables y .botonSecundario/.enlacesOpciones)
 ════════════════════════════════════════════════════════════════════*/
-
   /* ============================================================
      TRACK DEL PARTNER · hermano del #seccionesTrack
      R88: SIN fades — el intercambio post↔partner es inmediato
      (el cruzado de animaciones dejaba ver el post desvanecerse
      y un flash antes de entrar el partner).
+     R222 · SCROLL PROPIO: el perfil scrollea en SU pantalla
+     (apilada por Seccion_CSS junto a las demás) y duerme por
+     VISIBILIDAD (.pantalla-dormida) — .partner-track[hidden]
+     MURIÓ: nunca display:none, para que el post no pierda su
+     lugar mientras se visita el perfil.
      ============================================================ */
   .partner-track { padding-bottom: 56px; }
-  .partner-track[hidden] { display: none !important; }
 
   /* ============================================================
      IDENTIDAD · mismo avatar del post (clases .mk-partner-*),

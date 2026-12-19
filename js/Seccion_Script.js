@@ -26,8 +26,6 @@ DEPENDENCIAS:    Seccion_Helpers_Script.html, Seccion_Lienzo_Script.html,
                  Chips_Script (window.Chips), Seccion_CSS.html,
                  Pregunta_CSS.html, Core_CSS.html
 ════════════════════════════════════════════════════════════════════*/
-
-
   window.Secciones = (function () {
 
     var postActivo = null;
@@ -214,13 +212,16 @@ DEPENDENCIAS:    Seccion_Helpers_Script.html, Seccion_Lienzo_Script.html,
     }
 
 
-    function irAInicio() { var wrap = document.querySelector('.secciones-wrap'); if (wrap) wrap.scrollTo({ top: 0, behavior: 'smooth' }); }
+    /* R222 · irAInicio MURIÓ: el post nace arriba EN SU PROPIA
+       pantalla (lo hace ListaDetalle al abrir) y al cerrar la
+       grilla despierta con el scroll que nunca perdió — el wrap
+       es el marco y ya no scrollea, así que nadie vuelve a
+       pisar el scroll ajeno. */
     function pintar() { pintarVistas(); }
 
     document.addEventListener('post:change', function (e) {
       postActivo = e.detail ? e.detail.post : null;
       pintarVistas();
-      irAInicio();
     });
 
     /* El canal expone la navegación para los enganches de los
@@ -230,5 +231,5 @@ DEPENDENCIAS:    Seccion_Helpers_Script.html, Seccion_Lienzo_Script.html,
     /* API pública. minicardPost y engancharFotosMinicard las anexa
        Seccion_Relacion_Script al objeto window.Secciones (las pide
        Partner_Script por su nombre exacto). */
-    return { pintar: pintar, irAInicio: irAInicio, irAPost: irAPost, _int: INT };
+    return { pintar: pintar, irAPost: irAPost, _int: INT };
   })();

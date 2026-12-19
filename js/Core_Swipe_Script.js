@@ -110,7 +110,125 @@ RESPONSABILIDAD: window.SwipeChips — el desplazamiento lateral del
                    NORMAL: el filtro vive en cada chip (Lista),
                    todas las páginas nacen filtradas y cambiar de
                    chip muestra el filtro de ESE chip.
-VERSIÓN:         3.9
+VERSIÓN:         3.10
+DEPENDENCIAS:    Core_CSS.html (.carril, .carril-pagina, .carril-items),
+                 Chips_Script.html (window.Chips),
+                 Seccion_Imagen_Script.html (window.SeccionImagen.poblarConL2),
+                 Index.html (SISTEMA via #filtros)
+════════════════════════════════════════════════════════════════════*/
+/*════════════════════════════════════════════════════════════════════
+
+ARCHIVO:         Core_Swipe_Script.html
+ESPEJO GITHUB:   github/js/Core_Swipe_Script.js (subir a GitHub Pages; editar en GAS y pegar el contenido)
+PROYECTO:        INGeniusCloud | ServyCloud
+RESPONSABILIDAD: window.SwipeChips — el desplazamiento lateral del
+                 área de items. EL MODELO: pantallas cargadas,
+                 desplazamiento lateral simple, el chip manda y la
+                 mano solo hace espectáculo. Nada más.
+                 · PANTALLAS CARGADAS: la tira es una página por
+                   chip visible (#filtros .chip), todas nacen
+                   pintadas; el desplazamiento no carga nada, solo
+                   viaja.
+                 · EL IMÁN CLAVA AL SOLTAR: el imán vive en el CSS y
+                   lo aplica el navegador. Mientras un arrastre
+                   camina, el imán duerme (.arrastrando); al soltar,
+                   UNA animación lleva el carril a la página más
+                   cercana y el imán despierta apuntando a la misma
+                   página: nadie tira con nadie.
+                 · LA LUZ QUE SE APAGA Y NACE · EL IMÁN PROPONE,
+                   EL CHIP DISPONE: en cuanto el swipe COMIENZA
+                   (el candado de eje decide 'x'), la luz del
+                   chip muere AL INSTANTE — sin transición, sin
+                   despedida — y la tira sigue viajando SIN
+                   ninguna luz, en silencio total (nadie escribe
+                   nada fuera del carril). Cuando el imán
+                   estaciona y la tira reposa, el carril lee la
+                   página estacionada y la luz NACE en su chip:
+                   de transparente a su color, con la transición
+                   propia del chip (0.18s) — una sola animación
+                   de aparición, con todo quieto. ADOPTAR, nunca
+                   imponer: la lista no se mueve ni un píxel. Si
+                   estacionó en el valor ya real, la luz nace
+                   igual y el silencio se mantiene: cero eventos,
+                   cero escritura. Si es un valor nuevo, el chip
+                   comete el cambio (memoria + aviso) y su propio
+                   eco regresa apagado (el carril no vuelve a
+                   viajar: ya está en ella).
+                 · LA LUZ ES DEL CHIP: el swipe la APAGA al
+                   comenzar (instante, sin despedida) y la NACE
+                   al reposar (transparente → color, suave); un
+                   pulso (tap) la clava en su chip como siempre.
+                 · GEOMETRÍA SIMPLE: todas las páginas miden lo
+                   mismo que la vista — la página visible es
+                   scrollLeft dividido por ese ancho, redondeado y
+                   clavado al rango real de páginas. El viaje a una
+                   página es ese mismo número multiplicado de
+                   vuelta.
+                 · LA ALTURA DEL CARRIL ES LA DE LA PÁGINA ACTIVA
+                   (R210): el carril es un flex horizontal y su
+                   altura natural sería la de la página MÁS ALTA
+                   (Cursos y sus cards de grilla) — las páginas
+                   cortas quedaban estiradas y el scroll vertical
+                   pasaba de largo: un vacío enorme debajo del
+                   último ítem de Servicios/Ventas. Ahora el carril
+                   mide EXACTAMENTE el contenido de la página
+                   visible (el .carril-items de la página activa,
+                   bloque puro que el flex NO estira) y el fin del
+                   scroll vuelve a cerrar con el último ítem de
+                   CADA chip. El vecino más alto se recorta en
+                   vuelo (el overflow-y hidden del carril) y al
+                   aterrizar manda la altura de la página activa.
+                   Quién avisa: irAPagina (pulso o mano — la altura
+                   se ajusta a la página DESTINO antes de viajar),
+                   el asentamiento y un ResizeObserver en el
+                   .carril-items de cada página (repintados, fotos
+                   que cobran al cargar, filtros de búsqueda).
+                 · UNA SOLA LEY PARA TODOS LOS PUNTEROS: la pluma es
+                   la ÚNICA mano del horizontal — ratón, dedo y pen
+                   viajan el MISMO camino (axis lock: decide eje con
+                   los primeros píxeles decisivos; si el gesto es
+                   vertical suelta el carril para que la lista suba
+                   y baje; si es horizontal lo mueve x1.5 y al
+                   soltar UNA animación aterriza la página más
+                   cercana). Al navegador se le RETIRA el permiso
+                   horizontal sobre el carril: touch-action pan-y
+                   clavado en Core_CSS — solo le deja el vertical —
+                   y, para equipos viejos que lo ignoren, un veto
+                   touchmove que solo actúa cuando el eje ya es
+                   horizontal. Dos fuerzas escribiendo el mismo
+                   carril fue la guerra que enloqueció el teléfono:
+                   hoy es imposible por construcción — nadie más
+                   tiene la mano.
+                 · DIRECCIÓN FÍSICA: empujar el listado a la
+                   IZQUIERDA muestra la lista de la DERECHA; a la
+                   derecha, la de la IZQUIERDA. Los extremos no
+                   ciclan.
+                 · UN CHIP POR GESTO: al soltar, el aterrizaje lleva
+                   el carril a la página MÁS CERCANA y clava ahí —
+                   el gesto termina donde la mano decidió, sin
+                   rebotes ni segundas fuerzas.
+                 · RESPIRO VERTICAL DEL PULSO: el scroll vertical
+                   vuelve arriba cuando el dueño PULSA un chip
+                   (antes de viajar), jamás como consecuencia del
+                   deslizamiento.
+                 · EL CHIP MANDA: el chip es la ÚNICA autoridad
+                   del cambio real. Un click en un chip —
+                   encendido o no — pide el viaje suave hasta su
+                   página; el tap sobre el encendido es la vuelta
+                   a la página real. La mano no comete nada por
+                   sí misma: al estacionar le cede la palabra al
+                   chip (adopción suave) y EL CHIP comete.
+                 · FOTOS A DEMANDA: las fotos de las páginas solo
+                   bajan cuando la página se acerca a la vista
+                   (poblarVisibles, llamada por Lista al pintar y
+                   por el propio carril al deslizar). La memoria
+                   L2 (SeccionImagen) guarda cada foto: se baja UNA
+                   vez y repinta desde disco sin red.
+                 · CON BÚSQUEDA ACTIVA (R173) el carril viaja
+                   NORMAL: el filtro vive en cada chip (Lista),
+                   todas las páginas nacen filtradas y cambiar de
+                   chip muestra el filtro de ESE chip.
+VERSIÓN:         3.10
 DEPENDENCIAS:    Core_CSS.html (.carril, .carril-pagina, .carril-items),
                  Chips_Script.html (window.Chips),
                  Seccion_Imagen_Script.html (window.SeccionImagen.poblarConL2),
@@ -742,9 +860,13 @@ DEPENDENCIAS:    Core_CSS.html (.carril, .carril-pagina, .carril-items),
       var idx = indiceDe(idChip);
       if (idx < 0) return;
 
-      /* RESPIRO VERTICAL DEL PULSO: arriba antes de viajar */
-      var wrap = document.querySelector('.secciones-wrap');
-      if (wrap) wrap.scrollTop = 0;
+      /* RESPIRO VERTICAL DEL PULSO: arriba antes de viajar.
+         R222 · el scroll propio de la grilla vive en .lista-screen:
+         el wrap es el marco y ya no scrollea. El lateral del
+         carril NO se toca — solo cambia quién es su contenedor
+         vertical (la pantalla de la grilla). */
+      var pantalla = document.querySelector('.lista-screen');
+      if (pantalla) pantalla.scrollTop = 0;
 
       if (indiceActivo() === idx) return;   /* ya está en ella */
       irAPagina(idx, true);

@@ -23,8 +23,6 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
                  Index.html (estructura), Promo_CSS.html (regla
                  .badge re-estilizada)
 ════════════════════════════════════════════════════════════════════*/
-
-
   /* ============================================================
      BOTÓN VOLVER · R202: el CÍRCULO MURIÓ (orden del dueño).
      Queda el chevron solo, AGRANDADO (glifo 18px → 32px: sin el
@@ -121,12 +119,12 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
   /* ============================================================
      TRANSICIÓN FADE
      ============================================================ */
-  .lista-wrap,
+  .lista-screen,
   .secciones-track {
     will-change: opacity;
   }
 
-  .lista-wrap.fade-out {
+  .lista-screen.fade-out {
     animation: listaFadeOut 0.2s ease forwards;
   }
   .secciones-track.fade-in {
@@ -143,25 +141,26 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .lista-wrap.fade-out,
+    .lista-screen.fade-out,
     .secciones-track.fade-in {
       animation-duration: 0.01s;
     }
   }
 
   /* ============================================================
-     CONTENEDORES
-     .lista-wrap[hidden] con !important (R140): la grilla mete
-     display:grid en .lista-wrap.en-grilla y el ocultado del
-     modo detalle SIEMPRE gana — mismo trato que su hermano
-     .secciones-track[hidden] de la línea siguiente.
+     CONTENEDORES · R222: las reglas [hidden] de las DOS pantallas
+     (.lista-wrap[hidden] y .secciones-track[hidden], R140) MURIERON
+     — nadie les pone display:none jamás: duermen por VISIBILIDAD
+     (.pantalla-dormida, vive en Seccion_CSS) y así conservan su
+     scroll mientras la otra pantalla está abierta. La grilla vive
+     dentro de .lista-screen (su pantalla, apilada por Seccion_CSS);
+     el carril (#listaWrap) sigue siendo la tira de páginas de
+     Core_Swipe, intacto.
      ============================================================ */
-  .lista-wrap[hidden] { display: none !important; }
-  .secciones-track[hidden] { display: none !important; }
 
   /* ============================================================
      BLOQUE DE ITEMS (R65) · las dos piezas que viven ENCIMA
-     de la lista, DENTRO de .secciones-wrap (scrollean con los
+     de la lista, DENTRO de .lista-screen (scrollean con los
      items: son parte del bloque, no de la sección filtro):
 
      · COMPARTIR LISTA — el botón de siempre (antes "Compartir
@@ -183,7 +182,7 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
      ============================================================ */
   .btn-compartir {
     /* R70: block-level + margin-left auto lo empuja a la
-       derecha dentro de .secciones-wrap (que es block) — con
+       derecha dentro de .lista-screen (que es block) — con
        inline-flex el auto no actúa. width fit-content guarda
        el tamaño natural del texto. */
     display: flex;
