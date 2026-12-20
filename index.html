@@ -97,18 +97,9 @@ DEPENDENCIAS:    css/*.css + js/*.js (misma carpeta), manifest.json,
   <link rel="stylesheet" href="./css/GitHub_Cromo.css">
 </head>
 <body>
-<!-- ═══ BOTÓN INSTALAR APP (solo Android; se muestra y se oculta solo) ═══ -->
-  <div id="zona-instalar" hidden role="group" aria-label="Instalar aplicación">
-      <button id="btn-instalar" type="button">
-          <span class="btn-instalar-glifo" data-glifo="instalar" aria-hidden="true"></span>
-          <span>Instalar app</span>
-      </button>
-      <span class="zona-instalar-divisor" aria-hidden="true"></span>
-      <button id="btn-instalar-cerrar" type="button" aria-label="Cerrar sin instalar">✕</button>
-  </div>
-
-
-
+<!-- ═══ R223 · SHEET "INSTALAR APP": nace por JS (GitHub_Cromo.js)
+       sobre .area-contenido con la casa .mk-sheet del post. El
+       index ya no pinta nada de la instalación. ═══ -->
 
   <!-- Detección temprana de móvil · ANTES de Telefono.html -->
   <script>

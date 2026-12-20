@@ -4,12 +4,19 @@ ARCHIVO:         GitHub_Cromo.css
 ESPEJO GITHUB:   css/GitHub_Cromo.css (SOLO-GitHub: no existe en GAS)
 PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: Estilos del cromo de la página estática: preloader
-                 orbital y píldora "Instalar app". El dueño
-                 no necesita tocarlo.
-                 propio. El dueño no necesita tocarlo.
-VERSIÓN:         1.6
-DEPENDENCIAS:    index.html (clases .preloader-overlay, .carga-*,
-                 #zona-instalar) · js/GitHub_Cromo.js
+                 orbital y SHEET "Instalar app" (R223, reemplaza la
+                 píldora): avatar flotante del icono local, textos
+                 de la BD con tipografía centralizada del Core,
+                 estrellas decorativas y el botón vidrio del Open
+                 Ad (.openad-ver reutilizado TAL CUAL, sin fondo
+                 detrás — orden del dueño). El dueño no necesita
+                 tocarlo.
+VERSIÓN:         1.7
+DEPENDENCIAS:    index.html (clases .preloader-overlay, .carga-*) ·
+                 js/GitHub_Cromo.js · css/Seccion_CSS.css (casa
+                 .mk-sheet y modo .ajustada R204) · css/Opend_Ad_
+                 CSS.css (.openad-ver) · css/Core_CSS.css (tipografías
+                 centralizadas y --color-primario)
 ════════════════════════════════════════════════════════════════════
 */
     /* ═══ PRELOADER ORBITAL (mismo lenguaje visual de siempre;
@@ -160,100 +167,138 @@ DEPENDENCIAS:    index.html (clases .preloader-overlay, .carga-*,
       50%      { transform: scale(1);    opacity: 1; }
     }
 
-    /* ═══ BOTÓN INSTALAR APP (PWA · solo Android) ═══ */
-    #zona-instalar {
-      position: fixed;
-      left: 14px;
-      bottom: calc(14px + env(safe-area-inset-bottom));
-      z-index: 9000;
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 6px 8px 6px 14px;
-      border-radius: 999px;
-      background: #00A3E0;
-      color: #ffffff;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-      animation: instalar-entrada 0.35s ease;
+    /* ══════════════════════════════════════════════════════════
+       R223 · SHEET "INSTALAR APP" (PWA · solo Android)
+       Misma casa del post (.mk-sheet-root / .mk-sheet de
+       Seccion_CSS) montada sobre .area-contenido, con el modo
+       .ajustada (R204): el sheet abraza su contenido y se detiene
+       en el 90%. El transform del arranque y del drag vive en
+       .pwa-fila — el avatar flota junto al sheet dentro de esa
+       fila y baja CON él (el .mk-sheet recorta: overflow hidden).
+       ══════════════════════════════════════════════════════════ */
+    .mk-sheet-root.pwa-root { z-index: 9000; }
+
+    .pwa-fila {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      transform: translateY(100%);
+      transition: transform 0.38s ease;
+      will-change: transform;
     }
-    #zona-instalar[hidden] { display: none; }
+    .mk-sheet-root.pwa-root.abierto .pwa-fila { transform: translateY(0); }
+    .pwa-fila.sin-transicion { transition: none; }
 
-    #btn-instalar {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: none;
-      border: none;
-      color: inherit;
-      font: inherit;
-      font-size: 15px;
-      font-weight: 600;
-      padding: 6px 0;
-      cursor: pointer;
+    /* El sheet conserva su anclaje de la casa (absoluto abajo,
+       contra la fila que mide el vidrio completo) pero entrega el
+       movimiento a la fila: su propio transform muere. La sombra
+       de la casa (.abierto) sigue viva. */
+    .mk-sheet-root .pwa-fila .mk-sheet {
+      transform: none;
+      transition: none;
     }
+    .mk-sheet-root.pwa-root.abierto .pwa-fila .mk-sheet { transform: none; }
 
-    .zona-instalar-divisor {
-      width: 1px;
-      height: 18px;
-      background: rgba(255, 255, 255, 0.35);
-    }
-
-    /* R128 · envoltorio del glifo instalar (data-glifo):
-       display contents = el svg pintado es el hijo directo del
-       botón, como antes de la migración. */
-    .btn-instalar-glifo { display: contents; }
-
-    #btn-instalar-cerrar {
-      width: 28px;
-      height: 28px;
+    /* R223 · AVATAR FLOTANTE: icono LOCAL (icon-192.png), círculo
+       blanco medio fuera del borde superior del sheet, sombra
+       doble (larga suave + corta de contacto) como el modelo
+       Farmatodo. El top lo ancla el JS al borde real del sheet
+       (su altura abraza el contenido, no es fija). */
+    .pwa-avatar {
+      position: absolute;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 96px;
+      height: 96px;
       border-radius: 50%;
-      border: none;
-      background: rgba(255, 255, 255, 0.22);
+      background: #ffffff;
+      box-shadow:
+        0 12px 28px rgba(15, 23, 42, 0.22),
+        0 3px 8px rgba(15, 23, 42, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 8;
+    }
+    .pwa-avatar img { width: 62px; height: 62px; display: block; }
+
+    /* La mitad baja del avatar invade el sheet: la barra del
+       handle se oculta (la ZONA de arrastre sigue viva) y el
+       contenido respira debajo de ella. */
+    .pwa-sheet .mk-sheet-handle { visibility: hidden; }
+    .pwa-sheet .mk-sheet-content { padding-top: 58px; }
+
+    /* R223 · BLOQUE CENTRADO. La tipografía sigue CENTRALIZADA:
+       tamaño, peso y color salen de las clases del Core
+       (.subtitulo / .textoSecundario); aquí solo se centra el
+       alineado, que es layout, no tipografía. */
+    .pwa-contenido .subtitulo,
+    .pwa-contenido .textoSecundario { text-align: center !important; }
+    .pwa-contenido .pwa-titulo { margin: 0; }
+    .pwa-contenido .pwa-sub    { margin: 8px 0 0; }
+
+    /* Estrellas decorativas: glifo estrella (Iconos) pintado con
+       el color primario central — variable BD-driven (R140),
+       fallback #EA580C del Core. Cero SVG nuevo. */
+    .pwa-estrellas {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin: 14px 0 0;
+      color: var(--color-primario);
+    }
+    .pwa-estrellas span {
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pwa-estrellas svg { width: 100%; height: 100%; display: block; }
+
+    /* CTA = botón vidrio del Open Ad reutilizado TAL CUAL
+       (.openad-ver en Opend_Ad_CSS: vidrio blanco 13% + blur,
+       flecha pineada a la derecha, tipografía central del Core).
+       SIN fondo de color detrás — orden del dueño; en contexto se
+       evalúa. El ancho ya es 100% del content. */
+    .pwa-contenido .pwa-cta { margin-top: 18px; }
+
+    /* R223 · MODO MANUAL (Androids sin boleto): el BOTÓN sale y
+       en su lugar quedan los 3 pasos de Chrome. Título,
+       subtítulo y estrellas PERMANECEN — son el gancho (orden del
+       dueño). Mismo sheet, mismo drag, misma X. */
+    .pwa-pasos {
+      display: none;
+      margin: 18px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .pwa-root.modo-manual .pwa-cta   { display: none; }
+    .pwa-root.modo-manual .pwa-pasos { display: grid; gap: 12px; }
+    .pwa-pasos li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .pwa-paso-num {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--color-primario);
       color: #ffffff;
       font-size: 13px;
-      line-height: 1;
-      cursor: pointer;
-    }
-
-    @keyframes instalar-entrada {
-      from { opacity: 0; transform: translateY(12px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ═══ R86 · MODO MANUAL · pasos para Androids donde Chrome
-         no ofrece el diálogo nativo (Android Go/básicos): la
-         píldora pasa a "¿Cómo instalar?" y despliega esta
-         tarjeta encima de ella ═══ */
-    #zona-instalar-pasos {
-      position: fixed;
-      left: 14px;
-      right: 14px;
-      bottom: calc(78px + env(safe-area-inset-bottom));
-      z-index: 9000;
-      max-width: 340px;
-      background: #ffffff;
-      color: #1f2937;
-      border-radius: 14px;
-      padding: 14px 16px 15px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.30);
-      animation: instalar-entrada 0.35s ease;
-    }
-    #zona-instalar-pasos[hidden] { display: none; }
-
-    .zona-pasos-titulo {
-      margin: 0 0 8px;
-      font-size: 14px;
       font-weight: 700;
-      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
     }
-
-    .zona-pasos-lista {
-      margin: 0;
-      padding-left: 18px;
-      display: grid;
-      gap: 6px;
-      font-size: 13px;
-      line-height: 1.45;
-      color: #334155;
+    .pwa-paso-txt {
+      flex: 1;
+      min-width: 0;
+      text-align: left;
     }
-    .zona-pasos-lista b { color: #0f172a; }
+    .pwa-pasos b { font-weight: 600; }
