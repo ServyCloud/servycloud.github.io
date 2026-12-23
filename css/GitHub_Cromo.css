@@ -20,7 +20,7 @@ RESPONSABILIDAD: Estilos del cromo de la página estática: preloader
                  .botonSecundario del Core (clase que pone la JS);
                  el vidrio del Open Ad y su flecha se jubilan del
                  sheet. El dueño no necesita tocarlo.
-VERSIÓN:         1.11
+VERSIÓN:         1.12
 DEPENDENCIAS:    index.html (clases .preloader-overlay, .carga-*) ·
                  js/GitHub_Cromo.js · css/Seccion_CSS.css (casa
                  .mk-sheet y modo .ajustada R204) · css/Core_CSS.css
@@ -185,6 +185,23 @@ DEPENDENCIAS:    index.html (clases .preloader-overlay, .carga-*) ·
        fila y baja CON él (el .mk-sheet recorta: overflow hidden).
        ══════════════════════════════════════════════════════════ */
     .mk-sheet-root.pwa-root { z-index: 9000; }
+
+    /* R229 · PEGADO AL VIDRIO VISIBLE (orden del dueño, captura
+       Samsung: «el boton de instalar la app se muestra oculto, lo
+       que necesito es que sea de un alto optimo (espacio debajo
+       del boton) para que se vea el boton cuando cargue ese
+       sheet»). En móvil el vidrio de la casa mide 100vh — el
+       viewport GRANDE — y la barra del navegador se come el piso:
+       el sheet anclado a ese piso quedaba ~90px bajo el agua y el
+       botón instalar NO se veía (la captura: título, subtítulo y
+       estrellas a la vista, el CTA debajo del pliegue). En móvil
+       (body.is-mobile) el root pasa a FIXED: bottom:0 pasa a ser
+       el piso del viewport VISIBLE — el sheet nace desde la base
+       real de la pantalla y el CTA queda entero, con su aire de
+       64px (R228) dentro del sheet. En la PC (marco del teléfono)
+       queda absoluto: la casa manda. En la PWA instalada no hay
+       barra: fixed y absoluto miden lo mismo. */
+    body.is-mobile .mk-sheet-root.pwa-root { position: fixed; }
 
     .pwa-fila {
       position: absolute;
