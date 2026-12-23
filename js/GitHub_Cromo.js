@@ -17,8 +17,10 @@ RESPONSABILIDAD: Cromo de la página estática: preloader orbital,
                  la izquierda y letra .botonSecundario del Core —
                  con el texto botonPWA de la BD),
                  eventos GA4 del sheet y registro del service
-                 worker. El dueño no necesita tocarlo.
-VERSIÓN:         1.6
+                 worker. R228: el sheet NACE DESDE LA BASE de la
+                 pantalla (sube animado, igual que los demás
+                 sheets). El dueño no necesita tocarlo.
+VERSIÓN:         1.7
 DEPENDENCIAS:    Global_Script.js (asegurarSesion) · Ciudad_Sheet_
                  Script.js (reinicializar) · css/GitHub_Cromo.css ·
                  css/Seccion_CSS.css (casa .mk-sheet y .ajustada,
@@ -640,6 +642,16 @@ DEPENDENCIAS:    Global_Script.js (asegurarSesion) · Ciudad_Sheet_
                   elSub.textContent    = t.subtitulo;
                   btnCta.querySelector('.pwa-cta-texto').textContent = t.boton;
                   raiz.classList.toggle('modo-manual', !boletoVivo());
+                  /* R228 · NACER DESDE LA BASE (orden del dueño): la
+                     1ª apertura construía el sheet y abría en la
+                     MISMA tarea — el navegador nunca pintaba el
+                     estado guardado (translateY 100%) y el sheet
+                     APARECÍA de golpe en su lugar final, arriba.
+                     Este reflow pinta primero el estado guardado:
+                     la transición corre y el sheet SUBE desde la
+                     base de la pantalla, igual que los demás
+                     sheets de la casa. */
+                  void fila.offsetHeight;
                   raiz.classList.add('abierto');
                   anclarAvatar();
                   gaEvento('pwa_sheet_show', { modo: boletoVivo() ? 'nativo' : 'manual' });

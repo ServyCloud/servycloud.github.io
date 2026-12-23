@@ -10,14 +10,17 @@ RESPONSABILIDAD: Estilos del cromo de la página estática: preloader
                  estrellas decorativas. R224 · estrellas AMARILLAS
                  (#FFC107) y avatar CIRCLE CROP. R225 · el sheet
                  DESPEGA del piso (44px + safe-area: la barra de
-                 Chrome en Android tapaba el botón). R226 · el CTA
+                 Chrome en Android tapaba el botón). R228 · VUELVE
+                 AL PISO (nace desde la base, igual que los demás
+                 sheets) y el aire va DENTRO: 64px + safe-area de
+                 espacio vacío debajo del botón. R226 · el CTA
                  es EL BOTÓN INSTALAR DEL MENÚ GLOBAL: píldora
                  transparente con borde fino, el glifo download a
                  la IZQUIERDA y la letra centralizada
                  .botonSecundario del Core (clase que pone la JS);
                  el vidrio del Open Ad y su flecha se jubilan del
                  sheet. El dueño no necesita tocarlo.
-VERSIÓN:         1.10
+VERSIÓN:         1.11
 DEPENDENCIAS:    index.html (clases .preloader-overlay, .carga-*) ·
                  js/GitHub_Cromo.js · css/Seccion_CSS.css (casa
                  .mk-sheet y modo .ajustada R204) · css/Core_CSS.css
@@ -206,27 +209,15 @@ DEPENDENCIAS:    index.html (clases .preloader-overlay, .carga-*) ·
     }
     .mk-sheet-root.pwa-root.abierto .pwa-fila .mk-sheet { transform: none; }
 
-    /* R225 · SHEET DESPEGADO DEL PISO (orden del dueño: «abre el
-       sheet mas alto (mientras no llegue a 90%), ya que el
-       navegador de google me quita un espacio abajo en los
-       android, y no me deja ver el boton»): la barra de Chrome en
-       Android vive SOBRE el borde inferior del vidrio y tapaba el
-       CTA. El sheet ahora flota: 44px + safe-area de aire debajo —
-       con el piso interior del content (26px) el botón queda a
-       70px del vidrio, fuera del alcance de la barra. Esquinas
-       redondeadas de un lado al otro y sombra que lo abraza por
-       abajo (ahora sí flota). El techo del 90% baja EN LA MISMA
-       MEDIDA: el sheet nunca cubre más del 90% de la pantalla. */
-    .mk-sheet-root .pwa-fila .mk-sheet {
-      bottom: calc(44px + env(safe-area-inset-bottom, 0px));
-      border-radius: 22px;
-      box-shadow:
-        0 -8px 24px rgba(15, 23, 42, 0.12),
-        0 18px 44px rgba(15, 23, 42, 0.22);
-    }
-    .mk-sheet-root .pwa-fila .mk-sheet.ajustada {
-      max-height: calc(90% - 44px - env(safe-area-inset-bottom, 0px));
-    }
+    /* R228 · DE VUELTA AL PISO (orden del dueño: «debe nacer desde
+       la base inferior de la pantalla igual que los demas sheet»):
+       el despegue de R225 se jubila — el sheet vuelve al anclaje
+       de la casa (absoluto abajo, contra la BASE del vidrio,
+       esquinas redondeadas SOLO arriba, sombra de la casa), igual
+       que los demás sheets. El aire que R225 ponía DEBAJO del
+       sheet ahora vive DENTRO: franja vacía bajo el botón (ver el
+       padding del .pwa-contenido). El techo del 90% vuelve al de
+       la casa (.ajustada). */
 
     /* R223 · AVATAR FLOTANTE: icono LOCAL (icon-192.png) medio
        fuera del borde superior del sheet, sombra doble (larga
@@ -264,7 +255,17 @@ DEPENDENCIAS:    index.html (clases .preloader-overlay, .carga-*) ·
        handle se oculta (la ZONA de arrastre sigue viva) y el
        contenido respira debajo de ella. */
     .pwa-sheet .mk-sheet-handle { visibility: hidden; }
-    .pwa-sheet .mk-sheet-content { padding-top: 58px; }
+    /* R228 · ESPACIO VACÍO BAJO EL BOTÓN (orden del dueño: «que
+       tenga un espacio vacio debajo del boton instalar para que
+       se pueda ver un poco mas alto y se alcance a ver el boton
+       de crear acceso directo»): el CTA queda un poco más alto
+       sobre el PISO del sheet — franja vacía de 64px + safe-area
+       debajo (el mismo aire que R225 ponía fuera del sheet: el
+       botón sigue fuera del alcance de la barra de Chrome). */
+    .pwa-sheet .mk-sheet-content {
+      padding-top: 58px;
+      padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    }
 
     /* R223 · BLOQUE CENTRADO. La tipografía sigue CENTRALIZADA:
        tamaño, peso y color salen de las clases del Core
