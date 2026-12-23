@@ -9,10 +9,13 @@ RESPONSABILIDAD: Cromo de la página estática: preloader orbital,
                  SHEET "Instalar app" (Android · R223, reemplaza la
                  píldora: avatar del icono local, textos de BD,
                  estrellas, botón vidrio del Open Ad o pasos de
-                 Chrome según boleto), eventos GA4 del sheet y
-                 registro del service worker. El dueño no necesita
-                 tocarlo.
-VERSIÓN:         1.4
+                 Chrome según boleto; R225: su botón instala COMO
+                 EL MENÚ — boleto VIVO compartido al toque +
+                 puente de la casa, jamás botón muerto — y su
+                 texto viste textoPrimario con la flecha flechaVer),
+                 eventos GA4 del sheet y registro del service
+                 worker. El dueño no necesita tocarlo.
+VERSIÓN:         1.5
 DEPENDENCIAS:    Global_Script.js (asegurarSesion) · Ciudad_Sheet_
                  Script.js (reinicializar) · css/GitHub_Cromo.css ·
                  css/Seccion_CSS.css (casa .mk-sheet y .ajustada,
@@ -243,6 +246,9 @@ DEPENDENCIAS:    Global_Script.js (asegurarSesion) · Ciudad_Sheet_
           //
           // ALTURA: reuso del modo .ajustada del post (R204) — el
           // sheet abraza su contenido y se detiene en el 90%.
+          // R225: y DESPEGA del piso (44px + safe-area, la CSS lo
+          // pinta) para esquivar la barra de Chrome en Android; su
+          // techo baja en la misma medida — nunca cubre más del 90%.
           //
           // MODO MANUAL: en Androids donde Chrome NUNCA manda el
           // boleto (beforeinstallprompt — Go/básicos sin WebAPK) el
@@ -250,6 +256,17 @@ DEPENDENCIAS:    Global_Script.js (asegurarSesion) · Ciudad_Sheet_
           // gancho (orden del dueño) — y el BOTÓN sale: en su lugar
           // quedan los 3 pasos de Chrome. Si el boleto llega con el
           // sheet abierto, los pasos vuelven a ser botón de un toque.
+          //
+          // INSTALAR COMO EL MENÚ (R225, orden del dueño: «si en el
+          // menu global me muestra el boton y lo hace tambien debe
+          // hacer lo mismo en este sheet para instalar, corrije»):
+          // el botón deja de depender de su copia privada — AL
+          // TOQUE lee el boleto VIVO compartido (window.__servyBoleto,
+          // EL MISMO que consume el menú global), cae al privado si
+          // el compartido no sirve, y bajo página contenedora pide
+          // por el puente de la casa (pwa-instalar / pwa-respuesta).
+          // Sin boleto en ninguna parte, los pasos entran solos:
+          // JAMÁS un botón muerto.
           //
           // DESCARTE ESCALONADO (aprobado en R223): cada cierre
           // multiplica el silencio 3 → 7 → 14 → 30 días; la
@@ -352,6 +369,63 @@ DEPENDENCIAS:    Global_Script.js (asegurarSesion) · Ciudad_Sheet_
                   };
               }
 
+              /* ── R225 · EL BOLETO VIVO (instalar COMO EL MENÚ —
+                 orden del dueño). El menú global no guarda copia:
+                 lee window.__servyBoleto AL TOQUE. El sheet ahora
+                 hace lo mismo: compartido primero, privado de
+                 respaldo; si ninguno sirve, puente al padre (la
+                 casa pwa-instalar / pwa-respuesta) y, sin nada,
+                 pasos manuales — jamás un botón muerto. ── */
+              function boletoVivo() {
+                  var b = null;
+                  try { b = window.__servyBoleto || null; } catch (_) { b = null; }
+                  if (!b || typeof b.prompt !== 'function') b = eventoInstalacion;
+                  return (b && typeof b.prompt === 'function') ? b : null;
+              }
+              function cobrarBoleto(boleto) {
+                  eventoInstalacion = null;
+                  window.__servyBoleto = null;   // R33: consumido
+                  try {
+                      boleto.prompt();
+                      if (boleto.userChoice && boleto.userChoice.then) {
+                          boleto.userChoice.then(function () {}, function () {});
+                      }
+                      return true;
+                  } catch (err) {
+                      return false;   // vencido o canjeado: cae al camino de abajo
+                  }
+              }
+              function hayPadreParaPwa() {
+                  try { return !!(window.parent && window.parent !== window); }
+                  catch (err) { return false; }
+              }
+              function pedirBoletoAlPadre() {
+                  var resuelto = false;
+                  function alManual() {
+                      if (resuelto || !abierto) return;
+                      resuelto = true;
+                      window.removeEventListener('message', receptor);
+                      if (raiz) raiz.classList.add('modo-manual');
+                  }
+                  function receptor(e) {
+                      if (e.source !== window.parent) return;
+                      if (!e.data || e.data.tipo !== 'pwa-respuesta') return;
+                      if (e.data.boleto) {
+                          resuelto = true;
+                          window.removeEventListener('message', receptor);
+                          /* La contenedora abre SU diálogo nativo:
+                             aquí no hay nada más que hacer (misma
+                             gramática del menú). */
+                          return;
+                      }
+                      alManual();
+                  }
+                  window.addEventListener('message', receptor);
+                  try { window.parent.postMessage({ tipo: 'pwa-instalar' }, '*'); }
+                  catch (err) { alManual(); return; }
+                  setTimeout(alManual, 1200);
+              }
+
               /* ── DOM del sheet (lazy, una sola vez) ──
                  Misma casa del post (.mk-sheet-root / .mk-sheet de
                  Seccion_CSS) montada sobre .area-contenido. El avatar
@@ -383,9 +457,14 @@ DEPENDENCIAS:    Global_Script.js (asegurarSesion) · Ciudad_Sheet_
                                       '<span data-glifo="estrella"></span>' +
                                       '<span data-glifo="estrella"></span>' +
                                   '</div>' +
+                                  // R225 · el texto viste textoPrimario
+                                  // (la voz del sistema, tipografía cero
+                                  // hardcodeada) y la flecha es flechaVer
+                                  // (stroke currentColor): la tinta la
+                                  // manda la CSS del sheet.
                                   '<button class="openad-ver pwa-cta" type="button">' +
-                                      '<span class="openad-ver-texto"></span>' +
-                                      '<span class="openad-ver-flecha" data-glifo="flecha" aria-hidden="true"></span>' +
+                                      '<span class="openad-ver-texto textoPrimario"></span>' +
+                                      '<span class="openad-ver-flecha" data-glifo="flechaVer" aria-hidden="true"></span>' +
                                   '</button>' +
                                   '<ol class="pwa-pasos">' +
                                       '<li><span class="pwa-paso-num" aria-hidden="true">1</span>' +
@@ -418,16 +497,13 @@ DEPENDENCIAS:    Global_Script.js (asegurarSesion) · Ciudad_Sheet_
 
                   btnCta.addEventListener('click', function () {
                       gaEvento('pwa_sheet_cta');
-                      if (!eventoInstalacion) return;
-                      window.__servyBoleto = null;   // R33: consumido
-                      try {
-                          eventoInstalacion.prompt();
-                          if (eventoInstalacion.userChoice && eventoInstalacion.userChoice.then) {
-                              eventoInstalacion.userChoice.then(function () {}, function () {});
-                          }
-                      } catch (err) {
-                          eventoInstalacion = null;  // boleto vencido o canjeado por el menú
-                      }
+                      var boleto = boletoVivo();
+                      if (boleto && cobrarBoleto(boleto)) return;
+                      if (hayPadreParaPwa()) { pedirBoletoAlPadre(); return; }
+                      // R225 · sin boleto y sin padre: los pasos
+                      // entran solos (el camino manual del menú, en
+                      // su versión del sheet). JAMÁS un botón muerto.
+                      if (raiz) raiz.classList.add('modo-manual');
                   });
 
                   engancharDrag();
@@ -533,10 +609,10 @@ DEPENDENCIAS:    Global_Script.js (asegurarSesion) · Ciudad_Sheet_
                   elTitulo.textContent = t.titulo;
                   elSub.textContent    = t.subtitulo;
                   btnCta.querySelector('.openad-ver-texto').textContent = t.boton;
-                  raiz.classList.toggle('modo-manual', !eventoInstalacion);
+                  raiz.classList.toggle('modo-manual', !boletoVivo());
                   raiz.classList.add('abierto');
                   anclarAvatar();
-                  gaEvento('pwa_sheet_show', { modo: eventoInstalacion ? 'nativo' : 'manual' });
+                  gaEvento('pwa_sheet_show', { modo: boletoVivo() ? 'nativo' : 'manual' });
               }
               function cerrar(registraDescarte) {
                   if (!abierto || !raiz) return;

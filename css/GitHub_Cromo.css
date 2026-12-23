@@ -13,9 +13,13 @@ RESPONSABILIDAD: Estilos del cromo de la página estática: preloader
                  DUEÑO VIÉNDOLO: estrellas AMARILLAS (#FFC107, ya
                  no la variable del primario) y avatar CIRCLE CROP
                  (la imagen llena el disco y se recorta circular —
-                 misma forma del círculo por completo). El dueño no
+                 misma forma del círculo por completo). R225 · el
+                 sheet DESPEGA del piso (44px + safe-area: la barra
+                 de Chrome en Android tapaba el botón) y el CTA
+                 viste la voz del sistema (textoPrimario + flecha
+                 flechaVer en la tinta del sistema). El dueño no
                  necesita tocarlo.
-VERSIÓN:         1.8
+VERSIÓN:         1.9
 DEPENDENCIAS:    index.html (clases .preloader-overlay, .carga-*) ·
                  js/GitHub_Cromo.js · css/Seccion_CSS.css (casa
                  .mk-sheet y modo .ajustada R204) · css/Opend_Ad_
@@ -205,6 +209,28 @@ DEPENDENCIAS:    index.html (clases .preloader-overlay, .carga-*) ·
     }
     .mk-sheet-root.pwa-root.abierto .pwa-fila .mk-sheet { transform: none; }
 
+    /* R225 · SHEET DESPEGADO DEL PISO (orden del dueño: «abre el
+       sheet mas alto (mientras no llegue a 90%), ya que el
+       navegador de google me quita un espacio abajo en los
+       android, y no me deja ver el boton»): la barra de Chrome en
+       Android vive SOBRE el borde inferior del vidrio y tapaba el
+       CTA. El sheet ahora flota: 44px + safe-area de aire debajo —
+       con el piso interior del content (26px) el botón queda a
+       70px del vidrio, fuera del alcance de la barra. Esquinas
+       redondeadas de un lado al otro y sombra que lo abraza por
+       abajo (ahora sí flota). El techo del 90% baja EN LA MISMA
+       MEDIDA: el sheet nunca cubre más del 90% de la pantalla. */
+    .mk-sheet-root .pwa-fila .mk-sheet {
+      bottom: calc(44px + env(safe-area-inset-bottom, 0px));
+      border-radius: 22px;
+      box-shadow:
+        0 -8px 24px rgba(15, 23, 42, 0.12),
+        0 18px 44px rgba(15, 23, 42, 0.22);
+    }
+    .mk-sheet-root .pwa-fila .mk-sheet.ajustada {
+      max-height: calc(90% - 44px - env(safe-area-inset-bottom, 0px));
+    }
+
     /* R223 · AVATAR FLOTANTE: icono LOCAL (icon-192.png) medio
        fuera del borde superior del sheet, sombra doble (larga
        suave + corta de contacto) como el modelo Farmatodo. El top
@@ -277,8 +303,23 @@ DEPENDENCIAS:    index.html (clases .preloader-overlay, .carga-*) ·
        (.openad-ver en Opend_Ad_CSS: vidrio blanco 13% + blur,
        flecha pineada a la derecha, tipografía central del Core).
        SIN fondo de color detrás — orden del dueño; en contexto se
-       evalúa. El ancho ya es 100% del content. */
+       evalúa. El ancho ya es 100% del content. R225 · la flecha
+       del sheet es flechaVer (stroke currentColor): hereda la
+       tinta que esta CSS le da al botón. */
     .pwa-contenido .pwa-cta { margin-top: 18px; }
+
+    /* R225 · EL CTA VISTE LA VOZ DEL SISTEMA (orden del dueño:
+       «el texto del boton cambialo a la tipografía .textoPrimario,
+       ya que el color gris no se nota»): la JS le pone la clase
+       textoPrimario al texto (misma gramática del aviso flotante:
+       tipografía cero hardcodeada) y aquí la tinta del cristal
+       deja de ser blanca — el blanco sobre blanco era el gris
+       invisible. Texto y flecha comparten el color del sistema y
+       la sombra de texto blanca se jubila. */
+    .pwa-contenido .pwa-cta {
+      color: var(--color-textoPrimario);
+      text-shadow: none;
+    }
 
     /* R223 · MODO MANUAL (Androids sin boleto): el BOTÓN sale y
        en su lugar quedan los 3 pasos de Chrome. Título,
