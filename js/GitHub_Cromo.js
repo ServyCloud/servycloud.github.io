@@ -373,7 +373,13 @@ DEPENDENCIAS:    Global_Script.js (asegurarSesion) · Ciudad_Sheet_
                   } catch (_) {}
               }
 
-              /* ── Textos de la BD (ROOTJSON.app) con respaldo ── */
+              /* ── Textos de la BD (ROOTJSON.app). R227 · orden del
+                 dueño: «el texto botonPWA no debe ser harcodeado en
+                 ninguna parte, debe ser agil desde la BD, si yo lo
+                 cambio el tiene que cambiar el todos lados»: el CTA
+                 lee ROOTJSON.app.botonPWA y si la BD aún no trae el
+                 campo responde el título de la guía (pwa.titulo,
+                 también BD) — cero literales del botón en el código. ── */
               function textosPwa() {
                   var app = {};
                   try {
@@ -384,7 +390,7 @@ DEPENDENCIAS:    Global_Script.js (asegurarSesion) · Ciudad_Sheet_
                   return {
                       titulo:    String(app.tituloPWA    || cfg.titulo    || 'Instalar la app').trim(),
                       subtitulo: String(app.subtituloPWA || cfg.subtitulo || 'Agrega la app a tu pantalla de inicio y ábrela como una aplicación.').trim(),
-                      boton:     String(app.botonPWA     || 'Instalar app').trim()
+                      boton:     String(app.botonPWA     || cfg.titulo    || '').trim()
                   };
               }
 

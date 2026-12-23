@@ -3,7 +3,7 @@
 ARCHIVO:         Global_Sheet_Script.html
 ESPEJO GITHUB:   github/js/Global_Sheet_Script.js (subir a GitHub Pages; editar en GAS y pegar el contenido)
 PROYECTO:        INGeniusCloud | ServyCloud
-RESPONSABILIDAD: Módulo window.Global: menú bottom sheet con jerarquía (marca arriba, crédito abajo), subvistas «Acerca de», «Términos y condiciones», «Privacidad» y «Cookies» interpolando ROOTJSON, guía de instalación PWA (pestañas Android/iPhone, pasos y botón instalar — R226: el botón dice el botonPWA definido en la BD, el mismo texto del sheet) y drag de cierre.
+RESPONSABILIDAD: Módulo window.Global: menú bottom sheet con jerarquía (marca arriba, crédito abajo), subvistas «Acerca de», «Términos y condiciones», «Privacidad» y «Cookies» interpolando ROOTJSON, guía de instalación PWA (pestañas Android/iPhone, pasos y botón instalar — R226: el botón dice el botonPWA definido en la BD, el mismo texto del sheet; R227: la OPCIÓN de la lista y el TÍTULO de la guía también dicen el botonPWA de la BD — un solo campo manda en todo el menú, cero textos fijos) y drag de cierre.
 VERSIÓN:         1.17.0
 DEPENDENCIAS:    Global_Script.html (limpiarTelefono), Index.html
                  (SISTEMA), Iconos.html (window.pintarGlifos),
@@ -94,8 +94,6 @@ DEPENDENCIAS:    Global_Script.html (limpiarTelefono), Index.html
     }
 
     function getMenuHTML() {
-      var pwaTitulo = (window.SISTEMA && window.SISTEMA.pwa && window.SISTEMA.pwa.titulo) || 'Instalar la app';
-
       return '' +
         '<h2 class="sheet-titulo titulo">Menú</h2>' +
         '<div class="sheet-menu-lista">' +
@@ -132,7 +130,7 @@ DEPENDENCIAS:    Global_Script.html (limpiarTelefono), Index.html
 
           '<button class="sheet-menu-item" data-accion="pwa">' +
             '<span class="sheet-menu-icon"><span data-glifo="download"></span></span>' +
-            '<span class="sheet-menu-texto subtitulo">' + pwaTitulo + '</span>' +
+            '<span class="sheet-menu-texto subtitulo">' + textoBotonPwa() + '</span>' +
             '<span class="sheet-menu-chevron">›</span>' +
           '</button>' +
 
@@ -424,10 +422,16 @@ DEPENDENCIAS:    Global_Script.html (limpiarTelefono), Index.html
        R226 · LA VOZ DE LA BD EN EL BOTÓN (orden del dueño: «Quiero
        que el boton instalar PWA en el menu global ya no diga
        instalar..., ahora que diga el mismo texto botonPWA que esta
-       definido en la BD»): el botón de la guía lee ROOTJSON.app.
-       botonPWA — el MISMO texto que muestra el CTA del sheet de
-       instalación (GitHub_Cromo). Respaldo: 'Instalar la app' si
-       la BD aún no trae el campo.
+       definido en la BD»). R227 · EL botonPWA MANDA EN TODO EL MENÚ
+       (orden del dueño: «sustituir en la opcion del menu global el
+       texto Instalar la App por el texto botonPWA de la BD ·
+       sustituir el titulo de ese sheet por el texto botonPWA de la
+       BD · el texto botonPWA no debe ser harcodeado en ninguna
+       parte, si yo lo cambio tiene que cambiar en todos lados»):
+       la OPCIÓN de la lista, el TÍTULO de la guía y el BOTÓN leen
+       ROOTJSON.app.botonPWA — un solo campo manda en los tres.
+       Cero literales en el código: si la BD aún no trae el campo,
+       responde el título de la guía (pwa.titulo, también BD).
        ============================================================ */
     function textoBotonPwa() {
       var texto = '';
@@ -436,7 +440,12 @@ DEPENDENCIAS:    Global_Script.html (limpiarTelefono), Index.html
                    window.SISTEMA.root.app) || {};
         texto = String(app.botonPWA || '').trim();
       } catch (err) { texto = ''; }
-      return texto || 'Instalar la app';
+      if (texto) return texto;
+      try {
+        var cfg = (window.SISTEMA && window.SISTEMA.pwa) || {};
+        texto = String(cfg.titulo || '').trim();
+      } catch (err) { texto = ''; }
+      return texto;
     }
 
     function pwaCuerpoHTML(plataforma) {
@@ -511,7 +520,7 @@ DEPENDENCIAS:    Global_Script.html (limpiarTelefono), Index.html
       if (cfg.icono) {
         html += '<span class="icono"><span data-glifo="' + cfg.icono + '"></span></span>';
       }
-      html += '<span class="titulo">' + (cfg.titulo || 'Instalar la app') + '</span>';
+      html += '<span class="titulo">' + textoBotonPwa() + '</span>';
       html += '</div>';
 
       /* R64 · ya instalada: el aviso vive DENTRO de la pantalla
