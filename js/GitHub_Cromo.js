@@ -7,22 +7,24 @@ RESPONSABILIDAD: Cromo de la página estática: preloader orbital,
                  puente local (mismas claves de storage de la
                  PWA), sesión→ciudad (wrap de asegurarSesion),
                  SHEET "Instalar app" (Android · R223, reemplaza la
-                 píldora: avatar del icono local, textos de BD,
-                 estrellas, botón vidrio del Open Ad o pasos de
-                 Chrome según boleto; R225: su botón instala COMO
-                 EL MENÚ — boleto VIVO compartido al toque +
-                 puente de la casa, jamás botón muerto — y su
-                 texto viste textoPrimario con la flecha flechaVer),
+                 píldora: avatar del icono local, textos de BD y
+                 estrellas; R225: su botón instala COMO EL MENÚ —
+                 boleto VIVO compartido al toque + puente de la
+                 casa, jamás botón muerto; R226: aparece SIEMPRE en
+                 las 3 primeras cargas y después manda la secuencia
+                 escalonada, y su CTA es el botón instalar del menú
+                 global — píldora de borde fino, glifo download a
+                 la izquierda y letra .botonSecundario del Core —
+                 con el texto botonPWA de la BD),
                  eventos GA4 del sheet y registro del service
                  worker. El dueño no necesita tocarlo.
-VERSIÓN:         1.5
+VERSIÓN:         1.6
 DEPENDENCIAS:    Global_Script.js (asegurarSesion) · Ciudad_Sheet_
                  Script.js (reinicializar) · css/GitHub_Cromo.css ·
                  css/Seccion_CSS.css (casa .mk-sheet y .ajustada,
-                 R204) · css/Opend_Ad_CSS.css (botón .openad-ver) ·
-                 js/Iconos.js (pintarGlifos: close/flecha/estrella) ·
-                 icon-192.png · sw.js · manifest.json. Debe cargarse
-                 ÚLTIMO.
+                 R204) · js/Iconos.js (pintarGlifos:
+                 close/download/estrella) · icon-192.png · sw.js ·
+                 manifest.json. Debe cargarse ÚLTIMO.
 ════════════════════════════════════════════════════════════════════
 */
       // ═══════════════════════════════════════════════════════════
@@ -237,12 +239,12 @@ DEPENDENCIAS:    Global_Script.js (asegurarSesion) · Ciudad_Sheet_
           // sheet, título/subtítulo de la BD (ROOTJSON.app.tituloPWA /
           // subtituloPWA) con la tipografía centralizada del Core,
           // 5 estrellas decorativas (glifo estrella, color primario)
-          // y el botón vidrio del Open Ad (.openad-ver, SIN fondo
-          // detrás — orden del dueño) con botonPWA.
+          // y el CTA: R226 el botón instalar del MENÚ GLOBAL con
+          // botonPWA (punto 2 de esta ronda).
           //
-          // DISPARADORES: los EXACTOS de la píldora (orden del
-          // dueño): Android + no instalada + preloader retirado +
-          // 2.5 s + 2ª visita + no descartado.
+          // DISPARADORES: Android + no instalada + preloader
+          // retirado + 2.5 s. La FRECUENCIA la manda la R226
+          // (ver FRECUENCIA abajo).
           //
           // ALTURA: reuso del modo .ajustada del post (R204) — el
           // sheet abraza su contenido y se detiene en el 90%.
@@ -268,10 +270,17 @@ DEPENDENCIAS:    Global_Script.js (asegurarSesion) · Ciudad_Sheet_
           // Sin boleto en ninguna parte, los pasos entran solos:
           // JAMÁS un botón muerto.
           //
-          // DESCARTE ESCALONADO (aprobado en R223): cada cierre
-          // multiplica el silencio 3 → 7 → 14 → 30 días; la
-          // oportunidad de instalar nunca muere, la frecuencia cae.
-          // Cierran con descarte: X, backdrop y drag. El
+          // FRECUENCIA (R226 · orden del dueño: «el sheet instalar
+          // no debe ser invasivo pero debe mostrar por lo menos
+          // las 3 primeras carga de la app, y luego aplicar la
+          // secuancia de aparición que ya esta definida y
+          // escalonada»): en las cargas 1·2·3 el sheet aparece
+          // SIEMPRE y sus cierres NO alimentan el descarte; desde
+          // la 4ª carga manda el DESCARTE ESCALONADO de siempre
+          // (R223): cada cierre multiplica el silencio
+          // 3 → 7 → 14 → 30 días; la oportunidad de instalar
+          // nunca muere, la frecuencia cae. Cierran con descarte
+          // (desde la 4ª carga): X, backdrop y drag. El
           // appinstalled cierra SIN descarte.
           //
           // GUARDIA OPEN AD (arreglo de paso): la píldora vivía en
@@ -307,7 +316,12 @@ DEPENDENCIAS:    Global_Script.js (asegurarSesion) · Ciudad_Sheet_
               var graciaManual = null;
 
               /* ── Visitas y descarte escalonado ── */
-              const VISITAS_MIN   = 2;
+              // R226 · PRIMERAS CARGAS (orden del dueño): las
+              // cargas 1·2·3 ven el sheet SIEMPRE — no invasivo: se
+              // cierra con un toque y esos cierres no castigan.
+              // Desde la 4ª carga arranca la secuencia escalonada
+              // de siempre (3 → 7 → 14 → 30 días).
+              const PRIMERAS_CARGAS = 3;
               const VENTANAS_DIAS = [3, 7, 14, 30];
 
               const visitas = parseInt(localStorage.getItem('ingc_visitas') || '0', 10) + 1;
@@ -330,6 +344,11 @@ DEPENDENCIAS:    Global_Script.js (asegurarSesion) · Ciudad_Sheet_
                   return t && (Date.now() - t) < dias * 24 * 60 * 60 * 1000;
               }
               function marcarDescarte() {
+                  /* R226 · gracia de las primeras cargas: los
+                     cierres de las cargas 1·2·3 NO alimentan el
+                     descarte — la secuencia escalonada arranca
+                     desde la 4ª carga. */
+                  if (visitas <= PRIMERAS_CARGAS) return;
                   try {
                       localStorage.setItem('ingc_descartes', String(descartesAcumulados() + 1));
                       localStorage.setItem('ingc_descarte', String(Date.now()));
@@ -457,14 +476,19 @@ DEPENDENCIAS:    Global_Script.js (asegurarSesion) · Ciudad_Sheet_
                                       '<span data-glifo="estrella"></span>' +
                                       '<span data-glifo="estrella"></span>' +
                                   '</div>' +
-                                  // R225 · el texto viste textoPrimario
-                                  // (la voz del sistema, tipografía cero
-                                  // hardcodeada) y la flecha es flechaVer
-                                  // (stroke currentColor): la tinta la
-                                  // manda la CSS del sheet.
-                                  '<button class="openad-ver pwa-cta" type="button">' +
-                                      '<span class="openad-ver-texto textoPrimario"></span>' +
-                                      '<span class="openad-ver-flecha" data-glifo="flechaVer" aria-hidden="true"></span>' +
+                                  // R226 · CTA = EL BOTÓN INSTALAR DEL
+                                  // MENÚ GLOBAL (orden del dueño): el
+                                  // MISMO icono del menú (glifo
+                                  // download) a la IZQUIERDA del texto
+                                  // y la letra centralizada .boton-
+                                  // Secundario del Core (clase, cero
+                                  // tipografía hardcodeada). El texto
+                                  // sigue siendo botonPWA (BD). El
+                                  // vidrio del Open Ad y su flecha se
+                                  // jubilan del sheet.
+                                  '<button class="pwa-cta" type="button">' +
+                                      '<span class="pwa-cta-icono" data-glifo="download" aria-hidden="true"></span>' +
+                                      '<span class="pwa-cta-texto botonSecundario"></span>' +
                                   '</button>' +
                                   '<ol class="pwa-pasos">' +
                                       '<li><span class="pwa-paso-num" aria-hidden="true">1</span>' +
@@ -608,7 +632,7 @@ DEPENDENCIAS:    Global_Script.js (asegurarSesion) · Ciudad_Sheet_
                   var t = textosPwa();
                   elTitulo.textContent = t.titulo;
                   elSub.textContent    = t.subtitulo;
-                  btnCta.querySelector('.openad-ver-texto').textContent = t.boton;
+                  btnCta.querySelector('.pwa-cta-texto').textContent = t.boton;
                   raiz.classList.toggle('modo-manual', !boletoVivo());
                   raiz.classList.add('abierto');
                   anclarAvatar();
@@ -647,7 +671,11 @@ DEPENDENCIAS:    Global_Script.js (asegurarSesion) · Ciudad_Sheet_
 
               function decidirSiMostrar() {
                   if (yaInstalada() || !preloaderCerro) return;
-                  if (descartadoReciente() || visitas < VISITAS_MIN) return;
+                  /* R226 · las PRIMERAS CARGAS mandan: en las
+                     cargas 1·2·3 el sheet aparece SIEMPRE (la
+                     descartada todavía no cuenta); desde la 4ª
+                     carga manda la secuencia escalonada. */
+                  if (visitas > PRIMERAS_CARGAS && descartadoReciente()) return;
                   if (abierto) return;
                   if (adEnPantalla()) { esperarCierreAd(); return; }
 

@@ -3,8 +3,8 @@
 ARCHIVO:         Global_Sheet_Script.html
 ESPEJO GITHUB:   github/js/Global_Sheet_Script.js (subir a GitHub Pages; editar en GAS y pegar el contenido)
 PROYECTO:        INGeniusCloud | ServyCloud
-RESPONSABILIDAD: Módulo window.Global: menú bottom sheet con jerarquía (marca arriba, crédito abajo), subvistas «Acerca de», «Términos y condiciones», «Privacidad» y «Cookies» interpolando ROOTJSON, guía de instalación PWA (pestañas Android/iPhone, pasos, botón instalar) y drag de cierre.
-VERSIÓN:         1.16.0
+RESPONSABILIDAD: Módulo window.Global: menú bottom sheet con jerarquía (marca arriba, crédito abajo), subvistas «Acerca de», «Términos y condiciones», «Privacidad» y «Cookies» interpolando ROOTJSON, guía de instalación PWA (pestañas Android/iPhone, pasos y botón instalar — R226: el botón dice el botonPWA definido en la BD, el mismo texto del sheet) y drag de cierre.
+VERSIÓN:         1.17.0
 DEPENDENCIAS:    Global_Script.html (limpiarTelefono), Index.html
                  (SISTEMA), Iconos.html (window.pintarGlifos),
                  Global_CSS.html (base del sheet)
@@ -420,6 +420,25 @@ DEPENDENCIAS:    Global_Script.html (limpiarTelefono), Index.html
       return cfg[plataforma] || cfg.otro || null;
     }
 
+    /* ============================================================
+       R226 · LA VOZ DE LA BD EN EL BOTÓN (orden del dueño: «Quiero
+       que el boton instalar PWA en el menu global ya no diga
+       instalar..., ahora que diga el mismo texto botonPWA que esta
+       definido en la BD»): el botón de la guía lee ROOTJSON.app.
+       botonPWA — el MISMO texto que muestra el CTA del sheet de
+       instalación (GitHub_Cromo). Respaldo: 'Instalar la app' si
+       la BD aún no trae el campo.
+       ============================================================ */
+    function textoBotonPwa() {
+      var texto = '';
+      try {
+        var app = (window.SISTEMA && window.SISTEMA.root &&
+                   window.SISTEMA.root.app) || {};
+        texto = String(app.botonPWA || '').trim();
+      } catch (err) { texto = ''; }
+      return texto || 'Instalar la app';
+    }
+
     function pwaCuerpoHTML(plataforma) {
       var cfg = window.SISTEMA && window.SISTEMA.pwa;
       if (!cfg) return '';
@@ -450,11 +469,13 @@ DEPENDENCIAS:    Global_Script.html (limpiarTelefono), Index.html
          un texto del título). Con boleto real abre el diálogo
          nativo; sin boleto lo pide a la página contenedora o avisa el
          camino manual. En iPhone no existe el boleto: la guía ES
-         el camino. */
+         el camino.
+         R226 · el texto deja de ser fijo: dice el botonPWA de la
+         BD (textoBotonPwa), el mismo del sheet. */
       if (plataforma === 'android') {
         html += '<button type="button" class="pwa-instalar">' +
                 '<span class="pwa-instalar-icono" data-glifo="download" aria-hidden="true"></span>' +
-                'Instalar la app</button>';
+                textoBotonPwa() + '</button>';
       }
 
       if (data.nota) {
