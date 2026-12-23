@@ -6,17 +6,18 @@ PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: CSS de la pantalla principal: fila de cabecera
                  (volver, título del header, categoría y menú
                  global), FILA 1 con ciudad + buscador con X de
-                 limpiar + botón ordenar, FILA 2 SOLO con los
-                 chips (reparten TODO el ancho según cuántos
-                 estén activos en la BD), fila de promos y
-                 envoltorios de filtros.
-VERSIÓN:         2.14
+                 limpiar + botón ordenar, FILA 2 = CARRIL de tiles
+                 (R230): menú horizontal desplazable con icono
+                 arriba y texto .cita debajo, ancho fijo por tile,
+                 alineados a la izquierda, el siguiente tile se
+                 asoma en el borde y el ACTIVO se marca SOLO con la
+                 línea naranja bajo el texto.
+VERSIÓN:         2.15
 DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
                  Index.html (estructura de filtros),
                  Lista_CSS.html (lista y buscar-vacio),
                  Ciudad_Sheet_CSS.html (botón ciudad)
 ════════════════════════════════════════════════════════════════════*/
-
 
   /* ============================================================
      WRAP · FILA DE CABECERA (R63)
@@ -92,19 +93,21 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
   }
 
   /* ============================================================
-     FILA 2 (R127) · SOLO CHIPS
+     FILA 2 (R127 → R230) · CARRIL DE TILES
      La ciudad vive en la FILA 1 (Index.html la muda); esta fila
-     es de LOS CHIPS: los que estén activos en la BD (2, 3, 4 o
-     los que el dueño encienda temporalmente) conviven en UNA
-     sola fila y se reparten TODO el ancho en partes iguales.
-     El respiro ABAJO (16px) es el espacio que Compartir lista
-     liberó al mudarse al bloque de items: la sección filtro
-     respira arriba y abajo sin quedar pegada.
+     es del CARRIL: los chips activos en la BD (los que el dueño
+     encienda) viven como TILES de icono + texto con ANCHO FIJO,
+     alineados a la izquierda SIN reacomodo. El carril sangra al
+     borde derecho (padding-left aquí, sin margen derecho) para
+     que el tile que no cabe se ASOME cortado — el patrón de las
+     apps de referencia y del resto de la app. El respiro ABAJO
+     (16px) se conserva.
      ============================================================ */
   .filtros-fila-dos {
     flex-shrink: 0;
     width: auto;
-    margin: 8px 14px 16px;
+    margin: 8px 0 16px;
+    padding-left: 14px;
 
     display: flex;
     align-items: stretch;
@@ -112,12 +115,12 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
   }
 
   /* ============================================================
-     FILTROS · contenedor de los chips (fila 2)
-     R127 · LA FILA COMPLETA: la ciudad salió de aquí, así que
-     el contenedor ya no reparte tercios con nadie — toma TODO
-     el ancho (flex 1 1 auto) y cada chip crece por igual
-     (flex 1 1 0). overflow-x sigue de seguro: si el dueño
-     encendiera más chips de los que caben, la fila no se rompe.
+     FILTROS · contenedor del carril (fila 2)
+     R230 · CARRIL HORIZONTAL: toma TODO el ancho (flex 1 1 auto)
+     y cada tile conserva SU ancho fijo (nada de flex 1 — orden
+     del dueño: sin reacomodo). overflow-x desplaza cuando los
+     tiles no caben y el padding DERECHO deja aire al final del
+     recorrido, para que el último tile no pegue con el borde.
      ============================================================ */
   .filtros {
     flex: 1 1 auto;
@@ -126,9 +129,9 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
 
     display: flex;
     align-items: stretch;
-    gap: 6px;
+    gap: 8px;
     overflow-x: auto;
-    padding: 0;
+    padding: 0 14px 0 0;
     background: transparent;
     scroll-behavior: smooth;
     -webkit-overflow-scrolling: touch;
@@ -138,66 +141,75 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
   .filtros::-webkit-scrollbar { display: none; }
 
   /* ============================================================
-     CHIP · botón independiente (R64)
-     Borde delgado y SUAVE PERO VISIBLE (R65: #cbd5e1 — en
-     #e2e8f0 no se veía nada sobre el tinte del lienzo),
-     laterales redondos, fondo transparente. El SELECCIONADO
-     viste NARANJA oficial con letra blanca. Sin números.
+     TILE (R230) · botón independiente del carril
+     COLUMNA: icono arriba (40px, glifo de línea GRIS del
+     sistema) + texto debajo con la tipografía .cita (clase del
+     DOM, 13px por contexto de variables). ANCHO FIJO (72px —
+     orden del dueño: todos iguales, alineados a la izquierda,
+     sin reacomodo) y SIN pastilla: el borde/fondo del chip
+     viejo murió; el momento activo lo marca SOLO la línea
+     naranja. El contexto de variables alimenta a .cita sin
+     pelear con sus !important (misma mecánica del Core).
      ============================================================ */
   .chip {
     position: relative;
 
-    flex: 1 1 0;
+    flex: 0 0 auto;
+    width: 72px;
     min-width: 0;
-    /* R127 · con 4 chips en la fila, el aire lateral y el
-       hueco icono-texto se afinan para que TODOS los títulos
-       quepan sin recorte en un teléfono de 360-390px. */
-    padding: 9px 6px 10px;
+    padding: 7px 4px 9px;
 
-    border: 1px solid #cbd5e1;
-    border-radius: 999px;
+    border: none;
+    border-radius: 0;
     background: transparent;
 
     font-family: inherit;
-    /* R130 · letra = clase maestra .chipsFiltros del Core (14px ·
-       300, variables propias). El DOM lleva la clase (Chips_Script);
-       aquí solo queda el aire y el color propio del chip. */
-    font-size: var(--size-chipsFiltros);
-    font-weight: var(--weight-chipsFiltros);
-    line-height: 1.1;
     white-space: nowrap;
 
     color: #475569;
     text-align: center;
 
-    display: inline-flex;
+    /* R230 · contexto de variables para la tipografía .cita del
+       tile (Chips_Script la pone en .chip-texto). */
+    --size-cita: 13px;
+
+    display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 4px;
+    justify-content: flex-start;
+    gap: 7px;
 
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
 
-    transition: color 0.18s ease, background 0.18s ease,
-                border-color 0.18s ease;
+    transition: opacity 0.18s ease;
   }
 
   .chip:active { opacity: 0.7; }
 
-  /* R127 · el texto del chip se recorta (…) si sobra: con más
-     chips activos la fila queda SIEMPRE en una línea. */
+  /* R230 · el texto del tile: .cita (Core) manda la letra; aquí
+     el recorte (…) si el título de la BD sobra, y el colchón
+     INFERIOR que aloja la línea de selección — la línea vive
+     DENTRO del texto (bottom 0 del padding) para que el
+     overflow no la corte. Pegada al título: 2.5px de aire. */
   .chip .chip-texto {
+    position: relative;
+    max-width: 100%;
     min-width: 0;
+    padding-bottom: 5px;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  /* Icono del chip (glifo de Iconos): hereda el color del
-     texto; el tamaño acompaña a la letra. */
+  /* R230 · icono del tile (glifo de línea de Iconos): ARRIBA del
+     texto, 40px como el mockup del dueño y GRIS del sistema
+     (fase 1 — los colores llegan después con los glifos Color).
+     El icono NO cambia con la selección. */
   .chip .chip-icono {
     flex-shrink: 0;
-    width: 13px;
-    height: 13px;
+    width: 40px;
+    height: 40px;
+    color: var(--color-textoSecundario);
     display: inline-flex;
   }
   .chip .chip-icono svg {
@@ -207,13 +219,23 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
   }
 
   /* ============================================================
-     CHIP SELECCIONADO · fondo naranja oficial + letra blanca
-     Los demás chips quedan SIN fondo (transparente).
+     TILE ACTIVO (R230) · SOLO LA LÍNEA — orden del dueño: sin
+     fondo, sin borde, el texto y el icono quedan IGUAL; la
+     selección es únicamente la LÍNEA naranja oficial pegada
+     bajo el texto (2.5px, con 2.5px de aire), ancha como la
+     palabra. Vive en ::after de .chip-texto (ver arriba).
      ============================================================ */
-  .chip.activo {
+  .chip.activo .chip-texto::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    height: 2.5px;
+    border-radius: 2px;
+
     background: #f97316;
-    border-color: #f97316;
-    color: #ffffff;
   }
 
   /* ============================================================
@@ -230,9 +252,10 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
 
     position: relative;
 
-    /* R134 · al ALTO DEL CHIP: 36.4px = 9 + 10 (aire del chip)
-       + 15.4 (letra 14px × línea 1.1) + 2 (borde). El círculo
-       baja proporcional — diámetro = alto del chip, jamás ovala. */
+    /* R134 · 36.4px propio (herencia del chip de línea viejo).
+       R230 · los chips son ahora TILES de columna (~68px): el
+       círculo YA NO los imita y conserva su diámetro — jamás
+       ovala y no estira la fila 1. */
     width: 36.4px;
     height: 36.4px;
     padding: 0;
@@ -297,8 +320,9 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
     flex: 1 1 auto;
     min-width: 0;
 
-    /* R134 · mismo alto que los chips (36.4px — la cuenta vive
-       en .btn-ordenar). El campo respira igual que la fila 2. */
+    /* R134 · 36.4px, mismo diámetro de la fila 1 (la cuenta vive
+       en .btn-ordenar). R230 · ya no copia a los chips: los tiles
+       del carril miden su propia columna. */
     height: 36.4px;
 
     background: transparent;
@@ -479,10 +503,10 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
      ============================================================ */
   @media (max-width: 360px) {
     .filtros-fila     { gap: 6px; margin: 10px 12px 0; }
-    .filtros-fila-dos { gap: 6px; margin: 7px 12px 13px; }
-    .filtros { gap: 6px; flex: 1 1 auto; }
-    .chip    { font-size: 12.5px; padding: 8px 4px 9px; gap: 3px; }
-    .chip .chip-icono { width: 12px; height: 12px; }
+    .filtros-fila-dos { gap: 6px; margin: 7px 0 13px; padding-left: 12px; }
+    .filtros { gap: 6px; flex: 1 1 auto; padding-right: 12px; }
+    .chip    { width: 66px; padding: 6px 3px 8px; gap: 6px; --size-cita: 12.5px; }
+    .chip .chip-icono { width: 36px; height: 36px; }
     .menu-global { width: 32px; height: 32px; margin-right: 8px; }
     .menu-global svg { width: 18px; height: 18px; }
     .btn-ordenar { width: 38px; height: 38px; }

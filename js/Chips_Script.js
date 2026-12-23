@@ -5,22 +5,23 @@ ESPEJO GITHUB:   github/js/Chips_Script.js (subir a GitHub Pages; editar en GAS 
 PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: Lógica del menú de chips. Genera los chips desde
                  window.SISTEMA.chips ({ idChip, titulo, estado })
-                 como BOTONES INDEPENDIENTES, cada uno con su
-                 icono (glifos servicio/cursos/eventos/ventas de
-                 Iconos, resueltos por el titulo/idChip). Filtra
-                 los que tengan estado === false. Al arrancar
+                 como TILES INDEPENDIENTES del carril horizontal
+                 (R230): icono ARRIBA (glifos servicio/cursos/comida/
+                 eventos/ventas de Iconos, resueltos por el titulo/
+                 idChip) + texto debajo con la tipografía .cita.
+                 Filtra los que tengan estado === false. Al arrancar
                  restaura el chip guardado en localStorage
-                 (app_vista) o cae a default (chip 1). Al cambiar
-                 de chip emite 'chips:change' con { idChip } para
-                 que Lista reaccione. R168: el tap sobre el chip
-                 ya encendido TAMBIÉN emite — es la vuelta a la
-                 página real ahora que el deslizamiento es puro
-                 espectáculo. La ciudad vive fuera de los
-                 chips, en Ciudad_Sheet_Script.
-VERSIÓN:         1.8
+                 (app_vista) o cae a default (chip 1) y desplaza el
+                 carril hasta el activo (el seleccionado JAMÁS queda
+                 oculto — orden del dueño). Al cambiar de chip emite
+                 'chips:change' con { idChip } para que Lista
+                 reaccione. R168: el tap sobre el chip ya encendido
+                 TAMBIÉN emite — es la vuelta a la página real ahora
+                 que el deslizamiento es puro espectáculo. La ciudad
+                 vive fuera de los chips, en Ciudad_Sheet_Script.
+VERSIÓN:         1.9
 DEPENDENCIAS:    Index.html (inyección window.SISTEMA vía 00 DoGet.gs)
 ════════════════════════════════════════════════════════════════════*/
-
 
   window.Chips = (function () {
 
@@ -61,18 +62,21 @@ DEPENDENCIAS:    Index.html (inyección window.SISTEMA vía 00 DoGet.gs)
     }
 
     /* ============================================================
-       Glifo del chip (R62) · resuelve el icono por el titulo y
-       el idChip (minúsculas): 'curso' → cursos, 'servic' →
-       servicio, 'evento' → eventos, 'venta' → ventas (R127:
-       los 4 chips de la BD llevan icono). Los glifos viven en
-       Iconos.html (regla del dueño: cero svg hardcodeado). Sin
-       coincidencia → null (el chip sale solo con su texto).
+       Glifo del tile (R62 + R230) · resuelve el icono por el
+       titulo y el idChip (minúsculas): 'servic' → servicio,
+       'curso' → cursos, 'comida' → comida (NUEVO R230: vaso +
+       bowl con cuchara del dueño), 'evento' → eventos,
+       'venta' → ventas — los 5 chips de la BD llevan icono.
+       Los glifos viven en Iconos.html (regla del dueño: cero
+       svg hardcodeado). Sin coincidencia → null (el tile sale
+       solo con su texto).
        ============================================================ */
     function glifoDeChip(chip) {
       var texto = ((chip && (chip.idChip || '')) + ' ' +
                    (chip && (chip.titulo || ''))).toLowerCase();
       if (texto.indexOf('curso') !== -1) return 'cursos';
       if (texto.indexOf('servic') !== -1) return 'servicio';
+      if (texto.indexOf('comida') !== -1) return 'comida';
       if (texto.indexOf('evento') !== -1) return 'eventos';
       if (texto.indexOf('venta') !== -1) return 'ventas';
       return null;
@@ -118,15 +122,22 @@ DEPENDENCIAS:    Index.html (inyección window.SISTEMA vía 00 DoGet.gs)
       chips.forEach(function (op) {
         var chip = document.createElement('button');
         chip.type = 'button';
-        /* R130 · letra maestra propia: .chipsFiltros (Core 2.13).
-           El color lo viste el chip (gris / blanco-naranja activo). */
+        /* R230 · TILE del carril: el botón es COLUMNA (icono arriba,
+           texto abajo — la anatomía del mockup del dueño). La letra
+           del texto la viste la clase .cita (Core); .chipsFiltros
+           queda en el botón como letra de respaldo del módulo. */
         chip.className = 'chip chipsFiltros';
         chip.setAttribute(ATTR_CLAVE, op.idChip);
         /* R129: sin chip.title (tooltip de escritorio; el código
            solo vive en teléfonos — orden del dueño). El texto
-           completo ya viaja dentro del chip (.chip-texto). */
+           completo ya viaja dentro del tile (.chip-texto). */
 
-        /* R62 · icono + texto (R64: sin números de items) */
+        /* R230 · TILE: icono ARRIBA (glifo de línea, gris) + texto
+           DEBAJO con la tipografía .cita. El glifo sigue llegando
+           de Iconos (cero svg hardcodeado) y el momento activo lo
+           pinta SOLO la línea de CSS — el texto y el icono NO
+           cambian al seleccionar (orden del dueño). (R64: sin
+           números de items.) */
         var glifo = glifoDeChip(op);
         if (glifo) {
           var icono = document.createElement('span');
@@ -137,7 +148,7 @@ DEPENDENCIAS:    Index.html (inyección window.SISTEMA vía 00 DoGet.gs)
         }
 
         var texto = document.createElement('span');
-        texto.className = 'chip-texto';
+        texto.className = 'chip-texto cita';
         texto.textContent = op.titulo;
         chip.appendChild(texto);
 
@@ -158,6 +169,11 @@ DEPENDENCIAS:    Index.html (inyección window.SISTEMA vía 00 DoGet.gs)
         window.pintarGlifos(contenedor);
       }
 
+      /* R230 · al arrancar (restauración de app_vista) el carril se
+         coloca DE UNA VEZ sobre el activo: el seleccionado nunca
+         aterriza oculto fuera del tramo visible. */
+      mostrarActivo(false);
+
       emitirCambio(idChipActivo);
     }
 
@@ -176,6 +192,9 @@ DEPENDENCIAS:    Index.html (inyección window.SISTEMA vía 00 DoGet.gs)
       }
 
       escribirVista(idChip);
+      /* R230 · el carril acompaña: el activo desliza hasta su lugar
+         visible (si ya estaba a la vista, nada se mueve). */
+      mostrarActivo(true);
       emitirCambio(idChip);
     }
 
@@ -183,6 +202,29 @@ DEPENDENCIAS:    Index.html (inyección window.SISTEMA vía 00 DoGet.gs)
       document.dispatchEvent(new CustomEvent('chips:change', {
         detail: { idChip: idChip }
       }));
+    }
+
+    /* ============================================================
+       R230 · EL ACTIVO JAMÁS QUEDA OCULTO · orden del dueño: si el
+       tile activo cae fuera del tramo visible del carril, la franja
+       se desplaza hasta mostrarlo. Al ARRANCAR de una vez (suave =
+       false, sin paseo) y al TOCAR un chip con suavidad. Se calcula
+       la posición del tile dentro del carril y se fija scrollLeft
+       del carril SOLO — cero movimiento vertical del lienzo. El
+       respaldo (scrollLeft directo) es instantáneo de fábrica.
+       ============================================================ */
+    function mostrarActivo(suave) {
+      var carril = document.getElementById('filtros');
+      var activo = carril && carril.querySelector('.chip.activo');
+      if (!carril || !activo) return;
+      var rectA = activo.getBoundingClientRect();
+      var rectC = carril.getBoundingClientRect();
+      var objetivo = (rectA.left - rectC.left) + carril.scrollLeft;
+      try {
+        carril.scrollTo({ left: objetivo, behavior: suave ? 'smooth' : 'instant' });
+      } catch (_) {
+        carril.scrollLeft = objetivo;
+      }
     }
 
     /* ============================================================
