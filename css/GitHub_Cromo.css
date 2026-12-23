@@ -9,9 +9,13 @@ RESPONSABILIDAD: Estilos del cromo de la página estática: preloader
                  de la BD con tipografía centralizada del Core,
                  estrellas decorativas y el botón vidrio del Open
                  Ad (.openad-ver reutilizado TAL CUAL, sin fondo
-                 detrás — orden del dueño). El dueño no necesita
-                 tocarlo.
-VERSIÓN:         1.7
+                 detrás — orden del dueño). R224 · AFINADO CON EL
+                 DUEÑO VIÉNDOLO: estrellas AMARILLAS (#FFC107, ya
+                 no la variable del primario) y avatar CIRCLE CROP
+                 (la imagen llena el disco y se recorta circular —
+                 misma forma del círculo por completo). El dueño no
+                 necesita tocarlo.
+VERSIÓN:         1.8
 DEPENDENCIAS:    index.html (clases .preloader-overlay, .carga-*) ·
                  js/GitHub_Cromo.js · css/Seccion_CSS.css (casa
                  .mk-sheet y modo .ajustada R204) · css/Opend_Ad_
@@ -201,11 +205,16 @@ DEPENDENCIAS:    index.html (clases .preloader-overlay, .carga-*) ·
     }
     .mk-sheet-root.pwa-root.abierto .pwa-fila .mk-sheet { transform: none; }
 
-    /* R223 · AVATAR FLOTANTE: icono LOCAL (icon-192.png), círculo
-       blanco medio fuera del borde superior del sheet, sombra
-       doble (larga suave + corta de contacto) como el modelo
-       Farmatodo. El top lo ancla el JS al borde real del sheet
-       (su altura abraza el contenido, no es fija). */
+    /* R223 · AVATAR FLOTANTE: icono LOCAL (icon-192.png) medio
+       fuera del borde superior del sheet, sombra doble (larga
+       suave + corta de contacto) como el modelo Farmatodo. El top
+       lo ancla el JS al borde real del sheet (su altura abraza el
+       contenido, no es fija).
+       R224 · CIRCLE CROP (orden del dueño): el marco es un
+       círculo → la imagen adopta LA MISMA FORMA del círculo por
+       COMPLETO: llena el disco entero y se recorta circular
+       (overflow + border-radius en el disco y object-fit: cover
+       en la imagen — nada de cuadrado flotando adentro). */
     .pwa-avatar {
       position: absolute;
       left: 50%;
@@ -213,16 +222,20 @@ DEPENDENCIAS:    index.html (clases .preloader-overlay, .carga-*) ·
       width: 96px;
       height: 96px;
       border-radius: 50%;
+      overflow: hidden;
       background: #ffffff;
       box-shadow:
         0 12px 28px rgba(15, 23, 42, 0.22),
         0 3px 8px rgba(15, 23, 42, 0.14);
-      display: flex;
-      align-items: center;
-      justify-content: center;
       z-index: 8;
     }
-    .pwa-avatar img { width: 62px; height: 62px; display: block; }
+    .pwa-avatar img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
 
     /* La mitad baja del avatar invade el sheet: la barra del
        handle se oculta (la ZONA de arrastre sigue viva) y el
@@ -239,15 +252,17 @@ DEPENDENCIAS:    index.html (clases .preloader-overlay, .carga-*) ·
     .pwa-contenido .pwa-titulo { margin: 0; }
     .pwa-contenido .pwa-sub    { margin: 8px 0 0; }
 
-    /* Estrellas decorativas: glifo estrella (Iconos) pintado con
-       el color primario central — variable BD-driven (R140),
-       fallback #EA580C del Core. Cero SVG nuevo. */
+    /* Estrellas decorativas: glifo estrella (Iconos, fill
+       currentColor — cero SVG nuevo).
+       R224 · AMARILLO (orden del dueño, como el modelo
+       Farmatodo): color fijo #FFC107; ya no sigue la variable
+       BD del primario (naranja). */
     .pwa-estrellas {
       display: flex;
       justify-content: center;
       gap: 6px;
       margin: 14px 0 0;
-      color: var(--color-primario);
+      color: #FFC107;
     }
     .pwa-estrellas span {
       width: 22px;
