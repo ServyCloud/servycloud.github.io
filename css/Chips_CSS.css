@@ -12,7 +12,7 @@ RESPONSABILIDAD: CSS de la pantalla principal: fila de cabecera
                  alineados a la izquierda, el siguiente tile se
                  asoma en el borde y el ACTIVO se marca SOLO con la
                  línea naranja bajo el texto.
-VERSIÓN:         2.15
+VERSIÓN:         2.16
 DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
                  Index.html (estructura de filtros),
                  Lista_CSS.html (lista y buscar-vacio),
@@ -201,10 +201,12 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
     text-overflow: ellipsis;
   }
 
-  /* R230 · icono del tile (glifo de línea de Iconos): ARRIBA del
-     texto, 40px como el mockup del dueño y GRIS del sistema
-     (fase 1 — los colores llegan después con los glifos Color).
-     El icono NO cambia con la selección. */
+  /* R231 · icono del tile: ARRIBA del texto, 40px como el mockup
+     del dueño, ahora con los glifos A COLOR (fase 2 encendida por
+     el dueño — la dotación Color de Iconos; los de línea quedaron
+     en reserva viva). El currentColor queda de respaldo para
+     cualquier glifo de línea y el icono NO cambia con la
+     selección. */
   .chip .chip-icono {
     flex-shrink: 0;
     width: 40px;

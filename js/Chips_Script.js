@@ -6,9 +6,12 @@ PROYECTO:        INGeniusCloud | ServyCloud
 RESPONSABILIDAD: Lógica del menú de chips. Genera los chips desde
                  window.SISTEMA.chips ({ idChip, titulo, estado })
                  como TILES INDEPENDIENTES del carril horizontal
-                 (R230): icono ARRIBA (glifos servicio/cursos/comida/
-                 eventos/ventas de Iconos, resueltos por el titulo/
-                 idChip) + texto debajo con la tipografía .cita.
+                 (R230): icono ARRIBA + texto debajo con la
+                 tipografía .cita. R231 · FASE COLOR: los iconos son
+                 los glifos A COLOR de Iconos (servicioColor/
+                 cursosColor/comidaColor/eventosColor/ventasColor,
+                 resueltos por el titulo/idChip); los de línea
+                 quedaron en reserva viva.
                  Filtra los que tengan estado === false. Al arrancar
                  restaura el chip guardado en localStorage
                  (app_vista) o cae a default (chip 1) y desplaza el
@@ -19,7 +22,7 @@ RESPONSABILIDAD: Lógica del menú de chips. Genera los chips desde
                  TAMBIÉN emite — es la vuelta a la página real ahora
                  que el deslizamiento es puro espectáculo. La ciudad
                  vive fuera de los chips, en Ciudad_Sheet_Script.
-VERSIÓN:         1.9
+VERSIÓN:         1.10
 DEPENDENCIAS:    Index.html (inyección window.SISTEMA vía 00 DoGet.gs)
 ════════════════════════════════════════════════════════════════════*/
 
@@ -62,23 +65,24 @@ DEPENDENCIAS:    Index.html (inyección window.SISTEMA vía 00 DoGet.gs)
     }
 
     /* ============================================================
-       Glifo del tile (R62 + R230) · resuelve el icono por el
-       titulo y el idChip (minúsculas): 'servic' → servicio,
-       'curso' → cursos, 'comida' → comida (NUEVO R230: vaso +
-       bowl con cuchara del dueño), 'evento' → eventos,
-       'venta' → ventas — los 5 chips de la BD llevan icono.
-       Los glifos viven en Iconos.html (regla del dueño: cero
-       svg hardcodeado). Sin coincidencia → null (el tile sale
-       solo con su texto).
+       Glifo del tile (R62 + R230 + R231) · resuelve el icono por
+       el titulo y el idChip (minúsculas): 'servic' → servicioColor,
+       'curso' → cursosColor, 'comida' → comidaColor, 'evento' →
+       eventosColor, 'venta' → ventasColor — FASE COLOR encendida
+       por el dueño (R231): los 5 chips de la BD visten su glifo a
+       color de 48×48 con gradientes. Los glifos viven en Iconos
+       (regla del dueño: cero svg hardcodeado); los de línea
+       quedaron en RESERVA VIVA por si quiere volver atrás. Sin
+       coincidencia → null (el tile sale solo con su texto).
        ============================================================ */
     function glifoDeChip(chip) {
       var texto = ((chip && (chip.idChip || '')) + ' ' +
                    (chip && (chip.titulo || ''))).toLowerCase();
-      if (texto.indexOf('curso') !== -1) return 'cursos';
-      if (texto.indexOf('servic') !== -1) return 'servicio';
-      if (texto.indexOf('comida') !== -1) return 'comida';
-      if (texto.indexOf('evento') !== -1) return 'eventos';
-      if (texto.indexOf('venta') !== -1) return 'ventas';
+      if (texto.indexOf('curso') !== -1) return 'cursosColor';
+      if (texto.indexOf('servic') !== -1) return 'servicioColor';
+      if (texto.indexOf('comida') !== -1) return 'comidaColor';
+      if (texto.indexOf('evento') !== -1) return 'eventosColor';
+      if (texto.indexOf('venta') !== -1) return 'ventasColor';
       return null;
     }
 
@@ -132,7 +136,7 @@ DEPENDENCIAS:    Index.html (inyección window.SISTEMA vía 00 DoGet.gs)
            solo vive en teléfonos — orden del dueño). El texto
            completo ya viaja dentro del tile (.chip-texto). */
 
-        /* R230 · TILE: icono ARRIBA (glifo de línea, gris) + texto
+        /* R230 · TILE: icono ARRIBA (glifo A COLOR desde R231) + texto
            DEBAJO con la tipografía .cita. El glifo sigue llegando
            de Iconos (cero svg hardcodeado) y el momento activo lo
            pinta SOLO la línea de CSS — el texto y el icono NO
@@ -232,7 +236,9 @@ DEPENDENCIAS:    Index.html (inyección window.SISTEMA vía 00 DoGet.gs)
        muestra por defecto el chip de SERVICIOS — evita aterrizar
        en un chip vacío (Irapa no tiene cursos y la lista salía
        en blanco). chipServicio() resuelve el id por el texto/
-       idChip (mismo idioma de glifoDeChip; sin hardcodear ids:
+       idChip (mismo idioma de glifoDeChip — R231: compara contra
+       'servicioColor', la clave que hoy devuelve el mapeo; sin
+       hardcodear ids:
        si la hoja renombra, sigue funcionando y cae al primero).
        resetearVista() escribe la vista guardada para que la
        restauración no reviva el chip anterior; si los botones
@@ -242,7 +248,7 @@ DEPENDENCIAS:    Index.html (inyección window.SISTEMA vía 00 DoGet.gs)
     function chipServicio() {
       var chips = chipsDisponibles();
       for (var i = 0; i < chips.length; i++) {
-        if (glifoDeChip(chips[i]) === 'servicio') return chips[i].idChip;
+        if (glifoDeChip(chips[i]) === 'servicioColor') return chips[i].idChip;
       }
       return chips.length ? chips[0].idChip : null;
     }
