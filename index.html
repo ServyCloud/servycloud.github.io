@@ -224,6 +224,18 @@ DEPENDENCIAS:    css/*.css + js/*.js (misma carpeta), manifest.json,
           <div id="filtros" class="filtros" role="tablist" aria-label="Filtros"></div>
         </div>
 
+        <!-- COMPARTIR LISTA (R232) · ÚLTIMO HIJO de la zona fija,
+             debajo del menú tabs. Vivió dentro de .lista-screen
+             (bloque R65) y scrolleaba con la grilla; la orden del
+             dueño: permanecer A LA VISTA mientras la grilla recorre.
+             La arquitectura R222 lo regala: todo lo que vive sobre
+             .secciones-wrap no scrollea — sin sticky ni trucos.
+             Sus reglas y su distancia a la grilla NO cambian (los
+             estilos siguen en css/Lista_CSS.css). Su espacio queda
+             SIEMPRE reservado (regla [hidden] con visibility:hidden):
+             el conteo puede llegar tarde sin empujar la grilla. -->
+        <button type="button" class="btn-compartir" id="btnCompartir" aria-label="Compartir lista" hidden disabled>Compartir lista</button>
+
         <!-- CONTENEDOR DE LISTA Y DETALLE · R222: pantallas con
              scroll propio apiladas en el marco (.secciones-wrap ya
              no scrollea). La grilla vive en .lista-screen (su
@@ -233,7 +245,6 @@ DEPENDENCIAS:    css/*.css + js/*.js (misma carpeta), manifest.json,
              lo crea vivo Partner_Script dentro del marco. -->
         <div class="secciones-wrap">
           <div class="lista-screen" id="listaScreen">
-            <button type="button" class="btn-compartir" id="btnCompartir" aria-label="Compartir lista" hidden disabled>Compartir lista</button>
             <div id="buscarVacio" class="buscar-vacio" hidden></div>
             <div class="lista-wrap" id="listaWrap"></div>
           </div>

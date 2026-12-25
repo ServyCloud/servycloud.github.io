@@ -157,6 +157,11 @@
        margin-bottom 6px + el aire superior de la grilla = la
        distancia de siempre) y las reglas modo-detalle /
        modo-partner de más abajo lo siguen apagando.
+       R232 CORRECCIÓN · el hueco del botón queda SIEMPRE
+       reservado (regla [hidden] con visibility:hidden, opción
+       B del dueño): al cambiar de chip el conteo llega después
+       del repintado y YA NO empuja la grilla — la caja existe
+       desde el arranque; con 0 items el slot se queda vacío.
      · AVISO SIN RESULTADOS — el mensaje de la búsqueda vacía
        vive DENTRO de .lista-screen (encabeza la grilla). Con el
        botón fuera (R232) ya no comparten slot físico; la regla
@@ -208,9 +213,13 @@
 
   .btn-compartir:active { opacity: 0.5; }
 
-  /* [hidden] DEBE ganar sobre display:flex (lección del
-     estándar: sin esto el botón se vería siempre). */
-  .btn-compartir[hidden] { display: none; }
+  /* [hidden] · R232 CORRECCIÓN (orden del dueño, opción B): el
+     espacio del botón queda SIEMPRE RESERVADO — visibility:hidden
+     conserva su caja (el conteo llega tras el repintado de la
+     grilla y YA NO empuja nada) y también bloquea el dedo y el
+     foco, igual que display:none. En modo-detalle y modo-partner
+     la sección entera sigue muriendo con display:none !important. */
+  .btn-compartir[hidden] { visibility: hidden; }
 
   .btn-compartir .btn-compartir-num {
     font-weight: 700;
