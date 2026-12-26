@@ -1,29 +1,3 @@
-/*════════════════════════════════════════════════════════════════════
-
-ARCHIVO:         Seccion_Lienzo_Script.html
-ESPEJO GITHUB:   github/js/Seccion_Lienzo_Script.js (subir a GitHub Pages; editar en GAS y pegar el contenido)
-PROYECTO:        INGeniusCloud | ServyCloud
-RESPONSABILIDAD: Módulo window.Secciones — cuerpo del post: hero con
-                 carrusel y etiqueta de ciudad (posts sin foto → vidrio
-                 con su badge y sociales; la imagen por defecto la
-                 entrega el backend ORIGINAL, sin tenue), pintado de
-                 las imágenes del hero por L2 propia, venta del post
-                 (precio formato ML, badge, fecha es-VE), likes,
-                 presentación (hero + fila grupo + likes + venta +
-                 acciones), fila de acciones (Más info / Horarios /
-                 Promoción), fila del partner, CTA con duda,
-                 ubicación con «Ver cómo llegar» y delegación del
-                 Q&A a window.Pregunta.
-VERSIÓN:         1.0
-DEPENDENCIAS:    Seccion_Script.html (núcleo: postActivo,
-                 buscarPartner, buscarPost, escapeHtml, _urlImagen por
-                 _int), Seccion_Helpers_Script.html (piezas por _int),
-                 Seccion_Sheets_Script.html (planConCupos por _int),
-                 Ciudad_Script (window.Ciudad), Pregunta_Script.html
-                 (window.Pregunta), Seccion_CSS.html, Core_CSS.html
-════════════════════════════════════════════════════════════════════*/
-
-
   /* BARRIO del módulo window.Secciones — se anexa al núcleo.
      El núcleo (Seccion_Script.html) debe cargar ANTES en el Index. */
   (function () {
@@ -31,16 +5,18 @@ DEPENDENCIAS:    Seccion_Script.html (núcleo: postActivo,
     if (!S || !S._int) { console.warn('[Secciones][Lienzo] cargó sin núcleo: Seccion_Script.html debe ir antes en el Index.'); return; }
     var INT = S._int;
 
-    function _buildHero(imagenes) {
+    function _buildHero(imagenes, ciudadPartner) {
       var limpias = (imagenes || []).map(function (u) { return String(u || '').trim(); }).filter(Boolean);
 
-      var city = '';
-      try {
-        if (window.Ciudad && typeof window.Ciudad.getActual === 'function') {
-          var c = window.Ciudad.getActual();
-          if (c && c.titulo) city = c.titulo;
-        }
-      } catch(e) {}
+      /* R233 (orden del dueño): la cápsula del hero muestra la
+         ciudad del PARTNER del post — llega ya resuelta en el
+         segundo argumento (partnerJson.ciudad, parseado por el
+         backend). Se jubila window.Ciudad.getActual(): la cápsula
+         ya no refleja la ciudad global seleccionada. Sin ciudad →
+         city queda vacío y el condicional de abajo NO pinta la
+         cápsula (comportamiento pedido: «si el partner no tiene
+         ciudad entonces no se muestra»). */
+      var city = String(ciudadPartner || '').trim();
 
       var cityBadge = city ? 
         '<div class="mk-hero-location textoPrimario" style="font-size:12px !important; font-weight:600 !important;">' +
@@ -190,7 +166,14 @@ DEPENDENCIAS:    Seccion_Script.html (núcleo: postActivo,
       var markdown = String(meta.markdown  || '').trim();
       var html = '';
 
-      var hero = _buildHero(imagenes);
+      /* R233 · la ciudad de la cápsula es la del PARTNER del post:
+         mismo partner que pinta buildPartner() más abajo
+         (INT.buscarPartner(post.idPartner)). Sin partner, o con
+         partner sin ciudad en su partnerJson, la cápsula no nace. */
+      var partnerHero = INT.buscarPartner(post.idPartner);
+      var ciudadPartner = (partnerHero && partnerHero.partnerJson)
+        ? String(partnerHero.partnerJson.ciudad || '').trim() : '';
+      var hero = _buildHero(imagenes, ciudadPartner);
       /* R200/R203 · la caja de imagen PRIMERO (full-bleed 1:1,
          R199) y el chip:categoría DEBAJO, vistiendo la maestra
          .textoPrimario tal cual — nada mezclado con otra

@@ -1,24 +1,3 @@
-/*════════════════════════════════════════════════════════════════════
-
-ARCHIVO:         Chips_CSS.html
-ESPEJO GITHUB:   github/css/Chips_CSS.css (subir a GitHub Pages; editar en GAS y pegar el contenido)
-PROYECTO:        INGeniusCloud | ServyCloud
-RESPONSABILIDAD: CSS de la pantalla principal: fila de cabecera
-                 (volver, título del header, categoría y menú
-                 global), FILA 1 con ciudad + buscador con X de
-                 limpiar + botón ordenar, FILA 2 = CARRIL de tiles
-                 (R230): menú horizontal desplazable con icono
-                 arriba y texto .cita debajo, ancho fijo por tile,
-                 alineados a la izquierda, el siguiente tile se
-                 asoma en el borde y el ACTIVO se marca SOLO con la
-                 línea naranja bajo el texto.
-VERSIÓN:         2.16
-DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
-                 Index.html (estructura de filtros),
-                 Lista_CSS.html (lista y buscar-vacio),
-                 Ciudad_Sheet_CSS.html (botón ciudad)
-════════════════════════════════════════════════════════════════════*/
-
   /* ============================================================
      WRAP · FILA DE CABECERA (R63)
      Título del header a la izquierda + menú global a la derecha,
@@ -53,6 +32,12 @@ DEPENDENCIAS:    Core_CSS.html (variables y clases maestras),
     border: 1.2px solid #475569;
     border-radius: 50%;
     background: transparent;
+    /* R233 · auditoría del chevron (mismo remedio que .btn-volver):
+       botón transparente sin appearance:none → iOS puede pintar el
+       botón NATIVO. Una línea preventiva, sin cambio visual en
+       Android/escritorio. */
+    appearance: none;
+    -webkit-appearance: none;
 
     color: #475569;
 

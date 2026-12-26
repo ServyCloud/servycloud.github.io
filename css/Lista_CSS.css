@@ -20,6 +20,14 @@
     margin-right: 0px;
     border: none;
     background: transparent;
+    /* R233 (orden del dueño: «ese chevron no debe tener fondo,
+       quitaselo»): sin appearance:none, iOS Safari pinta el botón
+       NATIVO (la pastilla gris de su captura) sobre el fondo
+       transparente. Ninguna regla del sistema pintaba gris — es
+       el render nativo del iPhone; Chromium/Android no lo hace y
+       por eso nunca apareció en las pruebas. */
+    appearance: none;
+    -webkit-appearance: none;
     color: #475569;
     display: flex;
     align-items: center;
