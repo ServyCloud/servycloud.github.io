@@ -20,7 +20,7 @@ RESPONSABILIDAD: Cromo de la página estática: preloader orbital,
                  worker. R228: el sheet NACE DESDE LA BASE de la
                  pantalla (sube animado, igual que los demás
                  sheets). El dueño no necesita tocarlo.
-VERSIÓN:         1.7
+VERSIÓN:         1.8
 DEPENDENCIAS:    Global_Script.js (asegurarSesion) · Ciudad_Sheet_
                  Script.js (reinicializar) · css/GitHub_Cromo.css ·
                  css/Seccion_CSS.css (casa .mk-sheet y .ajustada,
@@ -308,6 +308,18 @@ DEPENDENCIAS:    Global_Script.js (asegurarSesion) · Ciudad_Sheet_
                       navigator.serviceWorker.register('./sw.js').catch(function () {});
                   });
               }
+
+              /* R235 · el PWA de iOS reanuda la página desde memoria
+                 (snapshot del sistema) tras horas en segundo plano:
+                 el dueño veía el mundo VIEJO — el chevron con el
+                 fondo gris que la R233 ya curó en el css publicado.
+                 pageshow con persisted=true = la página volvió de
+                 bfcache → una recarga trae el html/css/js de hoy.
+                 Un solo salto por reanudación; el estado vive en
+                 localStorage (Core_Memoria) y sobrevive. */
+              window.addEventListener('pageshow', function (evento) {
+                  if (evento && evento.persisted) { location.reload(); }
+              });
 
               const esAndroid = /android/i.test(navigator.userAgent);
               if (!esAndroid) return;   // iOS: sin sheet, como siempre
